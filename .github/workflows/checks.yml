@@ -1,0 +1,126 @@
+# Runs on every pull request, and again on main before anything is published.
+# Previews and publishing start working once the steps in docs/SETUP.md are done.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces the run in progress. Runs on main always finish.
+concurrency:
+  group: checks-${{ github.event.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  CF_SEND_TELEMETRY: 'false'
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Settings in site.yaml
+        run: node scripts/check-site.mjs
+      - name: Types and lint
+        run: npm run check
+      - name: Unit tests, and a build in every mode
+        run: npm test
+      - name: Build, and check the words on public pages
+        run: npm run build
+      - name: Check that Cloudflare would accept the build
+        run: npx cf deploy --prebuilt --dry-run
+      - name: Browser and accessibility tests
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          npm run test:e2e
+      - name: Speed budgets
+        run: npm run test:speed
+
+  preview:
+    name: Preview
+    needs: checks
+    if: >-
+      vars.CLOUDFLARE_ACCOUNT_ID != '' &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      NAME: ${{ github.event.number && format('pr-{0}', github.event.number) || 'main' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Upload the preview
+        id: upload
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx cf previews deploy --preview-name "$NAME" > preview.json
+      - name: Check that strangers are asked to sign in
+        id: private
+        run: jq -r '.preview_urls[], .deployment_urls[]' preview.json | xargs node scripts/check-private.mjs
+      # Also when the run is cancelled half-way, so no preview stays up without passing the check above.
+      - name: Take the preview down unless it is private
+        if: always() && steps.upload.outcome == 'success' && steps.private.outcome != 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx cf previews delete "$NAME" --worker meridian-nine --force
+      - name: Show the address
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.number }}
+        run: |
+          message="Preview, sign-in needed: $(jq -r '.preview_urls[0]' preview.json)"
+          echo "$message" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$PULL_REQUEST" ]; then
+            gh pr comment "$PULL_REQUEST" --edit-last --create-if-none --body "$message"
+          fi
+
+  publish:
+    name: Publish
+    needs: checks
+    if: github.event_name == 'push' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build, and check the words on public pages
+        run: npm run build
+      # --force lets the settings in this repository win. Without it, publishing is refused after
+      # anyone has changed the Worker in the Cloudflare dashboard, even in an emergency.
+      - name: Publish
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx cf deploy --prebuilt --force

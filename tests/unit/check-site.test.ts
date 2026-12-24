@@ -1,0 +1,26 @@
+import { expect, test } from 'vitest';
+import { runScript } from '../support/run-script.ts';
+import { settings } from '../support/settings.ts';
+
+const check = (siteYaml: string, environment = {}) =>
+  runScript('check-site.mjs', { 'src/content/site.yaml': siteYaml }, environment);
+
+test('a good file passes and says which mode it is in', () => {
+  const { status, stdout } = check(settings({ mode: 'paused' }));
+  expect(status).toBe(0);
+  expect(stdout).toBe('src/content/site.yaml is fine. Mode: paused.\n');
+});
+
+test('a broken file fails and says why', () => {
+  const { status, stderr } = check(settings({ mode: 'lockd' }));
+  expect(status).toBe(1);
+  expect(stderr).toContain('  Line 1, mode: This must be one of: locked, waitlist, open, paused.');
+});
+
+test('on GitHub, the broken line itself is marked on the pull request', () => {
+  const { status, stdout } = check(settings({ mode: 'lockd' }), { GITHUB_ACTIONS: 'true' });
+  expect(status).toBe(1);
+  expect(stdout).toBe(
+    '::error file=src/content/site.yaml,line=1,title=mode::This must be one of: locked, waitlist, open, paused.\n',
+  );
+});

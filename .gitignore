@@ -1,0 +1,29 @@
+# Installed packages
+node_modules/
+
+# Made by the build
+dist/
+.astro/
+.cloudflare/
+
+# Made by the tests
+.tmp/
+test-results/
+playwright-report/
+
+# Secrets never enter Git
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Lists of applicants never enter Git either
+*.csv
+
+# Computer and editor files
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/

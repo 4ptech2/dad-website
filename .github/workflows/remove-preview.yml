@@ -1,0 +1,38 @@
+# Takes a pull request's preview down once the pull request is merged or closed.
+name: Remove preview
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+# Shares a group with checks.yml, so checks still running for this pull request stop first.
+concurrency:
+  group: checks-${{ github.event.number }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  remove:
+    name: Remove preview
+    if: vars.CLOUDFLARE_ACCOUNT_ID != '' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Take the preview down
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WORKER: https://api.cloudflare.com/client/v4/accounts/${{ vars.CLOUDFLARE_ACCOUNT_ID }}/workers/workers/meridian-nine
+          NAME: pr-${{ github.event.number }}
+        run: |
+          status=$(curl --silent --show-error --output answer.json --write-out '%{http_code}' \
+            --request DELETE --header "Authorization: Bearer $TOKEN" "$WORKER/previews/$NAME")
+          case "$status" in
+            2??) echo "The preview $NAME is gone." ;;
+            404) echo "This pull request had no preview." ;;
+            *) echo "::error::Cloudflare answered with status $status."; cat answer.json; exit 1 ;;
+          esac

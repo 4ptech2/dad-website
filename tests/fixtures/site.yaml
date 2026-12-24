@@ -1,0 +1,48 @@
+mode: locked                # locked | waitlist | open | paused
+name: Meridian Nine Mindsports
+legalName: Meridian Nine Mindsports LLP
+openingText: April–May 2027
+
+venue:
+  tables: 6
+  sizeText: about 3,000 sq. ft.
+  areaText: Golf Course Extension Road, Gurugram
+  address: null             # needed for "open"
+  mapUrl: null              # needed for "open"
+  hours: null               # needed for "open"
+
+contact:
+  email: null               # needed for "waitlist"
+  phone: null
+  whatsapp: null            # digits only, with 91 in front
+
+game:
+  name: No-limit hold’em
+  blinds: ₹100/₹200
+  buyIn: 10000
+
+seatFee:
+  amount: 650
+  minutes: 45
+  taxText: null             # e.g. "GST included", once the CA confirms
+
+features:
+  m9: false                 # needs approvals.m9
+  rakeExample: true         # needs approvals.rakeExample once public
+  videos: true
+  whatsapp: false
+  metaPixel: false
+
+approvals:                  # e.g. { by: "Name, firm", on: 2027-01-20 }
+  legalCopy: null
+  privacyNotice: null
+  rakeExample: null
+  m9: null
+
+legal:
+  llpin: null
+  registeredOffice: null
+  dmRegistration: null      # needed for "open"
+
+analytics:
+  metaPixelId: null

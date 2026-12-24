@@ -1,0 +1,11 @@
+/* Section 7.2 of the brief. Lamp is the only bright colour: main button, dial and focus ring. */
+:root {
+  --plum: #21182e; /* page */
+  --velvet: #2e2340; /* raised areas, inputs */
+  --seam: #54456b; /* dividers only, too faint for borders that matter */
+  --bone: #f2ebe1; /* main text */
+  --mist: #b9aec6; /* secondary text, input borders */
+  --lamp: #f3be85; /* buttons, dial, focus ring */
+  --baize: #7fb59b; /* success */
+  --ember: #ff9c86; /* errors */
+}

@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/site.ts';
+---
+
+<Base title={`Page not found: ${site.name}`}>
+  <main>
+    <h1>Page not found</h1>
+    <a href="/">Go to the home page</a>
+  </main>
+</Base>
+
+<style>
+  main {
+    padding: clamp(32px, 7vh, 72px) clamp(20px, 5vw, 72px);
+  }
+
+  a {
+    display: inline-block;
+    margin-top: 24px;
+    padding-block: 10px;
+  }
+</style>

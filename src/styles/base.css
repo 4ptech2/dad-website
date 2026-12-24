@@ -1,0 +1,54 @@
+/* One file holds every weight and width. docs/ASSETS.md says how it was made. */
+@font-face {
+  font-family: 'Anek M9';
+  src: url('/fonts/anek-m9.woff2') format('woff2');
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--plum);
+  color: var(--bone);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font: 400 1.0625rem / 1.5 'Anek M9', system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 1.9rem + 2.8vw, 4.75rem);
+  font-stretch: 118%;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--mist);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lamp);
+  outline-offset: 2px;
+}
