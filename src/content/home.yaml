@@ -1,0 +1,120 @@
+# The words on the home page and the "You're on the waitlist" page.
+#
+# {Curly brackets} are filled in from site.yaml, so a price or a date is changed once, there.
+# {before opening} at the start of a line shows it only until the club opens. {once open} is the opposite.
+# [[Double brackets]] mark a question that is still open. The preview shows it. The public site
+# leaves out that whole line until the brackets are gone.
+#
+# Keep the two spaces at the start of each line. Text goes on the lines under "|-", one sentence per line.
+
+search:                     # what search engines show, and the words under a shared link
+  title: |-
+    Meridian Nine: private poker and mind-sports club, Gurugram
+  description: |-
+    A members-only, alcohol-free club for poker and mind sports on {area}.
+    {before opening} Opening {opening}. Join the waitlist.
+    {once open} Apply for membership.
+
+hero:
+  heading: |-
+    A private club for poker and mind sports
+  text: |-
+    {Tables} tables, no alcohol, on {area}.
+    {before opening} Opening {opening}.
+  small: |-
+    Members only. 18 and over.
+
+button: |-
+  {before opening} Join the waitlist
+  {once open} Apply for membership
+
+seatFee:
+  heading: |-
+    You pay for time at the table, never from the pot
+  text: |-
+    One seat for {minutes} minutes costs {seat fee}.
+    The club takes no rake, whatever the size of the pot.
+    (Rake is a share that some rooms take from each pot.)
+  costs:
+    heading: |-
+      What a session costs
+    time: |-
+      Time at the table
+    fee: |-
+      Seat fee
+    note: |-
+      The fee is the same whether you win or lose.
+      [[Q4: how a part-used block is charged]]
+      {Tax wording}.
+  rake:
+    heading: |-
+      What comes out of a pot
+    pot: |-
+      Pot
+    here: |-
+      Here
+    elsewhere: |-
+      In a room that takes {rake percent}, capped at {rake cap}
+
+room:
+  heading: |-
+    Small on purpose
+  text: |-
+    {Size} and {tables} tables.
+    No alcohol is served, so the room stays quiet and the play stays sharp.
+  facts:
+    - name: |-
+        Game
+      text: |-
+        {game}
+    - name: |-
+        Blinds
+      text: |-
+        {blinds} (the forced opening stakes in each hand)
+    - name: |-
+        Buy-in
+      text: |-
+        {buy-in} (the chips you sit down with)
+        [[Q7: the minimum, the maximum or the only buy-in?]]
+    - name: |-
+        Other mind sports
+      text: |-
+        [[Q6: which other games?]]
+
+join:
+  heading: |-
+    How to join
+  steps:
+    - name: |-
+        {before opening} Join the waitlist.
+        {once open} Apply for membership.
+      text: |-
+        Leave your name, number, email and area.
+    - name: |-
+        {before opening} We contact you before opening.
+        {once open} We contact you.
+      text: |-
+        {before opening} Joining the list doesn’t guarantee membership.
+        {once open} Applying doesn’t guarantee membership.
+    - name: |-
+        Bring your ID to the club.
+      text: |-
+        We verify every member in person with Aadhaar and PAN.
+        Never send ID documents to us on WhatsApp, by email or through this site.
+    - name: |-
+        Take your seat.
+
+questions:
+  heading: |-
+    Questions
+  more: |-
+    All questions
+
+footer:
+  company: |-
+    {legal name}.
+    LLPIN {llpin}.
+    Registered office: {registered office}.
+    District Magistrate registration number: {registration number}.
+  rules: |-
+    Members only. 18 and over. No online play.

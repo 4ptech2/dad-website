@@ -1,6 +1,7 @@
 ---
 // The whole site while the mode is "locked" or "paused". It never mentions poker, fees or a form.
 import Base from '../layouts/Base.astro';
+import { inlineHtml } from '../lib/render.ts';
 import { site } from '../lib/site.ts';
 
 const paused = site.mode === 'paused';
@@ -11,9 +12,10 @@ const { email } = site.contact;
   <main>
     <h1>{site.name}</h1>
     <div>
-      <p class="news">{paused ? 'Our website is paused for now.' : `Opening in Gurugram, ${site.openingText}.`}</p>
+      <p class="news" set:html={inlineHtml(paused ? 'Our website is paused for now.' : `Opening in Gurugram, ${site.openingText}.`)} />
       {paused && email && <p>If you’re on our waitlist, you can ask us to delete your details at any time:</p>}
-      {email && <a href={`mailto:${email}`}>{email}</a>}
+      {email && <p class="link"><a href={`mailto:${email}`}>{email}</a></p>}
+      {paused && <p class="link small"><a href="/privacy">Privacy notice</a></p>}
     </div>
   </main>
 </Base>
@@ -45,10 +47,18 @@ const { email } = site.contact;
     letter-spacing: -0.018em;
   }
 
+  .link {
+    margin-top: 6px;
+  }
+
+  .link + .link {
+    margin-top: 0;
+  }
+
   a {
     display: inline-block;
-    margin-top: 6px;
-    padding-block: 10px;
+    margin: 0;
+    padding: 12px 0;
     overflow-wrap: anywhere;
   }
 </style>

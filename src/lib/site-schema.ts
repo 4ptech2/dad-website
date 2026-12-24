@@ -27,6 +27,7 @@ export const siteSchema = z
     }),
     game: z.object({ name: z.string(), blinds: z.string(), buyIn: z.number() }),
     seatFee: z.object({ amount: z.number(), minutes: z.number(), taxText: z.string().nullable() }),
+    rakeComparison: z.object({ percent: z.number(), cap: z.number(), pots: z.array(z.number()).min(1) }),
     features: z.object({
       m9: z.boolean(),
       rakeExample: z.boolean(),

@@ -1,0 +1,62 @@
+---
+// The name and the direct contact link. Drafts say so here, above everything else.
+import { askLink } from '../lib/contact.ts';
+import { draft, wholeSite } from '../lib/prepare.ts';
+import { site } from '../lib/site.ts';
+
+const [first, second, ...rest] = site.name.split(' ');
+// Only a draft can be without an address. The foot of its pages shows that one is still missing.
+const ask = wholeSite ? (askLink(site) ?? '#contact') : null;
+---
+
+<header>
+  {draft && <p class="draft sides">Draft for review</p>}
+  <div class="bar sides">
+    <a class="name" href="/">
+      <span>{first} {second}</span>{' '}<span class="rest">{rest.join(' ')}</span>
+    </a>
+    {ask && <a class="ask" href={ask}>Ask a question</a>}
+  </div>
+</header>
+
+<style>
+  .draft {
+    padding-block: 5px;
+    background: var(--velvet);
+    color: var(--mist);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 24px;
+    padding-block: 14px;
+  }
+
+  .name {
+    display: grid;
+    padding-block: 4px;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .name > :first-child {
+    font-size: 1.25rem;
+    font-stretch: 118%;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .rest {
+    color: var(--mist);
+    font-size: 0.9375rem;
+  }
+
+  .ask {
+    padding-block: 10px;
+  }
+</style>

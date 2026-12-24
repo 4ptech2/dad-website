@@ -1,0 +1,125 @@
+---
+import { inr, rakeRows, sessionRows } from '../lib/fees.ts';
+import { html, inline } from '../lib/prepare.ts';
+import type { HomeWords } from '../lib/read-words.ts';
+import { site } from '../lib/site.ts';
+import Dial from './Dial.astro';
+
+interface Props {
+  words: HomeWords['seatFee'];
+}
+
+const { words } = Astro.props;
+const { costs, rake } = words;
+const { amount, minutes } = site.seatFee;
+---
+
+<section id="seat-fee" class="band">
+  <div class="intro">
+    <h2 set:html={inline(words.heading)} />
+    <div set:html={html(words.text)} />
+  </div>
+  <div class="dial">
+    <Dial label={`${inr(amount)} for ${minutes} minutes`} large={inr(amount)} small={`for ${minutes} minutes`} />
+  </div>
+  <div class="prices">
+    <h3 id="costs" set:html={inline(costs.heading)} />
+    <table aria-labelledby="costs">
+      <thead>
+        <tr>
+          <th scope="col" set:html={inline(costs.time)} />
+          <th scope="col" class="money" set:html={inline(costs.fee)} />
+        </tr>
+      </thead>
+      <tbody>
+        {sessionRows(site.seatFee).map(({ time, fee }) => (
+          <tr>
+            <th scope="row">{time}</th>
+            <td class="money">{fee}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <div class="note small quiet" set:html={html(costs.note)} />
+
+    {site.features.rakeExample && (
+      <>
+        <h3 id="rake" set:html={inline(rake.heading)} />
+        <table aria-labelledby="rake" class="rake">
+          <thead>
+            <tr>
+              <th scope="col" set:html={inline(rake.pot)} />
+              <th scope="col" class="money" set:html={inline(rake.here)} />
+              <th scope="col" class="money" set:html={inline(rake.elsewhere)} />
+            </tr>
+          </thead>
+          <tbody>
+            {rakeRows(site.rakeComparison).map(({ pot, here, elsewhere }) => (
+              <tr>
+                <th scope="row" class="amount">{pot}</th>
+                <td class="money">{here}</td>
+                <td class="money">{elsewhere}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>
+    )}
+  </div>
+</section>
+
+<style>
+  .intro > div {
+    max-width: 36rem;
+    margin-top: 16px;
+  }
+
+  .dial {
+    max-width: 340px;
+    margin: 36px auto 40px;
+  }
+
+  table {
+    margin-top: 6px;
+  }
+
+  .note {
+    margin-top: 12px;
+  }
+
+  #rake {
+    margin-top: 40px;
+  }
+
+  .amount {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rake th:last-child {
+    width: 48%;
+  }
+
+  @media (min-width: 900px) {
+    #seat-fee {
+      display: grid;
+      grid-template-columns: 5fr 6fr;
+      column-gap: clamp(48px, 7vw, 96px);
+      align-items: start;
+    }
+
+    .intro {
+      grid-column: 1 / -1;
+      max-width: 48rem;
+    }
+
+    .dial {
+      width: 100%;
+      max-width: 420px;
+      margin: 56px 0 0;
+    }
+
+    .prices {
+      margin-top: 56px;
+    }
+  }
+</style>

@@ -8,8 +8,8 @@ const blank = readFileSync(new URL('../fixtures/site.yaml', import.meta.url), 'u
  * That file with some values changed, for example { mode: 'waitlist', 'contact.email': null }.
  * Tests use this copy, never src/content/site.yaml, so the owner can edit the real one freely.
  */
-export function settings(changes: Record<string, unknown> = {}): string {
-  const file = parseDocument(blank);
+export function settings(changes: Record<string, unknown> = {}, original = blank): string {
+  const file = parseDocument(original);
   for (const [path, value] of Object.entries(changes)) file.setIn(path.split('.'), value);
   return file.toString();
 }

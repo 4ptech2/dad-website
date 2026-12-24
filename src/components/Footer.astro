@@ -1,0 +1,67 @@
+---
+import file from '../content/home.yaml?raw';
+import { html, inline, valueOf } from '../lib/prepare.ts';
+import { readHome } from '../lib/read-words.ts';
+import { site } from '../lib/site.ts';
+
+const { footer } = valueOf(readHome(file), 'src/content/home.yaml');
+const { email, phone } = site.contact;
+const links = [
+  ['/faq', 'Questions'],
+  ['/legal', 'Legal'],
+  ['/responsible-play', 'Responsible play'],
+  ['/privacy', 'Privacy'],
+  ['/terms', 'Terms'],
+];
+---
+
+<footer class="band">
+  <nav aria-label="Pages">
+    <ul>
+      {links.map(([href, name]) => <li><a href={href}>{name}</a></li>)}
+    </ul>
+  </nav>
+  <div id="contact" class="contact">
+    {email ? <a href={`mailto:${email}`}>{email}</a> : <p set:html={inline('{email}')} />}
+    {phone && <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>}
+  </div>
+  <div class="company small quiet">
+    <p set:html={inline(footer.rules)} />
+    <div set:html={html(footer.company)} />
+  </div>
+</footer>
+
+<style>
+  footer {
+    display: grid;
+    gap: 28px;
+    padding-block: 40px 48px;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-block;
+    min-width: 44px;
+    margin: 0;
+    padding: 10px 0;
+    overflow-wrap: anywhere;
+  }
+
+  .contact {
+    display: grid;
+    justify-items: start;
+  }
+
+  .company {
+    display: grid;
+    gap: 6px;
+    max-width: 40rem;
+  }
+</style>

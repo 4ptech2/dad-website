@@ -1,13 +1,11 @@
 import { parse } from 'node-html-parser';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { type Build, buildSite } from '../support/build.ts';
-import { readyForOpen, readyForWaitlist, settings } from '../support/settings.ts';
+import { lines, page } from '../support/read-page.ts';
+import { readyForOpen, settings } from '../support/settings.ts';
 
 /** The lines a visitor reads on a built page. */
-function read(build: Build | undefined, page: string): string[] {
-  const body = parse(build?.files[page] ?? '').querySelector('body');
-  return (body?.structuredText ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
-}
+const read = (build: Build | undefined, file: string) => lines(page(build, file).querySelector('body'));
 
 const builds: Record<string, Build> = {};
 
@@ -18,14 +16,17 @@ beforeAll(async () => {
     'paused-blank': settings({ mode: 'paused' }),
     'paused-filled': settings({ ...readyForOpen, mode: 'paused' }),
     'waitlist-blank': settings({ mode: 'waitlist' }),
-    'waitlist-ready': settings(readyForWaitlist),
     'open-blank': settings({ mode: 'open' }),
   };
-  await Promise.all(
-    Object.entries(wanted).map(async ([name, siteYaml]) => {
+  const broken = Object.fromEntries(['home.yaml', 'faq.yaml', 'videos.yaml', 'pages/legal.md'].map((name) => [`src/content/${name}`, '{broken']));
+  await Promise.all([
+    ...Object.entries(wanted).map(async ([name, siteYaml]) => {
       builds[name] = await buildSite(`unit-${name}`, siteYaml);
     }),
-  );
+    buildSite('unit-paused-slips', settings({ mode: 'paused' }), 'public', broken).then((build) => {
+      builds['paused-slips'] = build;
+    }),
+  ]);
 }, 180_000);
 
 describe('what visitors read', () => {
@@ -48,6 +49,7 @@ describe('what visitors read', () => {
     expect(read(builds['paused-blank'], 'index.html')).toEqual([
       'Meridian Nine Mindsports',
       'Our website is paused for now.',
+      'Privacy notice',
     ]);
   });
 
@@ -57,24 +59,32 @@ describe('what visitors read', () => {
       'Our website is paused for now.',
       'If you’re on our waitlist, you can ask us to delete your details at any time:',
       'hello@example.com',
+      'Privacy notice',
     ]);
   });
 
   test('a page that does not exist, with a way home', () => {
-    expect(read(builds['locked-blank'], '404.html')).toEqual(['Page not found', 'Go to the home page']);
-    expect(parse(builds['locked-blank']?.files['404.html'] ?? '').querySelector('a')?.getAttribute('href')).toBe('/');
+    expect(read(builds['locked-blank'], '404.html')).toEqual(['Meridian Nine Mindsports', 'Page not found', 'Go to the home page']);
+    const links = parse(builds['locked-blank']?.files['404.html'] ?? '').querySelectorAll('a').map((link) => link.getAttribute('href'));
+    expect(links).toEqual(['/', '/']);
   });
 });
 
-describe.each(['locked-blank', 'locked-filled', 'paused-blank', 'paused-filled'])('%s', (name) => {
+describe.each([
+  ['locked-blank', ['404.html', 'index.html']],
+  ['locked-filled', ['404.html', 'index.html']],
+  // People on the list can still read what happens to their details.
+  ['paused-blank', ['404.html', 'index.html', 'privacy.html']],
+  ['paused-filled', ['404.html', 'index.html', 'privacy.html']],
+])('%s', (name, wanted) => {
   test('builds', () => {
     expect(builds[name]?.log).toContain('Complete!');
     expect(builds[name]?.ok).toBe(true);
   });
 
-  test('asks search engines to stay away from every page', () => {
+  test('has these pages and no others, and asks search engines to stay away', () => {
     const pages = Object.entries(builds[name]?.files ?? {}).filter(([path]) => path.endsWith('.html'));
-    expect(pages.map(([path]) => path).sort()).toEqual(['404.html', 'index.html']);
+    expect(pages.map(([path]) => path).sort()).toEqual(wanted);
     for (const [path, html] of pages) {
       const robots = parse(html).querySelector('meta[name="robots"]')?.getAttribute('content');
       expect(robots, path).toBe('noindex');
@@ -98,6 +108,20 @@ describe.each(['locked-blank', 'locked-filled', 'paused-blank', 'paused-filled']
   });
 });
 
+test('the privacy notice stays up while paused, and leads to no page that is gone', () => {
+  for (const name of ['paused-blank', 'paused-filled']) {
+    const privacy = page(builds[name], 'privacy.html');
+    expect(lines(privacy.querySelector('main'))[0], name).toBe('Privacy notice');
+    const inside = privacy.querySelectorAll('a').map((link) => link.getAttribute('href') ?? '').filter((href) => !href.startsWith('mailto:'));
+    expect(inside, name).toEqual(['/']);
+  }
+});
+
+test('a slip in the other words never holds up a pause', () => {
+  expect(builds['paused-slips']?.log).toContain('Complete!');
+  expect(builds['paused-slips']?.ok).toBe(true);
+});
+
 describe('a public mode', () => {
   test('waitlist does not build without approvals', () => {
     expect(builds['waitlist-blank']?.ok).toBe(false);
@@ -108,10 +132,5 @@ describe('a public mode', () => {
     expect(builds['open-blank']?.ok).toBe(false);
     expect(builds['open-blank']?.log).toContain('legal.dmRegistration: No District Magistrate registration number.');
     expect(builds['open-blank']?.log).toContain('venue: Address, map link and hours are required.');
-  });
-
-  test('does not build before the full site exists, even with every approval', () => {
-    expect(builds['waitlist-ready']?.ok).toBe(false);
-    expect(builds['waitlist-ready']?.log).toContain('The full site is not built yet');
   });
 });

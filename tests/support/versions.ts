@@ -1,19 +1,33 @@
 import { readFileSync } from 'node:fs';
-import { settings } from './settings.ts';
+import { parse } from 'yaml';
+import { type Build, type Mode, pagesFor } from '../../src/lib/which-pages.ts';
+import { readyForOpen, readyForWaitlist, settings } from './settings.ts';
 
 /** One fits on a line, so its link is as small as it gets. The other is long enough to break a weak layout. */
 export const shortEmail = 'hello@example.com';
 export const longEmail = 'membership.enquiries@a-rather-long-made-up-domain.example.com';
 
+const real = readFileSync(new URL('../../src/content/site.yaml', import.meta.url), 'utf8');
+
 /** The versions of the site that the browser tests visit, each on its own port. */
 export const versions = {
-  // The real site.yaml, whatever it says today.
-  current: { port: 4321, siteYaml: readFileSync(new URL('../../src/content/site.yaml', import.meta.url), 'utf8') },
-  'locked-email': { port: 4322, siteYaml: settings({ 'contact.email': shortEmail }) },
-  paused: { port: 4323, siteYaml: settings({ mode: 'paused' }) },
-  'paused-email': { port: 4324, siteYaml: settings({ mode: 'paused', 'contact.email': longEmail }) },
-};
+  // The real site.yaml, whatever it says today: first as the public gets it, then as a draft.
+  current: { port: 4321, siteYaml: real, kind: 'public' },
+  draft: { port: 4322, siteYaml: real, kind: 'preview' },
+  'locked-email': { port: 4323, siteYaml: settings({ 'contact.email': shortEmail }), kind: 'public' },
+  paused: { port: 4324, siteYaml: settings({ mode: 'paused' }), kind: 'public' },
+  'paused-email': { port: 4325, siteYaml: settings({ mode: 'paused', 'contact.email': longEmail }), kind: 'public' },
+  waitlist: { port: 4326, siteYaml: settings(readyForWaitlist), kind: 'public' },
+  open: { port: 4327, siteYaml: settings({ ...readyForOpen, 'contact.email': longEmail }), kind: 'public' },
+} satisfies Record<string, { port: number; siteYaml: string; kind: Build }>;
 
 export type Version = keyof typeof versions;
 export const everyVersion = Object.keys(versions) as Version[];
 export const address = (version: Version, path = '/') => `http://localhost:${versions[version].port}${path}`;
+
+/** Every page that version should have, and one it shouldn't. */
+export function pagesOf(version: Version): string[] {
+  const { siteYaml, kind } = versions[version];
+  const { mode } = parse(siteYaml) as { mode: Mode };
+  return [...pagesFor(mode, kind).map(({ path }) => path), '/no-such-page'];
+}

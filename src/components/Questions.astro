@@ -1,0 +1,42 @@
+---
+// Questions with their answers open, so nobody has to tap to read them.
+import { html, inline } from '../lib/prepare.ts';
+import type { FaqWords } from '../lib/read-words.ts';
+
+interface Props {
+  questions: FaqWords;
+  level: 'h2' | 'h3';
+}
+
+const { questions, level: Heading } = Astro.props;
+---
+
+<div class="questions">
+  {questions.map(({ question, answer }) => (
+    <div>
+      <Heading class="question" set:html={inline(question)} />
+      <div class="answer" set:html={html(answer)} />
+    </div>
+  ))}
+</div>
+
+<style>
+  .questions {
+    display: grid;
+    gap: 28px;
+    max-width: 38rem;
+  }
+
+  /* The H3 style, also where a question is a level-2 heading. */
+  .question {
+    font-size: 1.25rem;
+    font-stretch: 100%;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+
+  .answer {
+    margin-top: 6px;
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+// Every page except the holding screen: the name at the top, the page, and the footer.
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { wholeSite } from '../lib/prepare.ts';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  listed?: boolean;
+  /** Lays the header over the top of the page, for the home page and its picture. */
+  overlay?: boolean;
+}
+
+const { overlay = false, ...head } = Astro.props;
+---
+
+<Base {...head}>
+  <slot name="head" slot="head" />
+  <div class:list={{ overlay }}>
+    <Header />
+    <main>
+      <slot />
+    </main>
+  </div>
+  {/* Its links lead to pages that don't exist while the site is locked or paused. */}
+  {wholeSite && <Footer />}
+</Base>
+
+<style>
+  .overlay {
+    position: relative;
+  }
+
+  .overlay > :global(header) {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+  }
+</style>

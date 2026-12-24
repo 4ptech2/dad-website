@@ -1,0 +1,101 @@
+---
+import { html, inline, words as show } from '../lib/prepare.ts';
+import { room as picture } from '../lib/pictures.ts';
+import type { HomeWords } from '../lib/read-words.ts';
+
+interface Props {
+  words: HomeWords['room'];
+}
+
+const { words } = Astro.props;
+// A row with nothing left to say, because its question is still open, is not shown.
+const facts = words.facts.filter(({ text }) => show(text) !== '');
+---
+
+<section id="room" class="band">
+  <div class="intro">
+    <h2 set:html={inline(words.heading)} />
+    <div set:html={html(words.text)} />
+  </div>
+  <figure>
+    <picture>
+      <source media={picture.wide.media} type="image/avif" srcset={picture.wide.avif} sizes="min(100vw, 1280px)" width="1800" height="820" />
+      <source media={picture.wide.media} type="image/webp" srcset={picture.wide.webp} sizes="min(100vw, 1280px)" width="1800" height="820" />
+      <source type="image/avif" srcset={picture.phone.avif} sizes="100vw" />
+      <img src={picture.phone.webp} alt="Six poker tables seen from above, each under its own lamp." width="1170" height="1020" loading="lazy" />
+    </picture>
+    <figcaption class="small quiet">Concept image</figcaption>
+  </figure>
+  <table>
+    <tbody>
+      {facts.map(({ name, text }) => (
+        <tr>
+          <th scope="row" class="quiet" set:html={inline(name)} />
+          <td set:html={inline(text)} />
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</section>
+
+<style>
+  .intro {
+    position: relative;
+    z-index: 1;
+  }
+
+  .intro > div {
+    max-width: 36rem;
+    margin-top: 16px;
+  }
+
+  /* The picture fades into the page on every side, so it can run past the margins. */
+  figure {
+    position: relative;
+    margin: 4px calc(clamp(20px, 5vw, 72px) * -1) 0;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    position: absolute;
+    right: clamp(20px, 5vw, 72px);
+    bottom: 0;
+  }
+
+  table {
+    margin-top: 28px;
+  }
+
+  th {
+    width: 30%;
+    min-width: min(5.5rem, 28vw);
+  }
+
+  @media (min-width: 900px) {
+    #room {
+      display: grid;
+      grid-template-columns: 5fr 6fr;
+      column-gap: clamp(48px, 7vw, 96px);
+      align-items: start;
+    }
+
+    figure {
+      grid-row: 1;
+      grid-column: 1 / -1;
+      margin: 0 0 24px;
+    }
+
+    figcaption {
+      right: 0;
+    }
+
+    table {
+      margin-top: 0;
+    }
+  }
+</style>

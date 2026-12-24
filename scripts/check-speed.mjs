@@ -1,27 +1,35 @@
-// Measures the built home page on a simulated mid-range phone, against section 12 of the brief.
-// Run "npm run build" first. Single runs vary, so the middle value of three counts.
+// Measures the home page on a simulated mid-range phone, against section 12 of the brief. While the site is
+// locked or paused, it measures the waitlist site that comes next, with made-up approvals filled in on a copy.
+// Single runs vary, so the middle value of three counts.
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
+import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
 import lighthouse from 'lighthouse';
-import { describeProblems, readSite } from '../src/lib/read-site.ts';
+import { readSite, siteFile } from '../src/lib/read-site.ts';
+import { describeProblems } from '../src/lib/read-yaml.ts';
+import { buildSite, copyOf, quietly } from '../tests/support/build.ts';
+import { readyForWaitlist, settings } from '../tests/support/settings.ts';
 import { annotate } from './annotate.mjs';
 import { compare } from './speed-budgets.mjs';
 
-const { site, problems } = readSite(readFileSync('src/content/site.yaml', 'utf8'));
-if (!site) throw new Error(describeProblems(problems));
-// Both modes ask search engines to stay away, which Lighthouse would count as a fault.
-const searchable = site.mode !== 'locked' && site.mode !== 'paused';
+const real = readFileSync(siteFile, 'utf8');
+const { site, problems } = readSite(real);
+if (!site) throw new Error(describeProblems(problems, siteFile));
+const isPublic = site.mode === 'waitlist' || site.mode === 'open';
+
+const { ok, log } = await buildSite('speed', isPublic ? real : settings(readyForWaitlist, real));
+if (!ok) throw new Error(log);
 
 const [sitePort, browserPort] = [await freePort(), await freePort()];
 const address = `http://localhost:${sitePort}/`;
 
 const server = spawn(
-  process.execPath,
-  ['node_modules/astro/bin/astro.mjs', 'preview', '--port', String(sitePort), '--ignore-lock'],
-  { stdio: ['ignore', 'ignore', 'inherit'] },
+  join(import.meta.dirname, '../node_modules/.bin/astro'),
+  ['preview', '--port', String(sitePort), '--ignore-lock'],
+  { cwd: copyOf('speed'), env: quietly, stdio: ['ignore', 'ignore', 'inherit'] },
 );
 const browser = await chromium.launch({ args: [`--remote-debugging-port=${browserPort}`] });
 
@@ -33,12 +41,11 @@ try {
   const middle = Object.fromEntries(
     Object.keys(runs[0]).map((key) => [key, runs.map((run) => run[key]).sort((a, b) => a - b)[1]]),
   );
-  const results = compare(middle, searchable);
+  const results = compare(middle);
   for (const { line, met } of results) {
     console.log(`${met ? 'ok  ' : 'FAIL'}  ${line}`);
     if (!met) annotate(line, { title: 'Speed budget' });
   }
-  if (!searchable) console.log(`      Lighthouse SEO: not counted, because "${site.mode}" is hidden from search engines`);
   if (results.some(({ met }) => !met)) process.exitCode = 1;
 } finally {
   await browser.close();
@@ -58,6 +65,7 @@ async function measure() {
     tbtMs: Math.round(lhr.audits['total-blocking-time'].numericValue),
     scriptKB: kilobytes(files.filter(({ resourceType, url }) => resourceType === 'Script' && url.startsWith(address))),
     totalKB: kilobytes(files),
+    heroKB: kilobytes(files.filter(({ url }) => url.includes('/hero-'))),
     performance: score('performance'),
     accessibility: score('accessibility'),
     bestPractices: score('best-practices'),
@@ -71,7 +79,7 @@ async function untilReady() {
     if (await fetch(address).then(({ ok }) => ok, () => false)) return;
     await pause(200);
   }
-  throw new Error('The built site could not be started. Run "npm run build" first.');
+  throw new Error('The built site could not be started.');
 }
 
 function freePort() {

@@ -26,6 +26,11 @@ seatFee:
   minutes: 45
   taxText: null             # e.g. "GST included", once the CA confirms
 
+rakeComparison:             # the traditional room in "What comes out of a pot"
+  percent: 5
+  cap: 5000
+  pots: [10000, 50000, 100000]
+
 features:
   m9: false                 # needs approvals.m9
   rakeExample: true         # needs approvals.rakeExample once public

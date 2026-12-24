@@ -1,0 +1,79 @@
+# The questions and answers. The ones marked "home: true" also show on the home page.
+#
+# {Curly brackets} are filled in from site.yaml, so a price or a date is changed once, there.
+# {before opening} at the start of a line shows it only until the club opens. {once open} is the opposite.
+# [[Double brackets]] mark a question that is still open. The preview shows it. The public site
+# leaves out that whole line until the brackets are gone. A question with no answer left is not shown.
+#
+# Write each answer on the lines under "answer: |-", with four spaces in front.
+
+- question: When do you open?
+  answer: |-
+    {before opening} We plan to open in {opening}. People on the waitlist hear first.
+
+- question: When are you open?
+  answer: |-
+    {once open} {hours}
+
+- question: Where is the club?
+  answer: |-
+    {before opening} On {area}. We’ll publish the exact address here before we open.
+    {once open} {address}
+
+- question: What does it cost to play?
+  answer: |-
+    {seat fee} for each {minutes} minutes at the table.
+    You also need a {buy-in} buy-in, which is the chips you play with.
+    [[Q8: membership fee]]
+
+- question: Do you take a rake?
+  answer: |-
+    No. Nothing is taken from any pot.
+
+- question: Is a seat fee always cheaper than a rake?
+  home: true
+  answer: |-
+    Not always. A seat fee is fixed, so it depends on how long you play and how big the pots are.
+    You always know the rate before you sit down.
+
+- question: Who can join?
+  home: true
+  answer: |-
+    Anyone 18 or over who passes our ID check.
+    [[Q9: is the minimum age 18, or higher?]]
+
+- question: What ID will I need?
+  home: true
+  answer: |-
+    Aadhaar and PAN, checked in person at the club.
+    Please don’t send them to us any other way.
+
+- question: I’m new to poker. Can I come?
+  answer: |-
+    [[Q10: are beginners welcome?]]
+
+- question: Can I bring a guest?
+  answer: |-
+    [[Q11: may members bring guests?]]
+
+- question: Do you serve alcohol?
+  answer: |-
+    No.
+    [[Q12: what food and drink is served?]]
+
+- question: Is this legal?
+  home: true
+  answer: |-
+    Haryana notified poker and rummy as games of skill on 10 September 2026, with conditions for clubs.
+    Our [legal page](/legal) explains them.
+
+- question: Can I play online?
+  home: true
+  answer: |-
+    No. We have no online games, app or wallet.
+    Anyone offering online play in our name isn’t us.
+
+- question: What happens to my details?
+  answer: |-
+    We use them only to contact you about membership.
+    Ask us to delete them at any time.

@@ -1,11 +1,22 @@
-// Builds every version in versions.ts and serves each in Cloudflare's own runtime. Playwright starts and stops this.
-import { spawn } from 'node:child_process';
+// Builds every version in versions.ts, or only those named, and serves each in Cloudflare's own runtime.
+// Playwright starts and stops this.
+import { type ChildProcess, spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { buildSite, copyOf, quietly } from './build.ts';
 import { address, everyVersion, type Version, versions } from './versions.ts';
 
 const astro = join(import.meta.dirname, '../../node_modules/.bin/astro');
+const servers: ChildProcess[] = [];
+let stopping = false;
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    stopping = true;
+    for (const server of servers) server.kill();
+    process.exit();
+  });
+}
+
 const answers = (version: Version) => fetch(address(version)).then(() => true, () => false);
 
 async function serve(version: Version) {
@@ -13,8 +24,8 @@ async function serve(version: Version) {
   if (await answers(version)) throw new Error(`Something is already running on ${address(version)}. Stop it first.`);
 
   const name = `e2e-${version}`;
-  const { port, siteYaml } = versions[version];
-  const { ok, log } = await buildSite(name, siteYaml);
+  const { port, siteYaml, kind } = versions[version];
+  const { ok, log } = await buildSite(name, siteYaml, kind);
   if (!ok) throw new Error(log);
 
   // --ignore-lock keeps the server in the foreground, so that it stops when the tests do.
@@ -24,10 +35,12 @@ async function serve(version: Version) {
     stdio: ['ignore', 'ignore', 'inherit'],
   });
   server.on('exit', (code) => {
-    throw new Error(`The "${version}" server stopped by itself (exit code ${code}).`);
+    if (!stopping) throw new Error(`The "${version}" server stopped by itself (exit code ${code}).`);
   });
+  servers.push(server);
   while (!(await answers(version))) await pause(100);
 }
 
-await Promise.all(everyVersion.map(serve));
+const named = everyVersion.filter((version) => process.argv.includes(version));
+await Promise.all((named.length > 0 ? named : everyVersion).map(serve));
 console.log('Every version is ready.');

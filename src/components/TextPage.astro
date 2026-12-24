@@ -1,0 +1,50 @@
+---
+// A page written in Markdown: legal, responsible play, privacy or terms.
+import Page from '../layouts/Page.astro';
+import { factsFrom } from '../lib/facts.ts';
+import { html, valueOf, words } from '../lib/prepare.ts';
+import { readPage } from '../lib/read-words.ts';
+import { site } from '../lib/site.ts';
+
+interface Props {
+  /** The file's name in src/content/pages, for messages about a slip in it. */
+  name: string;
+  file: string;
+}
+
+const { name, file } = Astro.props;
+const page = valueOf(readPage(file), `src/content/pages/${name}.md`);
+const facts = factsFrom(site, page);
+---
+
+<Page title={`${page.title}: ${site.name}`} description={words(page.description, facts)} listed>
+  <article class="band">
+    <h1>{page.title}</h1>
+    <div class="text" set:html={html(page.text, facts)} />
+  </article>
+</Page>
+
+<style>
+  .text {
+    max-width: 38rem;
+    margin-top: 28px;
+  }
+
+  .text > :global(* + *) {
+    margin-top: 16px;
+  }
+
+  .text > :global(h2) {
+    margin-top: 44px;
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .text :global(ul) {
+    padding-left: 1.2em;
+  }
+
+  .text :global(li + li) {
+    margin-top: 4px;
+  }
+</style>

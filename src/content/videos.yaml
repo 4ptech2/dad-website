@@ -1,0 +1,18 @@
+# The videos on the home page. Nothing shows until a video's files exist and "show" is true.
+# "seconds" is the length of the finished video, so fill it in when the file arrives.
+
+- id: seat-fee
+  title: How the seat fee works
+  file: seat-fee-v1.mp4
+  poster: seat-fee-v1.avif
+  captions: seat-fee-v1.vtt
+  seconds: null
+  show: false
+
+- id: first-visit
+  title: Your first visit
+  file: first-visit-v1.mp4
+  poster: first-visit-v1.avif
+  captions: first-visit-v1.vtt
+  seconds: null
+  show: false

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "check": "node scripts/check-site.mjs && astro check && eslint .",
+    "check": "node scripts/check-site.mjs && node scripts/check-words.mjs && astro check && eslint .",
     "test": "vitest run --dir tests/unit",
     "build": "astro build && node scripts/check-content.mjs",
     "preview": "astro preview",
@@ -31,6 +31,7 @@
     "globals": "17.15.1",
     "lighthouse": "13.9.1",
     "node-html-parser": "9.0.23",
+    "satteri": "0.11.7",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "vitest": "5.1.2"
