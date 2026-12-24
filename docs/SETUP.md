@@ -23,7 +23,7 @@ Use an account in the LLP's name, with two-step sign-in ([section 18 of the brie
    3. Name it exactly `meridian-nine`, then select **Deploy**.
 
    Its test page is public until the first publish, which replaces the page and closes that address.
-5. **Create a token**, which lets GitHub upload the site and nothing else.
+5. **Create a token**, which lets GitHub upload this site and touch nothing else in the account.
    1. Select your profile icon, **Settings**, then **Account settings** > **Access management** > **Account API tokens**.
    2. Select **Create token** and name it `GitHub`.
    3. Under **Policies**, select **Start from scratch**, then **Start with an Account policy**.
@@ -51,7 +51,7 @@ Open a pull request, or press **Re-run all jobs** on one that is already open. A
 |---|---|
 | "The preview is not private" | Step 3 for Cloudflare is not on yet. The preview has already been taken down. Do the step, then run the failed job again |
 | "No authentication token found" | The secret `CLOUDFLARE_API_TOKEN` is missing. Add it (step 1 for GitHub) |
-| "Authentication error" | The token is wrong or limited to another Worker, or the Worker is not named exactly `meridian-nine`. Check steps 4 and 5 for Cloudflare |
+| "Authentication error" | The token is wrong or limited to another Worker, or the Worker is not named exactly `meridian-nine`. Check steps 4 and 5 for Cloudflare. If they are right, give the token **Admin** for this one Worker: Cloudflare doesn't say whether **Editor** covers previews |
 | No checks at all | In GitHub, go to **Settings** > **Actions** > **General** and allow actions |
 
 ## What it costs
