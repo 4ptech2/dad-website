@@ -15,7 +15,7 @@ const ask = (question: string) => ({ question });
 /** Everything from site.yaml that the words may use. "page" adds what a Markdown page says about itself. */
 export function factsFrom(site: Site, page: { version?: number } = {}): Facts {
   const open = stageOf(site.mode) === 'open';
-  const { venue, contact, game, seatFee, rakeComparison, legal, approvals, features } = site;
+  const { venue, contact, game, seatFee, rakeComparison, keep, legal, approvals, features } = site;
   const only = (when: boolean) => (when ? '' : null);
 
   return {
@@ -29,6 +29,7 @@ export function factsFrom(site: Site, page: { version?: number } = {}): Facts {
     'with WhatsApp': only(features.whatsapp),
     'with the pixel': only(features.metaPixel),
     'without the pixel': only(!features.metaPixel),
+    'with games': only(game.others.length > 0),
 
     tables: numberWord(venue.tables),
     size: venue.sizeText,
@@ -41,12 +42,18 @@ export function factsFrom(site: Site, page: { version?: number } = {}): Facts {
     game: game.name,
     blinds: game.blinds,
     'buy-in': inr(game.buyIn),
+    'other games': game.others.length > 0 ? listWords(game.others) : ask('Q6: which other games?'),
 
     'seat fee': inr(seatFee.amount),
     minutes: String(seatFee.minutes),
     'tax wording': seatFee.taxText ?? ask('Q5: whether prices include GST'),
     'rake percent': `${rakeComparison.percent}%`,
     'rake cap': inr(rakeComparison.cap),
+
+    'unchecked kept': `${keep.uncheckedDays} days`,
+    'declined kept': `${keep.declinedDays} days`,
+    'others kept': `${keep.othersMonths} months`,
+    'record kept': `${keep.recordMonths} months`,
 
     email: contact.email ?? ask('Q15: contact email'),
     llpin: legal.llpin ?? ask('Q16: LLPIN'),
@@ -57,6 +64,8 @@ export function factsFrom(site: Site, page: { version?: number } = {}): Facts {
     ...(page.version && { 'notice version': String(page.version) }),
   };
 }
+
+const listWords = (names: string[]) => new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(names);
 
 function numberWord(n: number): string {
   const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];

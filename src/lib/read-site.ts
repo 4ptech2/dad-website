@@ -40,6 +40,8 @@ const explain: z.core.$ZodErrorMap = (issue) => {
       return 'This should be a plain number, without ₹ or commas.';
     case 'boolean':
       return 'This should be true or false.';
+    case 'array':
+      return 'Write this as a list in square brackets, like [Bridge, Chess].';
     default:
       return 'The lines that belong under this one are missing, or not indented.';
   }

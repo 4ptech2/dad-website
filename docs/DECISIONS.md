@@ -2,6 +2,55 @@
 
 Choices that differ from [the brief](BRIEF.md) or fill a gap in it, with the reason. Newest phase first.
 
+## Phase 2, 24 December 2026
+
+### The list of applicants
+
+**What the club adds belongs to the person, not to one entry.** Someone who joins twice has two entries with the same number. Status and notes stand on both, so deleting one never loses them, and a new entry starts with what the club already wrote. Joining again doesn't count as the club making contact, so it doesn't postpone the deletion date.
+
+**People to review have no status yet.** The admin shows them under "To review", with a button that moves them to the list. If nobody does, the entry is deleted after 30 days, as section 15 says.
+
+**The admin can correct details.** Section 9 doesn't list this, but the privacy notice promises it.
+
+**The site refuses Aadhaar and PAN numbers, even in the club's own notes.** Section 3.5 bans them everywhere. A note that seems to hold one is not saved, and the admin says why.
+
+**How long things are kept is in `site.yaml`**, under `keep`. The nightly job, the privacy notice and the admin all read it there, so they can't disagree. The brief doesn't say when approved people are deleted, so the job leaves them alone. That is a question for the lawyer.
+
+**Tries are counted without keeping addresses.** The limit of 20 in ten minutes needs to recognise a network. The database holds a scrambled code for it, which is gone within a day.
+
+### Email
+
+**Cloudflare sends the hourly email** (Q17), so there is no `EMAIL_API_KEY`. It is free to an address the owner has verified, needs no other company, and the site can write to that address and no other. Rules on gambling-related businesses, read on 24 December 2026:
+
+| Service | What its rules say |
+|---|---|
+| Cloudflare | Nothing about gambling, gaming or poker, in the current terms or in those that start on 15 January 2027. Only illegal use is banned |
+| Resend | Bans "gambling services or products", without exceptions |
+| Brevo | Its terms for India ban promoting online games that aren't permitted there |
+| Postmark, Amazon SES | Not read, because Cloudflare fits |
+
+**Applicants get no email.** The brief calls it optional. It would need Cloudflare's US$5 plan.
+
+### Database
+
+**A restore point is noted before every change to the database**, instead of the export that section 15 asks for. An export would be one more copy of everyone's details, on a computer that GitHub lends us. Cloudflare can take the database back to any minute of the last 7 days, or 30 on the paid plan. The run shows the exact point.
+
+**A locked or paused site is published even when the database can't be reached.** Nothing may hold up a pause. A public form without a database would lose people, so in `waitlist` and `open` the publish stops instead.
+
+**All previews share one database**, filled with made-up people. Their phone numbers come from a range that is set aside for films.
+
+### Settings and logs
+
+**Missing settings stop a publish** in `waitlist` and `open`: the bot check, the sign-in and the owner's address. Cloudflare's test keys are refused too, because they let every program in.
+
+**Cloudflare keeps only the lines the site writes itself**: an entry's ID and what happened to it. This settles the open point from Phase 0. The record of each request, with the visitor's address, stays off.
+
+**The M9 switch is refused, even with an approval**, until there is a section to switch on (section 3.4).
+
+### Words that are not in the brief
+
+The lawyer should see these with the rest: "We have your application", "We’ll contact you about membership.", "Sending…", "Apply for membership" on the form's button, and all of the admin.
+
 ## Phase 1, 24 December 2026
 
 ### Pages and words
@@ -64,7 +113,7 @@ Choices that differ from [the brief](BRIEF.md) or fill a gap in it, with the rea
 
 **Previews are built separately from the site that gets published.** Cloudflare's tool refuses to upload a normal build as a preview. Both come from the same files.
 
-**Cloudflare keeps no request logs.** They would hold visitors' IP addresses. Phase 2 needs some logging for the form (section 15) and will have to settle this.
+**Cloudflare keeps no request logs.** They would hold visitors' IP addresses. Phase 2 says what it keeps instead.
 
 ### Files
 

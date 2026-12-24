@@ -1,6 +1,7 @@
 ---
 import { inline, words as show } from '../lib/prepare.ts';
 import type { HomeWords } from '../lib/read-words.ts';
+import WaitlistForm from './WaitlistForm.astro';
 
 interface Props {
   words: HomeWords['join'];
@@ -21,7 +22,7 @@ const { words } = Astro.props;
       ))}
     </ol>
   </div>
-  <div id="waitlist"></div>
+  <div id="waitlist"><WaitlistForm level="h2" /></div>
 </section>
 
 <style>
@@ -58,7 +59,15 @@ const { words } = Astro.props;
     margin-top: 4px;
   }
 
+  #waitlist {
+    margin-top: 72px;
+  }
+
   @media (min-width: 900px) {
+    #waitlist {
+      margin-top: 0;
+    }
+
     #join {
       display: grid;
       grid-template-columns: 5fr 6fr;

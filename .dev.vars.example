@@ -1,0 +1,6 @@
+# For trying the form and the admin list on a computer. Copy this file to .dev.vars and fill it in.
+# .dev.vars never goes into Git. The live site gets the same names from GitHub's settings: see docs/SETUP.md.
+TURNSTILE_SECRET_KEY=
+ACCESS_TEAM_DOMAIN=
+ACCESS_AUD=
+OWNER_NOTIFY_EMAIL=

@@ -2,29 +2,38 @@
 // 45 minutes on a clock, from 12 (the meridian) round to 9: one seat-fee block in nine parts.
 import { dialSegments } from '../lib/dial.ts';
 
-interface Props {
-  /** What a screen reader says instead of the picture. */
-  label: string;
-  large: string;
-  small: string;
+type Props = {
   /** Lights up as the page opens, for a dial at the top of a page. Otherwise it waits until it is in view. */
   atOnce?: boolean;
-}
+} & (
+  | { /** What a screen reader says instead of the picture. */ label: string; large: string; small: string }
+  | { /** The club's name in the middle, where the words beside the dial already say everything. */ name: [string, string] }
+);
 
-const { label, large, small, atOnce = false } = Astro.props;
+const { atOnce = false, ...middle } = Astro.props;
 const segments = dialSegments();
 // From 0.42 on the first segment to 1 on the ninth.
 const strength = (i: number) => (0.42 + (0.58 * i) / (segments.length - 1)).toFixed(2);
 ---
 
-<svg class:list={['dial', { lighting: atOnce }]} viewBox="0 0 300 300" role="img" aria-label={label} data-dial>
+<svg
+  class:list={['dial', { lighting: atOnce }]}
+  viewBox="0 0 300 300"
+  data-dial
+  {...('label' in middle ? { role: 'img', 'aria-label': middle.label } : { 'aria-hidden': 'true' })}
+>
   <g aria-hidden="true">
     <path class="rest" d="M32 150A118 118 0 0 1 150 32"></path>
     {segments.map((d, i) => <path class="lamp" d={d} opacity={strength(i)} />)}
     <text class="hour" x="150" y="11">12</text>
     <text class="hour" x="8" y="155">9</text>
-    <text class="large" x="150" y="160">{large}</text>
-    <text class="small" x="150" y="186">{small}</text>
+    {'label' in middle ? (
+      <text class="large" x="150" y="160">{middle.large}</text>
+      <text class="small" x="150" y="186">{middle.small}</text>
+    ) : (
+      <text class="name" x="150" y="148">{middle.name[0]}</text>
+      <text class="name" x="150" y="186">{middle.name[1]}</text>
+    )}
   </g>
 </svg>
 
@@ -63,6 +72,12 @@ const strength = (i: number) => (0.42 + (0.58 * i) / (segments.length - 1)).toFi
   .small {
     fill: var(--mist);
     font-size: 16px;
+  }
+
+  .name {
+    font-size: 36px;
+    font-stretch: 118%;
+    letter-spacing: -0.02em;
   }
 
   .hour {

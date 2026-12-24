@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { inlineHtml, toHtml } from '../../src/lib/render.ts';
+import { inlineHtml } from '../../src/lib/inline.ts';
+import { toHtml } from '../../src/lib/render.ts';
 
 describe('words become HTML', () => {
   test('lines that follow each other are one paragraph', () => {
@@ -11,11 +12,22 @@ describe('words become HTML', () => {
   });
 
   test('short words have no paragraph around them', () => {
-    expect(inlineHtml('₹100/₹200 (the *forced* stakes)\n[[Q7]]')).toBe('₹100/₹200 (the <em>forced</em> stakes)\n<mark>[[Q7]]</mark>');
+    expect(inlineHtml('₹100/₹200 (the forced stakes)\n[[Q7]]')).toBe('₹100/₹200 (the forced stakes)\n<mark>[[Q7]]</mark>');
+  });
+
+  test('short words can hold a link to one of our own pages', () => {
+    expect(inlineHtml('I have read the [privacy notice](/privacy).')).toBe('I have read the <a href="/privacy">privacy notice</a>.');
+  });
+
+  test('anything else in short words shows exactly as it was typed', () => {
+    expect(inlineHtml('<b>1 & 2</b> "x"')).toBe('&lt;b&gt;1 &amp; 2&lt;/b&gt; "x"');
+    expect(inlineHtml('[x](javascript:alert(1))')).toBe('[x](javascript:alert(1))');
   });
 
   test('a date range never breaks over two lines', () => {
-    expect(inlineHtml('Opening April–May 2027.')).toBe('Opening <span class="keep">April–May</span> 2027.');
+    for (const render of [inlineHtml, toHtml]) {
+      expect(render('Opening April–May 2027.')).toContain('Opening <span class="keep">April–May</span> 2027.');
+    }
   });
 
   test('wide tables can be scrolled on their own, and by keyboard', () => {

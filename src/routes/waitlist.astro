@@ -1,0 +1,41 @@
+---
+// Takes the form, whether the page's script sends it or the browser does.
+import { env } from 'cloudflare:workers';
+import WaitlistForm from '../components/WaitlistForm.astro';
+import file from '../content/form.yaml?raw';
+import Page from '../layouts/Page.astro';
+import { gameChoices } from '../lib/games.ts';
+import { valueOf, words } from '../lib/prepare.ts';
+import { readForm } from '../lib/read-words.ts';
+import { site } from '../lib/site.ts';
+import { receive } from '../server/waitlist.ts';
+
+const { request } = Astro;
+// Anyone who opens or reloads this address is looking for the form.
+if (request.method !== 'POST') return Astro.redirect('/#waitlist', 303);
+
+const outcome = await receive(request, {
+  db: env.DB,
+  botCheckSecret: env.TURNSTILE_SECRET_KEY,
+  ip: request.headers.get('cf-connecting-ip') ?? '',
+  games: gameChoices(site),
+});
+const { status, form } = outcome;
+const errors = outcome.status === 422 ? outcome.errors : [];
+const { heading, fields, messages } = valueOf(readForm(file), 'src/content/form.yaml');
+const message = words(status === 422 ? messages.fix : status === 429 ? messages.busy : messages.failed);
+
+if (request.headers.get('accept')?.includes('application/json')) {
+  if (status === 201) return Response.json({ ok: true }, { status });
+  if (status !== 422) return Response.json({ message }, { status });
+  return Response.json({ errors: Object.fromEntries(errors.map((name) => [name, words(fields[name].error)])) }, { status });
+}
+if (status === 201) return Astro.redirect('/welcome', 303);
+Astro.response.status = status;
+---
+
+<Page title={`${words(heading)}: ${site.name}`}>
+  <div class="band">
+    <WaitlistForm level="h1" values={form} {errors} {message} />
+  </div>
+</Page>

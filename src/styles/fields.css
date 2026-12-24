@@ -1,0 +1,83 @@
+/* Boxes people type in and the quieter buttons, for the form and the admin list. */
+.box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.box input,
+.box select,
+.box textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--mist);
+  border-radius: 4px;
+  background: var(--velvet);
+  color: var(--bone);
+  font: inherit;
+  /* Moving to a box also brings its label and its message onto the screen. */
+  scroll-margin-block: 5rem 4.5rem;
+}
+
+.box [aria-invalid] {
+  border-color: var(--ember);
+  box-shadow: 0 0 0 1px var(--ember);
+}
+
+/* Browsers paint boxes they have filled in themselves. These keep our own colours. */
+.box input:-webkit-autofill {
+  box-shadow: inset 0 0 0 99px var(--velvet);
+  -webkit-text-fill-color: var(--bone);
+  caret-color: var(--bone);
+}
+
+.error {
+  color: var(--ember);
+}
+
+/* A line that opens. Its arrow points down, and up once it is open. */
+.opens {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding-right: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.opens::-webkit-details-marker {
+  display: none;
+}
+
+.opens::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: -5px;
+  border: solid var(--mist);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+[open] > .opens::after {
+  margin-top: 5px;
+  transform: rotate(-135deg);
+}
+
+.plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 20px;
+  border: 1px solid var(--mist);
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}

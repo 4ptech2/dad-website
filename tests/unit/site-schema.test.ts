@@ -25,7 +25,7 @@ describe('waitlist', () => {
     expect(refused(readyForWaitlist)).toEqual([]);
   });
 
-  test.each(['approvals.legalCopy', 'approvals.privacyNotice', 'approvals.rakeExample', 'contact.email', 'seatFee.taxText'])(
+  test.each(['website', 'approvals.legalCopy', 'approvals.privacyNotice', 'approvals.rakeExample', 'contact.email', 'seatFee.taxText'])(
     'is refused without %s',
     (setting) => {
       expect(refused({ ...readyForWaitlist, [setting]: null })).toEqual([setting]);
@@ -43,7 +43,20 @@ describe('waitlist', () => {
   ])('is refused with %s switched on but %s empty', (feature, setting) => {
     expect(refused({ ...readyForWaitlist, [`features.${feature}`]: true })).toEqual([setting]);
   });
+
+  // Section 3.4 of the brief: the section is built after both approvals, not before. Take this out when it exists.
+  test('is refused with m9 switched on, even when approved, while there is no such section', () => {
+    const approval = { by: 'Made-up approver', on: '2027-01-20' };
+    expect(refused({ ...readyForWaitlist, 'features.m9': true, 'approvals.m9': approval })).toEqual(['features.m9']);
+  });
 });
+
+test.each(['http://club.example.com', 'https://club.example.com/', 'https://club.example.com/home', 'club.example.com'])(
+  'the website’s address is refused when it is written like %s',
+  (website) => {
+    expect(refused({ ...readyForWaitlist, website })).toEqual(['website']);
+  },
+);
 
 describe('open', () => {
   test('is accepted once everything it needs is there', () => {

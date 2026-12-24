@@ -23,13 +23,14 @@ Use an account in the LLP's name, with two-step sign-in ([section 18 of the brie
    3. Name it exactly `meridian-nine`, then select **Deploy**.
 
    Its test page is public until the first publish, which replaces the page and closes that address.
-5. **Create a token**, which lets GitHub upload this site and touch nothing else in the account.
+5. **Create a token**, which lets GitHub upload this site and use its database, and touch nothing else in the account.
    1. Select your profile icon, **Settings**, then **Account settings** > **Access management** > **Account API tokens**.
    2. Select **Create token** and name it `GitHub`.
    3. Under **Policies**, select **Start from scratch**, then **Start with an Account policy**.
    4. Limit it to the Worker `meridian-nine`, with the permission **Editor**.
-   5. Leave it on **No expiration**. If the token ran out, the site could not be paused in an emergency.
-   6. Create it and copy it. It is shown only once. Don't send it to anyone or paste it into a chat.
+   5. Add a second account policy for **D1**, Cloudflare's database, with the permission **Edit**. If the list offers **Editor** and **Admin** instead, choose **Admin**: only that one may create the database.
+   6. Leave it on **No expiration**. If the token ran out, the site could not be paused in an emergency.
+   7. Create it and copy it. It is shown only once. Don't send it to anyone or paste it into a chat.
 6. **Copy the account ID.** It is in **Workers & Pages**, under **Account Details**.
 
 ## GitHub
@@ -43,6 +44,46 @@ Use an account in the LLP's name, with two-step sign-in ([section 18 of the brie
    3. Tick **Require a pull request before merging**.
    4. Tick **Require status checks to pass**, then add the check named `Checks`.
 
+## Before the waitlist opens
+
+None of this is needed while the site is `locked`. It is needed before `mode` changes to `waitlist`: until every value is in GitHub, the checks refuse to publish.
+
+1. **Put the domain on Cloudflare.** Buy it there, or [move an existing one](https://developers.cloudflare.com/fundamentals/manage-domains/add-site/).
+2. **Point it at the site.** This makes the site public at that address. While the mode is `locked`, people see only the locked screen.
+   1. In **Workers & Pages**, select `meridian-nine`, then **Settings** > **Domains & Routes** > **Add** > **Custom Domain**.
+   2. Enter the domain without `www`, then select **Add Custom Domain**.
+   3. [Send `www` to it](https://developers.cloudflare.com/rules/url-forwarding/examples/redirect-www-to-root/), so that both spellings work.
+   4. Write the address in `src/content/site.yaml`, after `website:`.
+3. **Put the admin behind a sign-in.** Cloudflare emails a code to the addresses you allow, so there is no password to lose.
+   1. Go to **Zero Trust** > **Integrations** > **Identity providers**. Select **Add new identity provider**, then **One-time PIN**.
+   2. Go to **Zero Trust** > **Access controls** > **Applications**. Select **Create new application**, then **Self-hosted and private**.
+   3. Select **Add public hostname**. Choose your domain and enter the path `admin`.
+   4. Add a second public hostname: the same domain, with the path `api/admin`.
+   5. Under **Access policies**, create a policy with the action **Allow**. Under **Include**, choose **Emails** and list only the people who may see the applicants ([Q20](BRIEF.md#19-open-questions)).
+   6. Set **Session Duration** to **24 hours**, then select **Create**.
+   7. Select **Edit** for the new application. From **Additional settings**, copy the **Application Audience (AUD) Tag**.
+4. **Create the bot check.** Go to **Turnstile** and select **Add widget**. Name it `Waitlist form`, add your domain, choose the region **Rest of World** and the mode **Managed**, then select **Create**. Copy the sitekey and the secret key.
+5. **Switch on the hourly email.** It says how many people have joined, with no names in it.
+   1. Go to **Compute** > **Email Service** > **Email Sending**. Select **Onboard Domain**, choose your domain, then **Done**.
+
+      If the club already sends email from this domain, ask whoever set that up first. Cloudflare may add a rule (DMARC) that makes other services' mail bounce if they aren't set up for it.
+   2. Go to **Email Routing** > **Destination Addresses** and add the address where you want the email. Open the message Cloudflare sends there and select **Verify email address**.
+6. **Add the values to GitHub**, in **Settings** > **Secrets and variables** > **Actions**.
+
+   | Name | Tab | Value |
+   |---|---|---|
+   | `TURNSTILE_SITE_KEY` | Variables | The sitekey from step 4 |
+   | `TURNSTILE_SECRET_KEY` | Secrets | The secret key from step 4 |
+   | `ACCESS_TEAM_DOMAIN` | Secrets | Your team name, then `.cloudflareaccess.com`. The team name is in **Zero Trust** > **Settings** |
+   | `ACCESS_AUD` | Secrets | The AUD tag from step 3 |
+   | `OWNER_NOTIFY_EMAIL` | Secrets | The address you verified in step 5 |
+   | `PREVIEW_ACCESS_AUD` | Secrets | Optional, for trying the admin on a preview with made-up people. The AUD tag of the application that protects previews: it is in the same list as the one from step 3 |
+
+7. **Publish again**, because a new value only counts from the next publish. In **Actions**, open the newest run on `main` and select **Re-run all jobs**.
+8. **Try it** once the waitlist is open: fill in the form with your own details, wait for the hourly email, then open your address with `/admin` at the end. Find your entry, export the list and delete the entry.
+
+To sign out of the admin, open your address with `/cdn-cgi/access/logout` at the end.
+
 ## See the first preview
 
 Open a pull request, or press **Re-run all jobs** on one that is already open. A few minutes later, a comment on it shows the preview address. Open it in a private window: you should be asked to sign in before you see anything.
@@ -52,6 +93,8 @@ Open a pull request, or press **Re-run all jobs** on one that is already open. A
 | "The preview is not private" | Step 3 for Cloudflare is not on yet. The preview has already been taken down. Do the step, then run the failed job again |
 | "No authentication token found" | The secret `CLOUDFLARE_API_TOKEN` is missing. Add it (step 1 for GitHub) |
 | "Authentication error" | The token is wrong or limited to another Worker, or the Worker is not named exactly `meridian-nine`. Check steps 4 and 5 for Cloudflare. If they are right, give the token **Admin** for this one Worker: Cloudflare doesn't say whether **Editor** covers previews |
+| "The database is not ready" | The message says why. Most likely the token may not use D1: step 5 for Cloudflare |
+| "A setting is not right" | The message names a value that is missing or can't be right. See [Before the waitlist opens](#before-the-waitlist-opens) |
 | No checks at all | In GitHub, go to **Settings** > **Actions** > **General** and allow actions |
 
 ## What it costs
@@ -59,5 +102,8 @@ Open a pull request, or press **Re-run all jobs** on one that is already open. A
 | Service | Price | Covers |
 |---|---|---|
 | [Cloudflare Workers](https://developers.cloudflare.com/workers/platform/pricing/) | Free, or from US$5 a month | The free plan serves pages without limit, and allows 100,000 requests a day that need the server, such as the waitlist form |
-| [Cloudflare Zero Trust](https://www.cloudflare.com/teams-pricing/) | Free for up to 50 people | The sign-in for previews, and later for the admin |
+| [Cloudflare D1](https://developers.cloudflare.com/d1/platform/pricing/) | Free, or part of the US$5 above | The list of applicants. Both plans hold far more than a waitlist needs. The free plan can go back to any minute of the last 7 days, the paid plan 30 |
+| [Cloudflare Zero Trust](https://www.cloudflare.com/teams-pricing/) | Free for up to 50 people | The sign-in for previews and for the admin |
+| [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/plans/) | Free | The bot check on the form |
+| [Cloudflare Email Service](https://developers.cloudflare.com/email-service/platform/pricing/) | Free for email to addresses you have verified | The hourly email to the owner. Writing to applicants needs the US$5 plan |
 | [GitHub](https://github.com/pricing) | Free, or US$4 a month | Paid: blocking merges in a private repository. Choose Pro for a personal account, or Team (per person) for an organisation the LLP owns, which is what section 18 asks for |

@@ -23,9 +23,15 @@ export type Build = { ok: boolean; log: string; files: Record<string, string> };
 /**
  * Runs the real "npm run build" on a copy of the project with other settings, and returns every text
  * file it would publish. The owner's own site.yaml is never touched. "kind" is who the build is for,
- * and "changes" replaces any other files in the copy.
+ * "changes" replaces any other files in the copy, and "env" holds what GitHub would pass in.
  */
-export async function buildSite(name: string, siteYaml: string, kind: Kind = 'public', changes: Record<string, string> = {}): Promise<Build> {
+export async function buildSite(
+  name: string,
+  siteYaml: string,
+  kind: Kind = 'public',
+  changes: Record<string, string> = {},
+  env: Record<string, string> = {},
+): Promise<Build> {
   const folder = copyOf(name);
   await rm(folder, { recursive: true, force: true });
   await mkdir(folder, { recursive: true });
@@ -35,7 +41,7 @@ export async function buildSite(name: string, siteYaml: string, kind: Kind = 'pu
   }
 
   const { ok, log } = await new Promise<{ ok: boolean; log: string }>((done) => {
-    execFile('npm', ['run', 'build'], { cwd: folder, env: { ...quietly, SITE_BUILD: kind } }, (error, stdout, stderr) =>
+    execFile('npm', ['run', 'build'], { cwd: folder, env: { ...quietly, ...env, SITE_BUILD: kind } }, (error, stdout, stderr) =>
       done({ ok: !error, log: stdout + stderr }),
     );
   });

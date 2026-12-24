@@ -24,8 +24,8 @@ async function serve(version: Version) {
   if (await answers(version)) throw new Error(`Something is already running on ${address(version)}. Stop it first.`);
 
   const name = `e2e-${version}`;
-  const { port, siteYaml, kind } = versions[version];
-  const { ok, log } = await buildSite(name, siteYaml, kind);
+  const { port, siteYaml, kind, env } = { env: {}, ...versions[version] };
+  const { ok, log } = await buildSite(name, siteYaml, kind, {}, env);
   if (!ok) throw new Error(log);
 
   // --ignore-lock keeps the server in the foreground, so that it stops when the tests do.

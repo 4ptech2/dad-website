@@ -3,7 +3,7 @@ import { type Build, buildSite } from '../support/build.ts';
 import { cells, lines, page } from '../support/read-page.ts';
 import { readyForOpen, readyForWaitlist, settings } from '../support/settings.ts';
 
-const everyPage = ['404.html', 'faq.html', 'index.html', 'legal.html', 'privacy.html', 'responsible-play.html', 'terms.html'];
+const everyPage = ['404.html', 'faq.html', 'index.html', 'legal.html', 'privacy.html', 'responsible-play.html', 'terms.html', 'welcome.html'];
 const pagesIn = (build: Build | undefined) => Object.keys(build?.files ?? {}).filter((path) => path.endsWith('.html')).sort();
 const everything = (build: Build | undefined) => Object.values(build?.files ?? {}).join('\n');
 

@@ -25,6 +25,8 @@ body {
   margin: 0;
   font: 400 1.0625rem / 1.5 'Anek M9', system-ui, sans-serif;
   overflow-wrap: break-word;
+  /* The form keeps itself still when a message appears. Browsers would move the page a second time. */
+  overflow-anchor: none;
 }
 
 /* Type, from section 7.3 of the brief. Wide and light for headings, normal width for reading. */
@@ -73,6 +75,16 @@ h3 {
 
 .quiet {
   color: var(--mist);
+}
+
+/* Only for people who listen to the page. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 a {

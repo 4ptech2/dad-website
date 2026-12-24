@@ -18,7 +18,7 @@ beforeAll(async () => {
     'waitlist-blank': settings({ mode: 'waitlist' }),
     'open-blank': settings({ mode: 'open' }),
   };
-  const broken = Object.fromEntries(['home.yaml', 'faq.yaml', 'videos.yaml', 'pages/legal.md'].map((name) => [`src/content/${name}`, '{broken']));
+  const broken = Object.fromEntries(['home.yaml', 'form.yaml', 'faq.yaml', 'videos.yaml', 'pages/legal.md'].map((name) => [`src/content/${name}`, '{broken']));
   await Promise.all([
     ...Object.entries(wanted).map(async ([name, siteYaml]) => {
       builds[name] = await buildSite(`unit-${name}`, siteYaml);

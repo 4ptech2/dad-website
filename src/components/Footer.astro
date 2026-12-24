@@ -1,6 +1,6 @@
 ---
 import file from '../content/home.yaml?raw';
-import { html, inline, valueOf } from '../lib/prepare.ts';
+import { inline, valueOf } from '../lib/prepare.ts';
 import { readHome } from '../lib/read-words.ts';
 import { site } from '../lib/site.ts';
 
@@ -27,7 +27,7 @@ const links = [
   </div>
   <div class="company small quiet">
     <p set:html={inline(footer.rules)} />
-    <div set:html={html(footer.company)} />
+    <p set:html={inline(footer.company)} />
   </div>
 </footer>
 

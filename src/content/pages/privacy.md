@@ -24,9 +24,10 @@ When you join the waitlist, we ask for:
 - your WhatsApp or mobile number
 - your email address
 - your sector or area
-- what you would like to play, if you choose to say
+{with games} - what you would like to play, if you choose to say
 
 We also keep the date you joined, which boxes you ticked, which version of this notice you saw, and which ad or link brought you here.
+To stop floods of fake entries, we count how many come from each internet connection. We keep a scrambled code for this, never the address of the connection, and delete it within a day.
 
 We never ask for Aadhaar, PAN, ID photos or your date of birth on this website, by email or on WhatsApp.
 We check ID in person at the club.
@@ -40,10 +41,10 @@ We use your details only to contact you about membership.
 
 | What | When we delete it |
 |---|---|
-| Entries we couldn’t check | After 30 days |
-| Applications that were declined or withdrawn | After 90 days |
-| Everyone else who did not become a member | 12 months after we were last in touch |
-| Our own record of who opened or changed the list | After 24 months |
+| Entries we couldn’t check | After {unchecked kept} |
+| Applications that were declined or withdrawn | After {declined kept} |
+| Everyone else who did not become a member | {others kept} after we were last in touch |
+| Our own record of who opened or changed the list | After {record kept} |
 
 [[Q19: are these periods right?]]
 
