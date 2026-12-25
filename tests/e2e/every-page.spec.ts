@@ -112,3 +112,11 @@ for (const { version, path } of pages) {
     });
   });
 }
+
+test('a draft says so in a bar across the whole page', async ({ page }) => {
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(address('draft'));
+    expect(await page.getByText('Draft for review').boundingBox()).toMatchObject({ x: 0, y: 0, width });
+  }
+});
