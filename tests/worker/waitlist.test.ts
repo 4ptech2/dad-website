@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { parse } from 'node-html-parser';
+import { givesItAway } from '../support/settings.ts';
 import { madeUp, type Running, startWorker } from '../support/worker.ts';
 
 const busyText = 'Too many tries from this network. Wait ten minutes, or write to hello@example.com.';
@@ -152,6 +153,12 @@ describe('a form with slips is refused, and nothing is saved', () => {
     expect(page.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
     expect(await saved()).toEqual([]);
   });
+});
+
+test('a page made for one person keeps the club’s address private too, until it opens (T18)', async () => {
+  const page = await (await post({ phone: '12345' })).text();
+  expect(page).toContain('Check the details marked below.');
+  expect(page).not.toMatch(givesItAway);
 });
 
 test('the same number twice gives the same answer, and a second row linked to the first (T5)', async () => {

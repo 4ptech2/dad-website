@@ -83,7 +83,8 @@ None of this is needed while the site is `locked`. It is needed before `mode` ch
 
 7. **Publish again**, because a new value only counts from the next publish. Open [Checks](https://github.com/4ptech2/dad-website/actions/workflows/checks.yml) and select **Run workflow**, then the green **Run workflow**.
 8. **Rehearse.** [Pause the site and bring it back](#rehearse-the-emergency-button). Then open [Restore test](https://github.com/4ptech2/dad-website/actions/workflows/restore-test.yml) and run it the same way. A green tick means that a deleted list can be brought back. It has a database of its own, with made-up people.
-9. **Try it** once the waitlist is open: fill in the form with your own details, wait for the hourly email, then open your address with `/admin` at the end. Find your entry, export the list and delete the entry.
+9. **Settle the words.** Open the newest preview. Everything in orange is still a question, and the public site leaves that line out. The lawyer's own questions have to be answered first: until then, the checks refuse to publish. Then look at [the health ministry's page](https://telemanas.mohfw.gov.in/about/tele-manas) again. The responsible-play page gives its helpline as 14416.
+10. **Try it** once the waitlist is open: fill in the form with your own details, wait for the hourly email, then open your address with `/admin` at the end. Find your entry, export the list and delete the entry.
 
 To sign out of the admin, open your address with `/cdn-cgi/access/logout` at the end.
 

@@ -130,3 +130,16 @@ test('the commands in the runbook find someone who was deleted by accident, and 
   const copied = ask('FROM applications', { MOMENT: '2027-03-01T09:40:30Z', application_id: dev[1]! });
   expect(copied.map(({ id }) => id).sort()).toEqual([asha, ...dev]);
 });
+
+test('the table of tests has every test in the brief, word for word, and names one that covers it', () => {
+  const inTheBrief = [...read('docs/BRIEF.md').matchAll(/^\| (T\d+) \| (.+) \|$/gm)].map(([, id, words]) => [id, words]);
+  const rows = [...read('docs/TESTS.md').matchAll(/^\| (T\d+) \| (.+?) \| (Passed|Waiting) \| (.+) \|$/gm)];
+  expect(rows.map(([, id, words]) => [id, words])).toEqual(inTheBrief);
+
+  for (const [, id, , result, evidence = ''] of rows) {
+    if (result === 'Waiting') continue;
+    // Each test says its own number, like "(T3)", so that the table can't name one that covers something else.
+    const files = [...evidence.matchAll(/\]\(\.\.\/([^)]+)\)/g)].map(([, file = '']) => read(file));
+    expect(files.join('\n'), id).toMatch(new RegExp(`\\b${id}\\b`));
+  }
+});

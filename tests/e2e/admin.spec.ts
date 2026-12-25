@@ -26,7 +26,7 @@ const tap = (page: Page, name: string) => row(page, name).locator('[data-name]')
 const saved = async (id: string | undefined) => (await site.db.prepare('SELECT * FROM applications WHERE id = ?').bind(id).first<Record<string, unknown>>())!;
 const count = async () => (await site.db.prepare('SELECT count(*) AS n FROM applications').first<{ n: number }>())!.n;
 
-test('a change of status saves by itself, and shows in the row', async ({ page }) => {
+test('a change of status saves by itself, and shows in the row (T11)', async ({ page }) => {
   const [id] = await add(site.db, { full_name: 'Asha Example' });
   await open(page);
   await expect(rows(page).first(), 'people come before anything else on a phone').toBeInViewport({ ratio: 1 });
@@ -53,7 +53,7 @@ test('a status that couldn’t be saved goes back to what it really is', async (
 test.describe('notes', () => {
   const notes = (page: Page) => row(page, 'Asha').getByLabel('Notes');
 
-  test('save by themselves after a pause, in order, and end with the newest words', async ({ page }) => {
+  test('save by themselves after a pause, in order, and end with the newest words (T11)', async ({ page }) => {
     const [id] = await add(site.db, { full_name: 'Asha Example' });
     await open(page);
     await tap(page, 'Asha');
@@ -105,7 +105,7 @@ test.describe('looking for people', () => {
     add(site.db, { full_name: 'Asha Example', area: 'Sector 65', status: 'contacted' }, { full_name: 'Ben Sample', email: 'ben@sample.org', area: 'Noida' }, { full_name: 'Chitra Example', area: 'Noida' }),
   );
 
-  test('happens while typing, stays out of the address, and is still there after a reload', async ({ page }) => {
+  test('happens while typing, stays out of the address, and is still there after a reload (T11)', async ({ page }) => {
     await open(page);
     await expect(names(page)).toHaveText(['Chitra Example', 'Ben Sample', 'Asha Example']);
     await page.getByLabel('Name, phone or email').fill('example');

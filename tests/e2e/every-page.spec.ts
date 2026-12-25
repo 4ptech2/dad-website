@@ -17,7 +17,7 @@ const sidewaysScroll = (page: Page) =>
 
 for (const { version, path } of pages) {
   test.describe(`${version} ${path}`, () => {
-    test('never scrolls sideways, and an accessibility check finds nothing', async ({ page }) => {
+    test('never scrolls sideways, and an accessibility check finds nothing (T22)', async ({ page }) => {
       await page.goto(address(version, path));
       for (const width of widths) {
         await page.setViewportSize({ width, height: 800 });

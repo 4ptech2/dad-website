@@ -1,4 +1,4 @@
-// Measures the home page on a simulated mid-range phone, against section 12 of the brief. While the site is
+// Measures the home page on a simulated mid-range phone, against section 12 of the brief (test T21). While the site is
 // locked or paused, it measures the waitlist site that comes next, with made-up approvals filled in on a copy.
 // Single runs vary, so the middle value of three counts.
 import { spawn } from 'node:child_process';

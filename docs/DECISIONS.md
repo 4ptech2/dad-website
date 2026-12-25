@@ -48,9 +48,13 @@ Choices that differ from [the brief](BRIEF.md) or fill a gap in it, with the rea
 
 **Two serious known problems are accepted**, with the reason beside each in `scripts/check-dependencies.mjs`. Both are in a package that Astro uses to shrink SVG pictures, which this site doesn't do. Any other serious problem stops a change from going online.
 
-### Words that are not in the brief
+### Words
 
-The lawyer should see "Your answer so far: Allow." It appears when someone opens "Cookie choices" again.
+**A question for the lawyer holds the whole site back.** Section 6 leaves out a line with an open question until someone answers it. That is right for a missing price, but the privacy notice could have gone public without the sentence about where to complain, and nobody would have noticed. So `[[lawyer: …]]` stops `waitlist` and `open`, even with the approvals filled in. It never holds up a pause.
+
+**The helpline's number is checked.** On 25 December 2026 [the health ministry's own page](https://telemanas.mohfw.gov.in/about/tele-manas) said the same as the brief: 14416, free, at any hour. [SETUP.md](SETUP.md#before-the-waitlist-opens) has a step to look again before launch.
+
+**"Your answer so far: Allow." is not in the brief**, so the lawyer should see it. It appears when someone opens "Cookie choices" again.
 
 ## Phase 2, 24 December 2026
 
@@ -117,7 +121,7 @@ The lawyer should see these with the rest: "We have your application", "We’ll 
 
 **Lines for after the opening are written, but not in the brief.** "We contact you", "Applying doesn't guarantee membership", "When are you open?" and two lines in the terms. The lawyer should see them with the rest. One sentence on the legal page is left as an open question.
 
-**The privacy notice and terms are drafts for the lawyer**, as section 6 asks. They carry a marker that says so, and can't go public while it is there.
+**The privacy notice and terms are drafts for the lawyer**, as section 6 asks. They carry a marker that says so, and can't go public while it is there: see [Phase 3](#words).
 
 ### Look
 

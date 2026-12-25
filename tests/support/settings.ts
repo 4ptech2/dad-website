@@ -40,12 +40,13 @@ export const withPixel = {
 /** Cloudflare's visitor counts. The token is made up. */
 export const withCounts = { ...readyForWaitlist, 'analytics.cloudflareToken': '0123456789abcdef0123456789abcdef' };
 
-/** Everything "open" needs. All of it is made up. */
-export const readyForOpen = {
-  ...readyForWaitlist,
-  mode: 'open',
-  'legal.dmRegistration': 'MADE-UP-001',
+/** Where the club is, which stays private until it opens. All of it is made up. */
+export const whereItIs = {
   'venue.address': '1 Made-up Street, Gurugram',
   'venue.mapUrl': 'https://example.com/map',
   'venue.hours': 'made-up hours',
 };
+export const givesItAway = /made-up street|example\.com\/map|made-up hours/i;
+
+/** Everything "open" needs. All of it is made up. */
+export const readyForOpen = { ...readyForWaitlist, ...whereItIs, mode: 'open', 'legal.dmRegistration': 'MADE-UP-001' };

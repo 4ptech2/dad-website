@@ -1,4 +1,5 @@
 // Checks the words in src/content and lists the questions that are still open. Run by "npm run check".
+// The public site leaves out a line with an open question. One for the lawyer holds the whole site back instead.
 import { globSync, readFileSync } from 'node:fs';
 import { factsFrom } from '../src/lib/facts.ts';
 import { readSite, siteFile } from '../src/lib/read-site.ts';
@@ -20,6 +21,7 @@ if (site) checkWords(site);
 else fail(describeProblems(problems, siteFile));
 
 function checkWords(site) {
+  const isPublic = site.mode === 'waitlist' || site.mode === 'open';
   const questions = [];
   let slips = 0;
 
@@ -32,9 +34,11 @@ function checkWords(site) {
     const found = value ? bracketSlips(words, facts).map((slip) => ({ setting: '', ...slip })) : problems;
 
     if (found.length === 0) {
-      questions.push(...openQuestions(words, facts).map(({ line, question }) => `  ${file}, line ${line}: ${question}`));
-      continue;
+      const open = openQuestions(words, facts);
+      questions.push(...open.map(({ line, question }) => `  ${file}, line ${line}: ${question}`));
+      if (isPublic) found.push(...open.flatMap(forTheLawyer));
     }
+    if (found.length === 0) continue;
     slips += found.length;
     for (const { line, message } of found) annotate(message, { file, line, title: 'Words' });
     console.error(describeProblems(found, file));
@@ -47,6 +51,12 @@ function checkWords(site) {
     console.log(`Questions still open: ${questions.length}. The public site leaves these lines out.`);
     console.log(questions.join('\n'));
   }
+}
+
+function forTheLawyer({ line, question }) {
+  const [, asked] = /^lawyer: *(.*)$/.exec(question) ?? [];
+  if (!asked) return [];
+  return { line, setting: '', message: `The lawyer hasn’t answered this yet: ${asked} Once they have, put their answer here or take the line out.` };
 }
 
 function fail(message) {

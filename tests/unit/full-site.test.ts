@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { type Build, buildSite, publishedFile } from '../support/build.ts';
 import { cells, keepsEmails, lines, ownNotes, page } from '../support/read-page.ts';
-import { readyForOpen, readyForWaitlist, settings, withCounts } from '../support/settings.ts';
+import { givesItAway, readyForOpen, readyForWaitlist, settings, whereItIs, withCounts } from '../support/settings.ts';
 
 const everyPage = ['404.html', 'faq.html', 'index.html', 'legal.html', 'privacy.html', 'responsible-play.html', 'terms.html', 'welcome.html'];
 const pagesIn = (build: Build | undefined) => Object.keys(build?.files ?? {}).filter((path) => path.endsWith('.html')).sort();
@@ -12,10 +12,9 @@ const everything = (build: Build | undefined) => Object.values(build?.files ?? {
 const builds: Record<string, Build> = {};
 
 beforeAll(async () => {
-  const early = { 'venue.address': '1 Made-up Street, Gurugram', 'venue.mapUrl': 'https://example.com/map', 'venue.hours': 'made-up hours' };
   const wanted: [string, string, 'public' | 'preview'][] = [
     // The address is filled in early here, to prove that it stays private.
-    ['waitlist', settings({ ...readyForWaitlist, ...early }), 'public'],
+    ['waitlist', settings({ ...readyForWaitlist, ...whereItIs }), 'public'],
     ['other-prices', settings({ ...readyForWaitlist, 'seatFee.amount': 900, 'seatFee.minutes': 60, 'rakeComparison.percent': 4, 'features.rakeExample': true }), 'public'],
     ['open', settings(readyForOpen), 'public'],
     ['draft', settings(), 'preview'],
@@ -122,8 +121,8 @@ describe('the public site before opening', () => {
     expect(everything(builds.waitlist)).not.toContain('[[');
   });
 
-  test('the address, map and hours stay private, even when they are filled in early', () => {
-    expect(everything(builds.waitlist)).not.toMatch(/made-up street|example\.com\/map|made-up hours/i);
+  test('the address, map and hours stay private, even when they are filled in early (T18)', () => {
+    expect(everything(builds.waitlist)).not.toMatch(givesItAway);
   });
 
   test('every page tells Cloudflare to leave email addresses as they are', () => {
@@ -225,7 +224,7 @@ describe('Cloudflare’s visitor counts', () => {
   });
 });
 
-describe('the prices follow site.yaml', () => {
+describe('the prices follow site.yaml (T15)', () => {
   test('in the tables, the sentences and the dial', () => {
     const section = page(builds['other-prices'], 'index.html').querySelector('#seat-fee');
     expect(cells(section?.querySelector('table')).slice(1)).toEqual([

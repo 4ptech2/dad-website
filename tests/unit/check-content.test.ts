@@ -20,7 +20,7 @@ describe('in a public mode', () => {
     expect(stdout).toBe('The words on 2 pages are fine.\n');
   });
 
-  test('every page with a problem is named, and the build fails', () => {
+  test('every page with a problem is named, and the build fails (T23)', () => {
     const { status, stderr } = check(readyForWaitlist, {
       'index.html': '<h1>Play now</h1>',
       'faq.html': '<p>[[Q10]]</p>',

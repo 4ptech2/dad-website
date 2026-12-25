@@ -14,4 +14,4 @@ Play only with money you can afford to lose.
 Ask at any time and we’ll keep you off the tables for as long as you choose. [[owner to confirm]]
 
 **If play is causing harm, talk to someone.**
-Tele-MANAS, India’s mental-health helpline, is free day and night on [14416](tel:14416). [[check the number before launch]]
+Tele-MANAS, India’s mental-health helpline, is free day and night on [14416](tel:14416).

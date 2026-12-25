@@ -41,7 +41,7 @@ test('the pot table is the one in section 6 of the brief', () => {
   ]);
 });
 
-test('both tables follow the settings', () => {
+test('both tables follow the settings (T15)', () => {
   expect(sessionRows({ amount: 900, minutes: 60 }).map(({ time, fee }) => `${time} ${fee}`)).toEqual([
     '1 hour ₹900',
     '2 hours ₹1,800',

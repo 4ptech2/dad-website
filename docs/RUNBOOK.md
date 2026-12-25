@@ -107,7 +107,7 @@ approvals:
   rakeExample: { by: "Name, firm", on: 2027-01-20 }
 ```
 
-If anything is still missing, the checks fail and list it.
+If anything is still missing, the checks fail and list it. They also stop at a question for the lawyer, which looks like `[[lawyer: …]]` in the words. Put the answer there, or take the line out if the answer is that nothing is needed.
 
 ## 2. Add or replace a video
 

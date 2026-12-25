@@ -70,7 +70,7 @@ describe.concurrent('a site whose newest version is broken', () => {
   });
   afterAll(() => site.cloudflare.stop());
 
-  test('can be paused, even while the database is down', inOrder, async () => {
+  test('can be paused, even while the database is down (T17)', inOrder, async () => {
     site.cloudflare.allowed = false;
     const { 'Keep it paused': keep, 'Show the notice': show } = await site.press('pause.yml');
     site.cloudflare.allowed = true;

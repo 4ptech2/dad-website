@@ -23,7 +23,7 @@ const run = ({ url }: Stand) =>
     child.on('close', (status) => done({ status, log }));
   });
 
-test.concurrent('brings back a list that was deleted, and tidies up after itself', async ({ cloudflare }) => {
+test.concurrent('brings back a list that was deleted, and tidies up after itself (T26)', async ({ cloudflare }) => {
   const { status, log } = await run(cloudflare);
   expect(status, log).toBe(0);
   expect(log).toContain('All 13 made-up people are back');
