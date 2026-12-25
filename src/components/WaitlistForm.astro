@@ -1,0 +1,243 @@
+---
+// Section 8 of the brief. This is a plain form that works by itself. src/browser/form.ts then checks
+// answers as people go, and sends it without leaving the page.
+import '../styles/fields.css';
+import file from '../content/form.yaml?raw';
+import privacyFile from '../content/pages/privacy.md?raw';
+import { type Field, fields } from '../lib/entry.ts';
+import { gameChoices } from '../lib/games.ts';
+import { inline, valueOf, words } from '../lib/prepare.ts';
+import { readForm, readPage } from '../lib/read-words.ts';
+import { site } from '../lib/site.ts';
+
+interface Props {
+  level: 'h1' | 'h2';
+  /** What was typed and what needs fixing, when the form comes back to someone without JavaScript. */
+  values?: URLSearchParams;
+  errors?: readonly Field[];
+  message?: string;
+}
+
+const { level: Heading, values, errors = [], message } = Astro.props;
+const text = valueOf(readForm(file), 'src/content/form.yaml');
+const { version } = valueOf(readPage(privacyFile), 'src/content/pages/privacy.md');
+
+const boxes = [
+  { name: 'full_name', type: 'text', maxlength: 80, autocomplete: 'name' },
+  { name: 'phone', type: 'tel', maxlength: 24, autocomplete: 'tel' },
+  { name: 'email', type: 'email', maxlength: 120, autocomplete: 'email' },
+  { name: 'area', type: 'text', maxlength: 60, list: 'areas' },
+] as const;
+const ticks = ['age_confirmed', 'contact_consent'] as const;
+const games = gameChoices(site);
+
+const typed = (name: string) => values?.get(name) ?? '';
+const ticked = (name: string, value = 'yes') => values?.getAll(name).includes(value) ?? false;
+const first = fields.find((name) => errors.includes(name));
+
+/** The parts every answer has, and what ties it to its message. */
+const about = (name: Field) => ({
+  id: name,
+  name,
+  required: true,
+  autofocus: name === first,
+  'aria-invalid': errors.includes(name) ? ('true' as const) : undefined,
+  'aria-describedby': `${name}-error`,
+});
+/** The line under an answer. It waits in the page, empty, until its words are needed. */
+const error = (name: Field) => ({
+  id: `${name}-error`,
+  class: 'error small',
+  'data-error': words(text.fields[name].error),
+  hidden: !errors.includes(name),
+});
+/** A label's link opens beside the form, so nobody loses what they have typed. */
+const label = (name: Field) =>
+  inline(text.fields[name].label).replace(/<a (.*?)<\/a>/g, '<a target="_blank" $1<span class="unseen"> (opens in a new tab)</span></a>');
+---
+
+<form
+  method="post"
+  action="/api/waitlist"
+  data-form
+  data-fix={words(text.messages.fix)}
+  data-failed={words(text.messages.failed)}
+  data-saving={words(text.saving)}
+>
+  <div>
+    <Heading set:html={inline(text.heading)} />
+    <p class="lead" set:html={inline(text.text)} />
+  </div>
+  <p class="message" role="alert" hidden={!message}>{message}</p>
+
+  {boxes.map(({ name, ...box }) => (
+    <div class="box">
+      <label for={name} set:html={label(name)} />
+      <input {...about(name)} {...box} value={typed(name)} />
+      <p {...error(name)}>{errors.includes(name) && words(text.fields[name].error)}</p>
+    </div>
+  ))}
+  <datalist id="areas">
+    {text.areas.map((area) => <option value={area} />)}
+  </datalist>
+
+  {games.length > 0 && (
+    <fieldset>
+      <legend set:html={inline(text.games)} />
+      {games.map((game, i) => (
+        <div class="tick">
+          <input type="checkbox" id={`game-${i}`} name="games" value={game} checked={ticked('games', game)} />
+          <label for={`game-${i}`}>{game}</label>
+        </div>
+      ))}
+    </fieldset>
+  )}
+
+  <div>
+    {ticks.map((name) => (
+      <div class="tick">
+        <input {...about(name)} type="checkbox" value="yes" checked={ticked(name)} />
+        <label for={name} set:html={label(name)} />
+        <p {...error(name)}>{errors.includes(name) && words(text.fields[name].error)}</p>
+      </div>
+    ))}
+    {site.features.whatsapp && (
+      <div class="tick">
+        <input type="checkbox" id="whatsapp_opt_in" name="whatsapp_opt_in" value="yes" checked={ticked('whatsapp_opt_in')} />
+        <label for="whatsapp_opt_in" set:html={inline(text.whatsapp)} />
+      </div>
+    )}
+  </div>
+
+  {/* A trap. Programs fill in every box they find, and people never see this one. */}
+  <div class="trap" aria-hidden="true">
+    <label for="leave_empty">Leave this empty</label>
+    <input id="leave_empty" name="leave_empty" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  <input type="hidden" name="notice_version" value={typed('notice_version') || version} />
+  {['utm_source', 'utm_medium', 'utm_campaign'].map((name) => <input type="hidden" name={name} value={typed(name)} />)}
+
+  <div class="last">
+    <div data-bot-check={TURNSTILE_SITE_KEY}></div>
+    <button class="button" type="submit" set:html={inline(text.button)} />
+  </div>
+</form>
+
+<style>
+  form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    max-width: 520px;
+  }
+
+  .lead {
+    margin-top: 10px;
+  }
+
+  .message {
+    color: var(--ember);
+    font-weight: 500;
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0 0 4px;
+  }
+
+  .tick {
+    position: relative;
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 0 14px;
+    padding-block: 10px;
+  }
+
+  .tick input {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    border: 1px solid var(--mist);
+    border-radius: 4px;
+    background: var(--velvet);
+    appearance: none;
+  }
+
+  .tick input::before {
+    content: '';
+    width: 8px;
+    height: 14px;
+    margin-top: -3px;
+    border: solid var(--plum);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+    opacity: 0;
+  }
+
+  .tick input:checked {
+    border-color: var(--bone);
+    background: var(--bone);
+  }
+
+  .tick input:checked::before {
+    opacity: 1;
+  }
+
+  .tick input[aria-invalid] {
+    border-color: var(--ember);
+    box-shadow: 0 0 0 1px var(--ember);
+  }
+
+  /* The whole row can be tapped, not only the box and the words. */
+  .tick label::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .tick label :global(a) {
+    position: relative;
+  }
+
+  .tick .error {
+    grid-column: 2;
+    margin-top: 2px;
+  }
+
+  .trap {
+    position: absolute;
+    left: -9999px;
+  }
+
+  .button {
+    width: 100%;
+  }
+
+  [data-bot-check]:not(:empty) {
+    margin-bottom: 12px;
+  }
+
+  @media (forced-colors: active) {
+    .tick input {
+      appearance: auto;
+    }
+
+    .tick input::before {
+      content: none;
+    }
+  }
+</style>
+
+<script>
+  import '../browser/form.ts';
+</script>

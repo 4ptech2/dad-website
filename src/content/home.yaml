@@ -1,4 +1,4 @@
-# The words on the home page and the "You're on the waitlist" page.
+# The words on the home page and at the foot of every page.
 #
 # {Curly brackets} are filled in from site.yaml, so a price or a date is changed once, there.
 # {before opening} at the start of a line shows it only until the club opens. {once open} is the opposite.
@@ -79,7 +79,7 @@ room:
     - name: |-
         Other mind sports
       text: |-
-        [[Q6: which other games?]]
+        {other games}
 
 join:
   heading: |-

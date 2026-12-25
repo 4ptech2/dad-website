@@ -108,6 +108,14 @@ test('lines about WhatsApp and the pixel follow the switches in site.yaml', () =
   expect(publicly(text, { 'features.whatsapp': true, 'features.metaPixel': true })).toBe('Updates on WhatsApp.\nMeta’s pixel.');
 });
 
+test('the other games follow the list in site.yaml, and so does the line about asking for them', () => {
+  const text = 'We ask for:\n{with games} - what you would like to play';
+  expect(onPreview('{other games}')).toBe('[[Q6: which other games?]]');
+  expect(publicly(text)).toBe('We ask for:');
+  expect(publicly('{other games}', { 'game.others': ['Bridge', 'Chess', 'Go'] })).toBe('Bridge, Chess and Go');
+  expect(publicly(text, { 'game.others': ['Chess'] })).toBe('We ask for:\n- what you would like to play');
+});
+
 test('a page can say which version of itself this is', () => {
   const { site } = readSite(settings());
   expect(fillIn('Version {notice version}.', factsFrom(site!, { version: 3 }), { draft: false })).toBe('Version 3.');

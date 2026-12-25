@@ -2,13 +2,14 @@
 import { globSync, readFileSync } from 'node:fs';
 import { factsFrom } from '../src/lib/facts.ts';
 import { readSite, siteFile } from '../src/lib/read-site.ts';
-import { readFaq, readHome, readPage, readVideos } from '../src/lib/read-words.ts';
+import { readFaq, readForm, readHome, readPage, readVideos } from '../src/lib/read-words.ts';
 import { describeProblems } from '../src/lib/read-yaml.ts';
 import { bracketSlips, openQuestions } from '../src/lib/words.ts';
 import { annotate } from './annotate.mjs';
 
 const readers = {
   'src/content/home.yaml': readHome,
+  'src/content/form.yaml': readForm,
   'src/content/faq.yaml': readFaq,
   'src/content/videos.yaml': readVideos,
   ...Object.fromEntries(globSync('src/content/pages/*.md').sort().map((file) => [file, readPage])),

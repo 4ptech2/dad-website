@@ -2,10 +2,13 @@ import { readFileSync } from 'node:fs';
 import type { AstroIntegration } from 'astro';
 import { readSite, siteFile } from './read-site.ts';
 import { describeProblems } from './read-yaml.ts';
-import { type Build, builds, pagesFor } from './which-pages.ts';
+import { type Build, builds, pagesFor, routesFor } from './which-pages.ts';
+
+/** Cloudflare's own test key, which lets everyone through. Drafts use it, so they need no key of their own. */
+const testKey = '1x00000000000000000000AA';
 
 /**
- * Adds the pages this build should have. Pages it leaves out are not built at all, so nobody can reach
+ * Adds the pages and live routes this build should have. Pages it leaves out are not built at all, so nobody can reach
  * a draft by guessing its address. SITE_BUILD says who the build is for: see which-pages.ts.
  */
 export function sitePages(): AstroIntegration {
@@ -22,7 +25,13 @@ export function sitePages(): AstroIntegration {
         for (const { path, view } of pagesFor(site.mode, build)) {
           injectRoute({ pattern: path, entrypoint: new URL(`src/views/${view}.astro`, config.root), prerender: true });
         }
-        updateConfig({ vite: { define: { SITE_BUILD: JSON.stringify(build) } } });
+        for (const { path, file } of routesFor(site.mode, build)) {
+          injectRoute({ pattern: path, entrypoint: new URL(`src/routes/${file}`, config.root), prerender: false });
+        }
+        const siteKey = build === 'offline' ? '' : process.env.TURNSTILE_SITE_KEY || (build === 'preview' ? testKey : '');
+        updateConfig({
+          vite: { define: { SITE_BUILD: JSON.stringify(build), TURNSTILE_SITE_KEY: JSON.stringify(siteKey) } },
+        });
       },
     },
   };

@@ -1,0 +1,301 @@
+---
+// One person in the admin list. Tapping the row opens everything the club can do with them.
+import { istText } from '../lib/ist.ts';
+import { showPhone } from '../lib/phone.ts';
+import { site } from '../lib/site.ts';
+import { statuses, statusName } from '../lib/statuses.ts';
+import type { Entry, Person } from '../server/people.ts';
+
+interface Props {
+  person: Person;
+  /** What else they sent in, newest first. */
+  others: Entry[];
+}
+
+const { person, others } = Astro.props;
+const { id, status } = person;
+/** Only programs and people whose browser blocked the bot check. They have no status until someone has had a look. */
+const toReview = person.needs_review === 1;
+const gamesOf = (entry: Entry) => (JSON.parse(entry.games) as string[]).join(', ');
+const cameFrom = (entry: Entry) => [entry.source, entry.medium, entry.campaign].filter(Boolean).join(', ');
+
+const facts = [
+  ['Phone', showPhone(person.phone_e164)],
+  ['Email', person.email],
+  ['Updates on WhatsApp', person.whatsapp_opt_in ? 'Yes, they asked for them' : site.features.whatsapp && 'No'],
+  ['Came from', cameFrom(person)],
+  ['Agreed to be contacted', `${istText(person.contact_consent_at)}, after reading version ${person.notice_version} of the privacy notice`],
+].filter(([, value]) => value);
+
+const corrections = [
+  { name: 'full_name', label: 'Full name', type: 'text', value: person.full_name },
+  { name: 'phone', label: 'Phone', type: 'tel', value: showPhone(person.phone_e164) },
+  { name: 'email', label: 'Email', type: 'email', value: person.email },
+  { name: 'area', label: 'Area', type: 'text', value: person.area },
+] as const;
+---
+
+<li data-person={id}>
+  <details>
+    <summary class="opens">
+      <span class="name" data-name>{person.full_name}</span>
+      <span class="status" data-status>{toReview ? 'To review' : statusName(status)}</span>
+      <span class="rest">
+        <span class="area">{person.area}</span>
+        {gamesOf(person) && <span class="games">{gamesOf(person)}</span>}
+        <span class="time">{istText(person.joined)}</span>
+        {person.entries > 1 && <span class="again">Joined {person.entries} times, last on {istText(person.latest)}</span>}
+      </span>
+    </summary>
+
+    <div class="open">
+      {toReview && (
+        <div class="review">
+          <p>The bot check didn’t pass. This may be a program, or a real person whose browser blocked the check.</p>
+          <p>If nobody moves this entry, it is deleted {site.keep.uncheckedDays} days after it came in.</p>
+          <button class="plain" type="button" data-real>Move to the waitlist</button>
+          <p class="error" role="alert" hidden></p>
+        </div>
+      )}
+
+      <p class="contact">
+        <a class="plain" href={`tel:${person.phone_e164}`}>Call</a>
+        <a class="plain" href={`https://wa.me/${person.phone_e164.slice(1)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a class="plain" href={`mailto:${person.email}`}>Email</a>
+      </p>
+
+      {!toReview && (
+        <div class="box">
+          <label for={`${id}-status`}>Status</label>
+          <select id={`${id}-status`} name="status" data-save="status" aria-describedby={`${id}-status-saved`} autocomplete="off">
+            {statuses.map((each) => <option value={each} selected={each === status}>{statusName(each)}</option>)}
+          </select>
+          <p id={`${id}-status-saved`} class="saved small quiet" role="status"></p>
+        </div>
+      )}
+
+      <div class="box">
+        <label for={`${id}-notes`}>Notes</label>
+        <textarea id={`${id}-notes`} name="notes" rows="4" maxlength="4000" data-save="note" aria-describedby={`${id}-notes-saved`} autocomplete="off" set:text={person.notes} />
+        <p id={`${id}-notes-saved`} class="saved small quiet" role="status">Notes save by themselves.</p>
+      </div>
+
+      <dl>
+        {facts.map(([name, value]) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {others.length > 0 && (
+        <div data-others>
+          <h2>Their other {others.length === 1 ? 'entry' : `${others.length} entries`}</h2>
+          <ul class="others">
+            {others.map((entry) => (
+              <li>
+                <p>{istText(entry.created_at)}</p>
+                <p>{[entry.full_name, entry.email, entry.area, gamesOf(entry)].filter(Boolean).join(', ')}</p>
+                {cameFrom(entry) && <p>Came from {cameFrom(entry)}</p>}
+                {entry.needs_review === 1 && <p>The bot check didn’t pass for this one, so someone else may have sent it.</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <details class="more">
+        <summary class="opens">Correct their details</summary>
+        <form data-correct novalidate autocomplete="off">
+          {corrections.map(({ name, label, type, value }) => (
+            <div class="box">
+              <label for={`${id}-${name}`}>{label}</label>
+              <input id={`${id}-${name}`} {type} {name} {value} aria-describedby={`${id}-${name}-error`} />
+              <p id={`${id}-${name}-error`} class="error small" hidden></p>
+            </div>
+          ))}
+          <p class="error" role="alert" hidden></p>
+          <button class="plain" type="submit">Save the details</button>
+        </form>
+      </details>
+
+      <details class="more">
+        <summary class="opens">Delete this person</summary>
+        <div class="delete">
+          <p>
+            This deletes {person.full_name}{person.entries > 1 && ` and all ${person.entries} of their entries`}, with the notes.
+            It can’t be undone.
+          </p>
+          <button class="plain" type="button" data-delete>Delete {person.full_name}</button>
+          <p class="error" role="alert" hidden></p>
+        </div>
+      </details>
+    </div>
+  </details>
+</li>
+
+<style>
+  li[data-person] {
+    border-bottom: 1px solid var(--seam);
+  }
+
+  li > details > summary {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 16px;
+    align-items: baseline;
+    padding: 12px 34px 12px 0;
+    overflow-wrap: anywhere;
+  }
+
+  li > details > summary::after,
+  li > details[open] > summary::after {
+    position: absolute;
+    top: 24px;
+    right: 6px;
+    margin: 0;
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .rest {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    color: var(--mist);
+  }
+
+  .again {
+    flex-basis: 100%;
+  }
+
+  .open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    max-width: 640px;
+    padding-block: 10px 28px;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .contact a {
+    flex: 1 1 auto;
+    margin: 0;
+    padding: 8px 14px;
+  }
+
+  .review {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    padding: 16px;
+    border-radius: 4px;
+    background: var(--velvet);
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  .saved[data-problem] {
+    color: var(--ember);
+  }
+
+  dl {
+    display: grid;
+    gap: 12px;
+  }
+
+  dt {
+    color: var(--mist);
+    font-size: 0.9375rem;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  h2 {
+    margin-bottom: 8px;
+    font-size: 1.0625rem;
+  }
+
+  .others {
+    display: grid;
+    gap: 14px;
+    padding: 0;
+    color: var(--mist);
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+
+  .more {
+    border-top: 1px solid var(--seam);
+  }
+
+  .more + .more {
+    margin-top: -22px;
+  }
+
+  .more form,
+  .delete {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    justify-items: start;
+    padding-block: 6px 22px;
+  }
+
+  .more .box {
+    width: 100%;
+  }
+
+  .delete * {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .delete button {
+    border-color: var(--ember);
+    color: var(--ember);
+  }
+
+  /* On a wide screen the rows line up like a table. */
+  @media (min-width: 900px) {
+    li > details > summary {
+      grid-template-columns: minmax(0, 5fr) 7rem minmax(0, 4fr) minmax(0, 3fr) 11rem;
+      padding-right: 44px;
+    }
+
+    .rest {
+      display: contents;
+    }
+
+    .rest > * {
+      color: var(--mist);
+    }
+
+    .time {
+      grid-column: 5;
+    }
+
+    .again {
+      grid-column: 1 / -1;
+    }
+
+    .contact a {
+      flex: 0 0 9rem;
+    }
+  }
+</style>

@@ -1,0 +1,101 @@
+# The words of the form, and of the page people see after they have joined.
+#
+# {Curly brackets}, {before opening}, {once open} and [[double brackets]] work as they do in home.yaml.
+# The rules each answer has to follow are in src/lib/entry.ts.
+
+heading: |-
+  {before opening} Join the waitlist
+  {once open} Apply for membership
+text: |-
+  It costs nothing and takes less than a minute.
+
+fields:
+  full_name:
+    label: |-
+      Full name
+    error: |-
+      Enter your full name.
+  phone:
+    label: |-
+      WhatsApp or mobile number
+    error: |-
+      Enter a 10-digit Indian mobile number, or include the country code.
+  email:
+    label: |-
+      Email
+    error: |-
+      Enter an email address, like name@example.com.
+  area:
+    label: |-
+      Sector or area
+    error: |-
+      Enter your sector or area, like Sector 65.
+  age_confirmed:
+    label: |-
+      I am 18 or over.
+    error: |-
+      You must be 18 or over to join.
+  contact_consent:
+    label: |-
+      Meridian Nine may use these details to contact me about membership.
+      I have read the [privacy notice](/privacy).
+    error: |-
+      We need your permission to contact you.
+
+games: |-
+  What would you like to play? (optional)
+whatsapp: |-
+  Also send me updates on WhatsApp. (optional)
+
+button: |-
+  {before opening} Join the waitlist
+  {once open} Apply for membership
+saving: |-
+  {before opening} Joining…
+  {once open} Sending…
+
+messages:
+  fix: |-
+    Check the details marked below.
+  failed: |-
+    {before opening} We couldn’t save your details. Check your connection and press Join the waitlist again.
+    {once open} We couldn’t save your details. Check your connection and press Apply for membership again.
+  busy: |-
+    Too many tries from this network. Wait ten minutes, or write to {email}.
+
+welcome:
+  heading: |-
+    {before opening} You’re on the waitlist
+    {once open} We have your application
+  text: |-
+    {before opening} We’ll contact you before we open in {opening}.
+    {once open} We’ll contact you about membership.
+  delete: |-
+    Changed your mind? Write to {email} and we’ll delete your details.
+
+# Offered while someone types their area. People can type anything else.
+areas:
+  - Sector 53
+  - Sector 54
+  - Sector 55
+  - Sector 56
+  - Sector 57
+  - Sector 58
+  - Sector 59
+  - Sector 60
+  - Sector 61
+  - Sector 62
+  - Sector 63
+  - Sector 64
+  - Sector 65
+  - Golf Course Road
+  - Sohna Road
+  - DLF Phase 1
+  - DLF Phase 2
+  - DLF Phase 3
+  - DLF Phase 4
+  - DLF Phase 5
+  - New Gurugram
+  - Delhi
+  - Faridabad
+  - Noida

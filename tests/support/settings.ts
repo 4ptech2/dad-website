@@ -19,6 +19,7 @@ const approved = { by: 'Made-up approver', on: '2027-01-20' };
 /** Everything "waitlist" needs. All of it is made up. */
 export const readyForWaitlist = {
   mode: 'waitlist',
+  website: 'https://club.example.com',
   'approvals.legalCopy': approved,
   'approvals.privacyNotice': approved,
   'approvals.rakeExample': approved,

@@ -39,6 +39,18 @@ jobs:
         run: npm ci
       - name: Settings in site.yaml
         run: node scripts/check-site.mjs
+      # GitHub keeps these from automatic updates and from copies of this repository, so it is skipped there.
+      - name: Settings in GitHub
+        if: >-
+          vars.CLOUDFLARE_ACCOUNT_ID != '' && github.actor != 'dependabot[bot]' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          ACCESS_TEAM_DOMAIN: ${{ secrets.ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ secrets.ACCESS_AUD }}
+          OWNER_NOTIFY_EMAIL: ${{ secrets.OWNER_NOTIFY_EMAIL }}
+        run: node scripts/check-settings.mjs
       - name: Types and lint
         run: npm run check
       - name: Unit tests, and a build in every mode
@@ -82,11 +94,21 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      - name: Get the preview database ready, with made-up people in it
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/database.mjs preview
       - name: Upload the preview
         id: upload
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx cf previews deploy --preview-name "$NAME" > preview.json
+          ACCESS_TEAM_DOMAIN: ${{ secrets.ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ secrets.PREVIEW_ACCESS_AUD }}
+          # Cloudflare's own test secret. It goes with the test key that previews use, and lets everyone through.
+          TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+        run: |
+          node scripts/secrets-file.mjs "$RUNNER_TEMP/secrets.json"
+          npx cf previews deploy --preview-name "$NAME" --secrets-file "$RUNNER_TEMP/secrets.json" > preview.json
       - name: Check that strangers are asked to sign in
         id: private
         run: jq -r '.preview_urls[], .deployment_urls[]' preview.json | xargs node scripts/check-private.mjs
@@ -121,12 +143,23 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
-      - name: Build what the public gets, and check its words
-        run: npm run build
-      # --force lets the settings in this repository win. Without it, publishing is refused after
-      # anyone has changed the Worker in the Cloudflare dashboard, even in an emergency.
-      - name: Publish
+      - name: Get the database ready
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx cf deploy --prebuilt --force
+        run: node scripts/database.mjs public
+      # --force lets the settings in this repository win. Without it, publishing is refused after
+      # anyone has changed the Worker in the Cloudflare dashboard, even in an emergency.
+      - name: Build what the public gets, check its words, and publish it
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          ACCESS_TEAM_DOMAIN: ${{ secrets.ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ secrets.ACCESS_AUD }}
+          OWNER_NOTIFY_EMAIL: ${{ secrets.OWNER_NOTIFY_EMAIL }}
+        run: |
+          npm run build
+          node scripts/secrets-file.mjs "$RUNNER_TEMP/secrets.json"
+          npx cf deploy --prebuilt --force --secrets-file "$RUNNER_TEMP/secrets.json"

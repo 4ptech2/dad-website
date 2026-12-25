@@ -7,6 +7,8 @@ const showAtTheTop = (page: Page, part: string) =>
   page.locator(part).evaluate((element) => scrollTo(0, element.getBoundingClientRect().top + scrollY));
 
 test.use({ viewport: phone });
+// The bot check has tests of its own, in form.spec.ts.
+test.beforeEach(({ page }) => page.route(({ hostname }) => hostname !== 'localhost', (route) => route.abort()));
 
 test.describe('the first screen', () => {
   // 640 px is what a common phone has left inside WhatsApp or Instagram, below and above their bars.
@@ -96,8 +98,9 @@ test.describe('the bar at the bottom of a phone', () => {
 
   test('never hides what the keyboard has reached', async ({ page }) => {
     await page.goto(address('waitlist'));
-    const links = await page.locator('main a:visible, footer a:visible').count();
-    for (let i = 0; i < links + 2; i++) {
+    const stops = 'a[href], button, summary, input:not([type="hidden"], [tabindex="-1"])';
+    const count = await page.locator(stops).filter({ visible: true }).count();
+    for (let i = 0; i < count + 2; i++) {
       await page.keyboard.press('Tab');
       const covered = await page.evaluate(() => {
         const cover = document.querySelector('[data-testid="bar"]')!;

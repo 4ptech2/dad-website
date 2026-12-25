@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { type Build, type Mode, pagesFor } from '../../src/lib/which-pages.ts';
 import { readyForOpen, readyForWaitlist, settings } from './settings.ts';
+import { madeUp } from './worker.ts';
 
 /** One fits on a line, so its link is as small as it gets. The other is long enough to break a weak layout. */
 export const shortEmail = 'hello@example.com';
@@ -17,9 +18,9 @@ export const versions = {
   'locked-email': { port: 4323, siteYaml: settings({ 'contact.email': shortEmail }), kind: 'public' },
   paused: { port: 4324, siteYaml: settings({ mode: 'paused' }), kind: 'public' },
   'paused-email': { port: 4325, siteYaml: settings({ mode: 'paused', 'contact.email': longEmail }), kind: 'public' },
-  waitlist: { port: 4326, siteYaml: settings(readyForWaitlist), kind: 'public' },
+  waitlist: { port: 4326, siteYaml: settings(readyForWaitlist), kind: 'public', env: madeUp },
   open: { port: 4327, siteYaml: settings({ ...readyForOpen, 'contact.email': longEmail }), kind: 'public' },
-} satisfies Record<string, { port: number; siteYaml: string; kind: Build }>;
+} satisfies Record<string, { port: number; siteYaml: string; kind: Build; env?: Record<string, string> }>;
 
 export type Version = keyof typeof versions;
 export const everyVersion = Object.keys(versions) as Version[];

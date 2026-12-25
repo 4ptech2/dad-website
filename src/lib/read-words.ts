@@ -20,6 +20,20 @@ const homeSchema = z.strictObject({
   footer: z.strictObject({ company: words, rules: words }),
 });
 
+const field = z.strictObject({ label: words, error: words });
+const formSchema = z.strictObject({
+  heading: words,
+  text: words,
+  fields: z.strictObject({ full_name: field, phone: field, email: field, area: field, age_confirmed: field, contact_consent: field }),
+  games: words,
+  whatsapp: words,
+  button: words,
+  saving: words,
+  messages: z.strictObject({ fix: words, failed: words, busy: words }),
+  welcome: z.strictObject({ heading: words, text: words, delete: words }),
+  areas: z.array(words),
+});
+
 const faqSchema = z.array(z.strictObject({ question: words, home: z.boolean().default(false), answer: words }));
 
 const fileName = z.string().regex(/^[a-z0-9-]+\.[a-z0-9]+$/, 'Use small letters, digits and dashes, then a dot and the file type.');
@@ -38,12 +52,14 @@ const videosSchema = z.array(
 const pageTopSchema = z.strictObject({ description: words, version: z.number().int().optional() });
 
 export type HomeWords = z.infer<typeof homeSchema>;
+export type FormWords = z.infer<typeof formSchema>;
 export type FaqWords = z.infer<typeof faqSchema>;
 export type VideoWords = z.infer<typeof videosSchema>;
 /** "text" is everything below the heading. */
 export type PageWords = z.infer<typeof pageTopSchema> & { title: string; text: string };
 
 export const readHome = (text: string) => read(text, homeSchema);
+export const readForm = (text: string) => read(text, formSchema);
 export const readFaq = (text: string) => read(text, faqSchema);
 export const readVideos = (text: string) => read(text, videosSchema);
 

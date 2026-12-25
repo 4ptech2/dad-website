@@ -6,15 +6,21 @@ import { address, everyVersion, pagesOf } from '../support/versions.ts';
 const widths = [360, 320, 390, 768, 1280];
 const pages = everyVersion.flatMap((version) => pagesOf(version).map((path) => ({ version, path })));
 
+/** Everything the Tab key stops at. */
+const stops = 'a[href], button, summary, input:not([type="hidden"], [tabindex="-1"]), select, textarea';
+
+// The bot check is only for people who reach the form. No test here waits for Cloudflare.
+test.beforeEach(({ page }) => page.route(({ hostname }) => hostname !== 'localhost', (route) => route.abort()));
+
 const sidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 for (const { version, path } of pages) {
   test.describe(`${version} ${path}`, () => {
     test('never scrolls sideways, and an accessibility check finds nothing', async ({ page }) => {
+      await page.goto(address(version, path));
       for (const width of widths) {
         await page.setViewportSize({ width, height: 800 });
-        await page.goto(address(version, path));
         expect(await sidewaysScroll(page), `${width} px wide`).toBe(0);
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(violations, `${width} px wide`).toEqual([]);
@@ -47,20 +53,24 @@ for (const { version, path } of pages) {
       expect(await context.cookies()).toEqual([]);
     });
 
-    test('every link is easy to tap, and shows a clear ring when reached by keyboard', async ({ page }) => {
+    test('everything to tap is big enough, and shows a clear ring when reached by keyboard', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 640 });
       await page.goto(address(version, path));
-      for (const link of await page.getByRole('link').all()) {
-        const box = await link.boundingBox();
-        expect(box?.width).toBeGreaterThanOrEqual(44);
-        expect(box?.height).toBeGreaterThanOrEqual(44);
+      for (const stop of await page.locator(stops).filter({ visible: true }).all()) {
+        // The whole row of a tick box can be tapped, not only its small square.
+        const size = await stop.evaluate((element) => {
+          const { width, height } = (element.closest('.tick') ?? element).getBoundingClientRect();
+          return { width, height };
+        });
+        expect(size.width).toBeGreaterThanOrEqual(44);
+        expect(size.height).toBeGreaterThanOrEqual(44);
 
         await page.keyboard.press('Tab');
-        await expect(link).toBeFocused();
-        await expect(link).toHaveCSS('outline-width', '3px');
-        await expect(link).toHaveCSS('outline-style', 'solid');
-        await expect(link).toHaveCSS('outline-color', 'rgb(243, 190, 133)');
-        await expect(link).toHaveCSS('outline-offset', '2px');
+        await expect(stop).toBeFocused();
+        await expect(stop).toHaveCSS('outline-width', '3px');
+        await expect(stop).toHaveCSS('outline-style', 'solid');
+        await expect(stop).toHaveCSS('outline-color', 'rgb(243, 190, 133)');
+        await expect(stop).toHaveCSS('outline-offset', '2px');
       }
     });
   });

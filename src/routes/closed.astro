@@ -1,0 +1,19 @@
+---
+// Stands where the form goes while the site is locked or paused. It reads nothing but site.yaml, so a
+// slip in any other file can't get in the way of an emergency pause.
+import Page from '../layouts/Page.astro';
+import { site } from '../lib/site.ts';
+
+const { request } = Astro;
+if (request.method !== 'POST') return Astro.redirect('/', 303);
+
+const message = 'The waitlist is closed right now.';
+if (request.headers.get('accept')?.includes('application/json')) return Response.json({ message }, { status: 503 });
+Astro.response.status = 503;
+---
+
+<Page title={`${message} ${site.name}`}>
+  <article class="band">
+    <h1>{message}</h1>
+  </article>
+</Page>

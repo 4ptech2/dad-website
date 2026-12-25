@@ -23,6 +23,7 @@ const wholeSite: Page[] = [
   { path: '/responsible-play', view: 'responsible-play' },
   privacy,
   { path: '/terms', view: 'terms' },
+  { path: '/welcome', view: 'welcome' },
 ];
 
 /**
@@ -34,6 +35,18 @@ export function pagesFor(mode: Mode, build: Build): Page[] {
   if (mode === 'locked') return [holding];
   if (mode === 'paused') return [holding, privacy];
   return wholeSite;
+}
+
+/** What is answered live, by a file in src/routes. Everything else on the site is a finished file. */
+export function routesFor(mode: Mode, build: Build): { path: string; file: string }[] {
+  if (build === 'offline') return [];
+  const canJoin = build === 'preview' || mode === 'waitlist' || mode === 'open';
+  return [
+    { path: '/api/waitlist', file: canJoin ? 'waitlist.astro' : 'closed.astro' },
+    // In every mode, so that the club can still look people up and delete them while the site is paused.
+    { path: '/admin', file: 'admin.astro' },
+    { path: '/api/admin/[action]', file: 'admin-action.ts' },
+  ];
 }
 
 export const stageOf = (mode: Mode): Stage => (mode === 'open' ? 'open' : 'waitlist');

@@ -8,7 +8,7 @@ const read = (name: string) => readFileSync(new URL(name, content), 'utf8');
 
 /** The real words, with other settings and any file changed for the test. */
 function check(changes: Record<string, string> = {}, siteYaml = settings(), environment?: Record<string, string>) {
-  const names = ['home.yaml', 'faq.yaml', 'videos.yaml', ...readdirSync(new URL('pages/', content)).map((name) => `pages/${name}`)];
+  const names = ['home.yaml', 'form.yaml', 'faq.yaml', 'videos.yaml', ...readdirSync(new URL('pages/', content)).map((name) => `pages/${name}`)];
   const files = Object.fromEntries(names.map((name) => [`src/content/${name}`, read(name)]));
   return runScript('check-words.mjs', { ...files, 'src/content/site.yaml': siteYaml, ...changes }, environment);
 }

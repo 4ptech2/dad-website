@@ -1,0 +1,231 @@
+---
+// Section 9 of the brief: one list, not a dashboard. src/middleware.ts has already checked who is asking.
+//
+// Searching is an ordinary form, sent in a way that keeps names and numbers out of the address, and so out
+// of the browser's history and Cloudflare's own records. src/browser/admin.ts adds everything that changes something.
+import '../styles/fields.css';
+import { env } from 'cloudflare:workers';
+import AdminPerson from '../components/AdminPerson.astro';
+import Base from '../layouts/Base.astro';
+import { draft } from '../lib/prepare.ts';
+import { site } from '../lib/site.ts';
+import { statuses, statusName } from '../lib/statuses.ts';
+import { countPeople, findPeople, isFiltered, otherEntries, readFilter } from '../server/people.ts';
+import { howMany, recordLine } from '../server/record.ts';
+
+const { request, locals, url } = Astro;
+const form = new URLSearchParams(request.method === 'POST' ? await request.text() : '');
+const filter = readFilter(form);
+const list = await open();
+const address = site.website ?? url.origin;
+
+/** The list, or null when it can't be read. Each opening is recorded first, so none can go unrecorded. */
+async function open() {
+  if (!env.DB) {
+    Astro.response.status = 503;
+    return null;
+  }
+  try {
+    const [{ people, more }, count, toReview] = await Promise.all([
+      findPeople(env.DB, filter, { after: form.get('after') ?? '' }),
+      countPeople(env.DB, filter),
+      filter.review ? 0 : countPeople(env.DB, readFilter(new URLSearchParams({ review: 'yes' }))),
+    ]);
+    await recordLine(env.DB, { actor: locals.admin, action: 'view', detail: howMany(count, 'person', 'people') }).run();
+    return { people, more, count, toReview, others: await otherEntries(env.DB, people) };
+  } catch (error) {
+    // The database's own words name tables and columns, never what was in them.
+    console.error(`The list could not be opened: ${error instanceof Error ? error.message : 'unknown reason'}`);
+    Astro.response.status = 500;
+    return null;
+  }
+}
+---
+
+<Base title={`Waitlist: ${site.name}`}>
+  <main class="sides">
+    {draft && <p class="small quiet">Draft for review</p>}
+    <h1>Waitlist</h1>
+
+    <form id="filter" method="post" action="/admin" data-filter>
+      <div class="search">
+        <div class="box">
+          <label for="search">Name, phone or email</label>
+          <input id="search" type="search" name="search" value={filter.search} autocomplete="off" enterkeyhint="search" />
+        </div>
+        <button class="plain" type="submit">Search</button>
+      </div>
+      <details open={Boolean(filter.status || filter.area || filter.from || filter.to)}>
+        <summary class="opens">Status, area and dates</summary>
+        <div class="filters">
+          <div class="box">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+              <option value="">Everyone</option>
+              {statuses.map((each) => <option value={each} selected={each === filter.status}>{statusName(each)}</option>)}
+            </select>
+          </div>
+          <div class="box">
+            <label for="area">Area</label>
+            <input id="area" name="area" value={filter.area} autocomplete="off" />
+          </div>
+          <div class="box">
+            <label for="from">Joined from</label>
+            <input id="from" type="date" name="from" value={filter.from} />
+          </div>
+          <div class="box">
+            <label for="to">Joined up to</label>
+            <input id="to" type="date" name="to" value={filter.to} />
+          </div>
+        </div>
+      </details>
+    </form>
+
+    <p class="notice" role="alert" data-notice hidden></p>
+    <p class="unseen" role="status" data-news></p>
+    <noscript><p class="notice">You can look and search, but changes need JavaScript, which is off in this browser.</p></noscript>
+
+    <div data-results>
+      {!list && <p>{env.DB ? 'The list can’t be opened right now. Try again in a minute.' : 'The list isn’t set up yet.'}</p>}
+      {list && (
+        <>
+          {filter.review && <input type="hidden" form="filter" name="review" value="yes" />}
+          <div class="about">
+            <p tabindex="-1" data-summary><span data-count={list.count}>{howMany(list.count, 'person', 'people')}</span>{filter.review && ' to review'}</p>
+            {list.count > 0 && <button class="plain" form="filter" formaction="/api/admin/export" data-export>Download for Excel</button>}
+            {list.toReview > 0 && (
+              <button class="plain" form="filter" name="review" value="yes" data-review>
+                {howMany(list.toReview, 'person needs', 'people need')} review
+              </button>
+            )}
+            {(isFiltered(filter) || filter.review) && <a class="plain" href="/admin" data-all>Show the whole waitlist</a>}
+          </div>
+
+          <ul class="people" data-people>
+            {list.people.map((person) => <AdminPerson {person} others={list.others.get(person.id) ?? []} />)}
+          </ul>
+
+          {list.count === 0 && (
+            <div class="empty" data-empty>
+              {isFiltered(filter) ? (
+                <p>Nobody on the list matches.</p>
+              ) : filter.review ? (
+                <p>There’s nobody left to review.</p>
+              ) : (
+                <>
+                  <p>No one has joined yet. Share the link: <span class="link">{address}</span></p>
+                  <button class="plain" type="button" data-copy={address}>Copy the link</button>
+                </>
+              )}
+            </div>
+          )}
+          {list.more && <button class="plain" form="filter" name="after" value={list.more} data-more>Show more</button>}
+        </>
+      )}
+    </div>
+
+    <p class="small quiet">Signed in as {locals.admin}. <a href="/cdn-cgi/access/logout">Sign out</a></p>
+  </main>
+</Base>
+
+<style>
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding-block: 20px 96px;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    max-width: 640px;
+  }
+
+  .search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: end;
+  }
+
+  .search .box {
+    flex: 1 1 10rem;
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: 14px 10px;
+    padding-block: 4px 10px;
+  }
+
+  /* Some phones give date boxes a width of their own. */
+  input[type='date'] {
+    min-width: 0;
+    appearance: none;
+  }
+
+  .notice {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--ember);
+    border-radius: 4px;
+    background: var(--plum);
+  }
+
+  .about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    padding-bottom: 18px;
+  }
+
+  .about p {
+    flex: 1 1 auto;
+    font-weight: 600;
+  }
+
+  .people {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--seam);
+    list-style: none;
+  }
+
+  .people:empty {
+    display: none;
+  }
+
+  [data-results][aria-busy='true'] {
+    opacity: 0.6;
+  }
+
+  .empty {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+
+  .link {
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  [data-more] {
+    width: 100%;
+    margin-top: 22px;
+  }
+</style>
+
+<script>
+  import '../browser/admin.ts';
+</script>

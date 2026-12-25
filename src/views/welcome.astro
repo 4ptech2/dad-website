@@ -1,0 +1,53 @@
+---
+// Where people land once their entry is saved. It says the same to everyone, so nobody can use the form
+// to find out whether a number is already on the list.
+import Dial from '../components/Dial.astro';
+import file from '../content/form.yaml?raw';
+import Page from '../layouts/Page.astro';
+import { inline, valueOf, words } from '../lib/prepare.ts';
+import { readForm } from '../lib/read-words.ts';
+import { site } from '../lib/site.ts';
+
+const { welcome } = valueOf(readForm(file), 'src/content/form.yaml');
+const [first = '', second = ''] = site.name.split(' ');
+---
+
+<Page title={`${words(welcome.heading)}: ${site.name}`}>
+  <article class="band">
+    <div class="dial"><Dial name={[first, second]} atOnce /></div>
+    <div>
+      <h1 set:html={inline(welcome.heading)} />
+      <p set:html={inline(welcome.text)} />
+      <p set:html={inline(welcome.delete)} />
+    </div>
+  </article>
+</Page>
+
+<style>
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .dial {
+    width: min(100%, 17rem);
+  }
+
+  p {
+    max-width: 32rem;
+    margin-top: 16px;
+  }
+
+  @media (min-width: 900px) {
+    article {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(48px, 7vw, 96px);
+      align-items: center;
+    }
+
+    .dial {
+      width: min(100%, 24rem);
+    }
+  }
+</style>

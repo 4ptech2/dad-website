@@ -1,7 +1,7 @@
 ---
 // The whole site while the mode is "locked" or "paused". It never mentions poker, fees or a form.
 import Base from '../layouts/Base.astro';
-import { inlineHtml } from '../lib/render.ts';
+import { inlineHtml } from '../lib/inline.ts';
 import { site } from '../lib/site.ts';
 
 const paused = site.mode === 'paused';

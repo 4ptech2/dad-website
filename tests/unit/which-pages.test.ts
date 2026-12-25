@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { pagesFor, stageOf } from '../../src/lib/which-pages.ts';
+import { pagesFor, routesFor, stageOf } from '../../src/lib/which-pages.ts';
 
 const paths = (...given: Parameters<typeof pagesFor>) => pagesFor(...given).map(({ path }) => path).sort();
-const everything = ['/', '/faq', '/legal', '/privacy', '/responsible-play', '/terms'];
+const everything = ['/', '/faq', '/legal', '/privacy', '/responsible-play', '/terms', '/welcome'];
 
 describe('the public site', () => {
   test('has one screen while locked', () => {
@@ -28,6 +28,29 @@ describe('the versions only the club sees', () => {
       expect(paths(mode, build), mode).toEqual(everything);
       expect(pagesFor(mode, build), mode).toContainEqual({ path: '/', view: 'home' });
     }
+  });
+});
+
+describe('what is answered live', () => {
+  const live = (...given: Parameters<typeof routesFor>) => Object.fromEntries(routesFor(...given).map(({ path, file }) => [path, file]));
+
+  test('the form takes entries only while the public can join', () => {
+    expect(live('waitlist', 'public')['/api/waitlist']).toBe('waitlist.astro');
+    expect(live('open', 'public')['/api/waitlist']).toBe('waitlist.astro');
+    expect(live('locked', 'public')['/api/waitlist']).toBe('closed.astro');
+    expect(live('paused', 'public')['/api/waitlist']).toBe('closed.astro');
+  });
+
+  test('previews can always try the form', () => {
+    for (const mode of ['locked', 'waitlist', 'open', 'paused'] as const) expect(live(mode, 'preview')['/api/waitlist'], mode).toBe('waitlist.astro');
+  });
+
+  test('the admin list works in every mode, so people can still be deleted while the site is paused', () => {
+    for (const mode of ['locked', 'waitlist', 'open', 'paused'] as const) expect(live(mode, 'public'), mode).toHaveProperty('/admin');
+  });
+
+  test('the copy on a PC has nothing that needs a server', () => {
+    expect(routesFor('waitlist', 'offline')).toEqual([]);
   });
 });
 

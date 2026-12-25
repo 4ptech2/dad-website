@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { readFaq, readHome, readPage, readVideos } from '../../src/lib/read-words.ts';
+import { readFaq, readForm, readHome, readPage, readVideos } from '../../src/lib/read-words.ts';
 import { describeProblems } from '../../src/lib/read-yaml.ts';
 
 const content = (name: string) => readFileSync(new URL(`../../src/content/${name}`, import.meta.url), 'utf8');
 
 test('the real files can be read', () => {
   expect(readHome(content('home.yaml')).problems).toEqual([]);
+  expect(readForm(content('form.yaml')).problems).toEqual([]);
   expect(readFaq(content('faq.yaml')).problems).toEqual([]);
   expect(readVideos(content('videos.yaml')).problems).toEqual([]);
   for (const page of ['legal', 'privacy', 'responsible-play', 'terms']) {
