@@ -1,0 +1,61 @@
+---
+import Hero from '../components/Hero.astro';
+import Join from '../components/Join.astro';
+import Questions from '../components/Questions.astro';
+import Room from '../components/Room.astro';
+import SeatFee from '../components/SeatFee.astro';
+import StickyBar from '../components/StickyBar.astro';
+import faqFile from '../content/faq.yaml?raw';
+import homeFile from '../content/home.yaml?raw';
+import Page from '../layouts/Page.astro';
+import { hero } from '../lib/pictures.ts';
+import { inline, valueOf, words } from '../lib/prepare.ts';
+import { readFaq, readHome } from '../lib/read-words.ts';
+
+const home = valueOf(readHome(homeFile), 'src/content/home.yaml');
+const questions = valueOf(readFaq(faqFile), 'src/content/faq.yaml').filter((each) => each.home && words(each.answer) !== '');
+---
+
+<Page title={words(home.search.title)} description={words(home.search.description)} listed overlay>
+  <Fragment slot="head">
+    <link rel="preload" as="image" type="image/avif" media="(max-width: 899.98px)" imagesrcset={hero.phone.avif} imagesizes="100vw" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" media={hero.wide.media} imagesrcset={hero.wide.avif} imagesizes="60vw" fetchpriority="high" />
+  </Fragment>
+  <Hero words={home.hero} button={home.button} />
+  <SeatFee words={home.seatFee} />
+  <Room words={home.room} />
+  <Join words={home.join} />
+  <section id="questions" class="band">
+    <h2 set:html={inline(home.questions.heading)} />
+    <div class="list">
+      <Questions questions={questions} level="h3" />
+      <a href="/faq" set:html={inline(home.questions.more)} />
+    </div>
+  </section>
+  <StickyBar button={home.button} />
+</Page>
+
+<style>
+  .list {
+    margin-top: 28px;
+  }
+
+  .list > a {
+    display: inline-block;
+    margin-top: 18px;
+    padding-block: 10px;
+  }
+
+  @media (min-width: 900px) {
+    #questions {
+      display: grid;
+      grid-template-columns: 5fr 6fr;
+      column-gap: clamp(48px, 7vw, 96px);
+      align-items: start;
+    }
+
+    .list {
+      margin-top: 6px;
+    }
+  }
+</style>

@@ -1,0 +1,26 @@
+---
+import Questions from '../components/Questions.astro';
+import file from '../content/faq.yaml?raw';
+import Page from '../layouts/Page.astro';
+import { valueOf, words } from '../lib/prepare.ts';
+import { readFaq } from '../lib/read-words.ts';
+import { site } from '../lib/site.ts';
+
+// A question is left out while there is no answer to show.
+const questions = valueOf(readFaq(file), 'src/content/faq.yaml').filter(({ answer }) => words(answer) !== '');
+---
+
+<Page title={`Questions: ${site.name}`} description={`Answers about opening, prices, membership and the law, from ${site.name} in Gurugram.`} listed>
+  <article class="band">
+    <h1>Questions</h1>
+    <div class="list">
+      <Questions questions={questions} level="h2" />
+    </div>
+  </article>
+</Page>
+
+<style>
+  .list {
+    margin-top: 32px;
+  }
+</style>

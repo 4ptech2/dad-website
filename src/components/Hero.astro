@@ -1,0 +1,121 @@
+---
+import { inline } from '../lib/prepare.ts';
+import type { HomeWords } from '../lib/read-words.ts';
+import { hero as picture } from '../lib/pictures.ts';
+
+interface Props {
+  words: HomeWords['hero'];
+  button: string;
+}
+
+const { words, button } = Astro.props;
+---
+
+<section id="hero">
+  <picture>
+    <source media={picture.wide.media} type="image/avif" srcset={picture.wide.avif} sizes="60vw" />
+    <source media={picture.wide.media} type="image/webp" srcset={picture.wide.webp} sizes="60vw" />
+    <source type="image/avif" srcset={picture.phone.avif} sizes="100vw" />
+    <img src={picture.phone.webp} alt="The edge of a poker table under a single lamp." width="780" height="860" fetchpriority="high" />
+  </picture>
+  <div class="words sides">
+    <h1 set:html={inline(words.heading)} />
+    <p class="lead" set:html={inline(words.text)} />
+    <a class="button" href="#waitlist" set:html={inline(button)} />
+    <p class="small" set:html={inline(words.small)} />
+  </div>
+  <p class="concept sides small quiet">Concept image</p>
+</section>
+
+<style>
+  /* The picture takes whatever height the words leave, so the button is on the first screen even inside
+     WhatsApp and Instagram, whose own bars take part of it. */
+  #hero {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(13rem, 1fr) auto;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  picture {
+    position: relative;
+    margin-bottom: -28px;
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: right bottom;
+  }
+
+  .words {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    padding-bottom: 28px;
+  }
+
+  .lead {
+    max-width: 30rem;
+    margin-top: 14px;
+  }
+
+  .button {
+    width: 100%;
+    margin-top: 22px;
+  }
+
+  .words .small {
+    margin-top: 12px;
+  }
+
+  .concept {
+    position: absolute;
+    right: 0;
+    bottom: 28px;
+    padding-left: 0;
+  }
+
+  @media (min-width: 900px) {
+    #hero {
+      grid-template-rows: 1fr;
+      align-items: center;
+      min-height: 100vh;
+      min-height: min(100svh, 900px);
+    }
+
+    picture {
+      position: absolute;
+      inset: 0 0 0 38%;
+      margin: 0;
+    }
+
+    img {
+      object-fit: cover;
+      object-position: left center;
+    }
+
+    .words {
+      padding-block: 96px 40px;
+    }
+
+    h1 {
+      max-width: 9.2em;
+    }
+
+    .lead {
+      max-width: 24rem;
+      margin-top: 22px;
+    }
+
+    .button {
+      width: auto;
+      margin-top: 32px;
+    }
+  }
+</style>

@@ -8,6 +8,7 @@ const onTheLimit = {
   tbtMs: 150,
   scriptKB: 30,
   totalKB: 400,
+  heroKB: 90,
   performance: 95,
   accessibility: 100,
   bestPractices: 100,
@@ -15,7 +16,7 @@ const onTheLimit = {
 };
 
 test('a page exactly on every limit passes', () => {
-  expect(overBudget(onTheLimit, true)).toEqual([]);
+  expect(overBudget(onTheLimit)).toEqual([]);
 });
 
 describe('a page just past one limit fails, and the message says which', () => {
@@ -25,21 +26,18 @@ describe('a page just past one limit fails, and the message says which', () => {
     [{ tbtMs: 151 }, 'Total Blocking Time: 151 ms, limit 150 ms'],
     [{ scriptKB: 31 }, 'Our own JavaScript: 31 KB, limit 30 KB'],
     [{ totalKB: 401 }, 'Everything on first load: 401 KB, limit 400 KB'],
+    [{ heroKB: 91 }, 'The first picture: 91 KB, limit 90 KB'],
     [{ performance: 94 }, 'Lighthouse performance: 94, at least 95'],
     [{ accessibility: 99 }, 'Lighthouse accessibility: 99, at least 100'],
     [{ bestPractices: 99 }, 'Lighthouse best practices: 99, at least 100'],
     [{ seo: 99 }, 'Lighthouse SEO: 99, at least 100'],
   ])('%j', (change, message) => {
-    expect(overBudget({ ...onTheLimit, ...change }, true)).toEqual([message]);
+    expect(overBudget({ ...onTheLimit, ...change })).toEqual([message]);
   });
 });
 
-test('SEO doesn’t count while the page asks search engines to stay away', () => {
-  expect(overBudget({ ...onTheLimit, seo: 60 }, false)).toEqual([]);
-});
-
 test('a measurement that is missing fails, rather than passing unnoticed', () => {
-  expect(overBudget({ ...onTheLimit, lcpSeconds: undefined }, true)).toEqual([
+  expect(overBudget({ ...onTheLimit, lcpSeconds: undefined })).toEqual([
     'Largest Contentful Paint: not measured, limit 2 s',
   ]);
 });

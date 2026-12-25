@@ -5,6 +5,7 @@ const budgets = [
   { key: 'tbtMs', name: 'Total Blocking Time', most: 150, unit: ' ms' },
   { key: 'scriptKB', name: 'Our own JavaScript', most: 30, unit: ' KB' },
   { key: 'totalKB', name: 'Everything on first load', most: 400, unit: ' KB' },
+  { key: 'heroKB', name: 'The first picture', most: 90, unit: ' KB' },
   { key: 'performance', name: 'Lighthouse performance', least: 95, unit: '' },
   { key: 'accessibility', name: 'Lighthouse accessibility', least: 100, unit: '' },
   { key: 'bestPractices', name: 'Lighthouse best practices', least: 100, unit: '' },
@@ -12,21 +13,19 @@ const budgets = [
 ];
 
 /** Every budget with its measurement, as a line to print and whether it is met. */
-export function compare(measured, searchable) {
-  return budgets
-    .filter(({ key }) => searchable || key !== 'seo')
-    .map(({ key, name, most = Infinity, least = -Infinity, unit }) => {
-      const value = measured[key];
-      const limit = Number.isFinite(most) ? `limit ${most}${unit}` : `at least ${least}`;
-      return {
-        line: `${name}: ${value === undefined ? 'not measured' : `${value}${unit}`}, ${limit}`,
-        met: value <= most && value >= least,
-      };
-    });
+export function compare(measured) {
+  return budgets.map(({ key, name, most = Infinity, least = -Infinity, unit }) => {
+    const value = measured[key];
+    const limit = Number.isFinite(most) ? `limit ${most}${unit}` : `at least ${least}`;
+    return {
+      line: `${name}: ${value === undefined ? 'not measured' : `${value}${unit}`}, ${limit}`,
+      met: value <= most && value >= least,
+    };
+  });
 }
 
-export function overBudget(measured, searchable) {
-  return compare(measured, searchable)
+export function overBudget(measured) {
+  return compare(measured)
     .filter(({ met }) => !met)
     .map(({ line }) => line);
 }

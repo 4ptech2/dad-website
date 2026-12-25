@@ -1,0 +1,69 @@
+---
+import { inline, words as show } from '../lib/prepare.ts';
+import type { HomeWords } from '../lib/read-words.ts';
+
+interface Props {
+  words: HomeWords['join'];
+}
+
+const { words } = Astro.props;
+---
+
+<section id="join" class="band">
+  <div class="steps">
+    <h2 set:html={inline(words.heading)} />
+    <ol>
+      {words.steps.map(({ name, text }) => (
+        <li>
+          <h3 set:html={inline(name)} />
+          {text && show(text) && <p set:html={inline(text)} />}
+        </li>
+      ))}
+    </ol>
+  </div>
+  <div id="waitlist"></div>
+</section>
+
+<style>
+  ol {
+    display: grid;
+    gap: 26px;
+    margin-top: 28px;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  /* Numbers belong here because the order matters: section 7.4 of the brief. */
+  li {
+    position: relative;
+    padding-left: 52px;
+    counter-increment: step;
+  }
+
+  li::before {
+    content: counter(step);
+    position: absolute;
+    top: -0.32em;
+    left: 0;
+    color: var(--mist);
+    font-size: 2.1rem;
+    font-stretch: 118%;
+    font-weight: 300;
+    line-height: 1.2;
+  }
+
+  p {
+    max-width: 32rem;
+    margin-top: 4px;
+  }
+
+  @media (min-width: 900px) {
+    #join {
+      display: grid;
+      grid-template-columns: 5fr 6fr;
+      column-gap: clamp(48px, 7vw, 96px);
+      align-items: start;
+    }
+  }
+</style>

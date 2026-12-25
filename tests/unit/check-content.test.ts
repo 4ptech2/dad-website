@@ -56,6 +56,26 @@ describe('in a public mode', () => {
   });
 });
 
+describe('a draft of the whole site', () => {
+  const draft = { SITE_BUILD: 'preview' };
+
+  test('may show open questions, whatever the mode', () => {
+    const { status, stdout } = check({ mode: 'locked' }, { 'index.html': '<p>A private club. [[Q7]]</p>' }, draft);
+    expect(status).toBe(0);
+    expect(stdout).toBe('The words on 1 page are fine. Open questions are allowed in a draft.\n');
+  });
+
+  test('may not use a banned phrase, so that a slip shows long before the site is public', () => {
+    const { status, stderr } = check({ mode: 'locked' }, { 'index.html': 'Play now [[Q7]]' }, { SITE_BUILD: 'offline' });
+    expect(status).toBe(1);
+    expect(stderr).toBe('These words have to change:\n  /: “play now” is one of the phrases the site must not use.\n');
+  });
+
+  test('never holds up a pause', () => {
+    expect(check({ mode: 'paused' }, { 'index.html': 'Play now' }, draft).status).toBe(0);
+  });
+});
+
 test.each(['locked', 'paused'])('%s is never held up, whatever the pages say', (mode) => {
   const { status } = check({ mode }, { 'index.html': 'Play now [[Q7]]' });
   expect(status).toBe(0);

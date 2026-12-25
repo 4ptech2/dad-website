@@ -43,7 +43,11 @@ jobs:
         run: npm run check
       - name: Unit tests, and a build in every mode
         run: npm test
-      - name: Build, and check the words on public pages
+      - name: Build the draft of the whole site, and check its words
+        env:
+          SITE_BUILD: preview
+        run: npm run build
+      - name: Build what the public gets, and check its words
         run: npm run build
       - name: Check that Cloudflare would accept the build
         run: npx cf deploy --prebuilt --dry-run
@@ -68,6 +72,8 @@ jobs:
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       NAME: ${{ github.event.number && format('pr-{0}', github.event.number) || 'main' }}
+      # The whole site, with its open questions showing, whatever the mode. Only for behind the sign-in.
+      SITE_BUILD: preview
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -115,7 +121,7 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
-      - name: Build, and check the words on public pages
+      - name: Build what the public gets, and check its words
         run: npm run build
       # --force lets the settings in this repository win. Without it, publishing is refused after
       # anyone has changed the Worker in the Cloudflare dashboard, even in an emergency.

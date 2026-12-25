@@ -1,10 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
-import { address, everyVersion } from '../support/versions.ts';
+import { address, everyVersion, pagesOf } from '../support/versions.ts';
 
 // 360 px first: most visitors are on phones.
 const widths = [360, 320, 390, 768, 1280];
-const pages = everyVersion.flatMap((version) => ['/', '/no-such-page'].map((path) => ({ version, path })));
+const pages = everyVersion.flatMap((version) => pagesOf(version).map((path) => ({ version, path })));
 
 const sidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

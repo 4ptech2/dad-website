@@ -1,6 +1,28 @@
 # Where every image, font and video came from
 
-## Images and videos
+## Pictures
+
+All of them were made for the club on 24 December 2026. Nothing was taken from a photograph, a picture library or another club.
+
+| Files in `src/assets` | Shows | Made with |
+|---|---|---|
+| `hero-phone-*`, `hero-wide-*` | The edge of one poker table under a lamp | `docs/pictures/table.py` |
+| `room-phone-*`, `room-wide-*` | Six of the same table from above, each under its own lamp | `docs/pictures/room.py` |
+
+Both are three-dimensional models drawn by those two scripts in [Blender](https://www.blender.org), version 4.5.18. `develop.py` sets the brightness and the page colour, and `fade.py` lets the edges melt into the page. The table is invented: no maker's design, marks, cards or chips.
+
+| Picture | Drawn at | Samples | Brightness | Fade: sides, top, bottom |
+|---|---|---|---|---|
+| `hero-phone` | 1170 × 1290 | 110 | 1.12 | none |
+| `hero-wide` | 1800 × 1560 | 110 | 1.12 | none |
+| `room-phone` | 1170 × 1020 | 90 | 1.35 | 0.07, 0.12, 0.09 |
+| `room-wide` | 1800 × 820 | 70 | 1.35 | 0.10, 0.12, 0.11 |
+
+They stand in for the real room, so the site marks both "Concept image" until the club has its own photographs.
+
+The icon (`public/icon.svg`, `public/apple-touch-icon.png`) is three quarters of a ring, drawn by hand.
+
+## Videos
 
 None yet.
 

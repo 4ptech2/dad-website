@@ -27,18 +27,52 @@ body {
   overflow-wrap: break-word;
 }
 
+/* Type, from section 7.3 of the brief. Wide and light for headings, normal width for reading. */
 h1,
-p {
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+figure {
   margin: 0;
 }
 
-h1 {
-  font-size: clamp(2.5rem, 1.9rem + 2.8vw, 4.75rem);
-  font-stretch: 118%;
+h1,
+h2 {
   font-weight: 400;
+  text-wrap: balance;
+}
+
+h1 {
+  /* The limit only matters on a small phone with very large text, where a long word would not fit. */
+  font-size: min(clamp(2.5rem, 1.9rem + 2.8vw, 4.75rem), 23vw);
+  font-stretch: 118%;
   line-height: 1.08;
   letter-spacing: -0.022em;
-  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.9rem, 1.6rem + 1.4vw, 3rem);
+  font-stretch: 116%;
+  line-height: 1.12;
+  letter-spacing: -0.018em;
+}
+
+h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.small {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.quiet {
+  color: var(--mist);
 }
 
 a {
@@ -48,7 +82,92 @@ a {
   text-underline-offset: 0.25em;
 }
 
+/* A link inside a sentence, made big enough for a thumb without moving the words around it. */
+p a,
+li a {
+  margin-inline: -4px;
+  padding: 0.85rem 4px;
+}
+
+/* The main button. A link on the page, a real button in the form. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 10px 28px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--lamp);
+  color: var(--plum);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
 :focus-visible {
   outline: 3px solid var(--lamp);
   outline-offset: 2px;
+}
+
+/* A question nobody has answered yet. Only drafts show these. */
+mark {
+  background: none;
+  color: var(--ember);
+}
+
+.keep {
+  white-space: nowrap;
+}
+
+/* Rows of facts and prices. The only place the site draws lines. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  /* Three columns of prices still fit a small phone with very large text. */
+  font-size: min(1em, 8.8vw);
+}
+
+th,
+td {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--seam);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+th {
+  font-weight: 400;
+}
+
+th + th,
+th + td,
+td + td {
+  padding-left: min(16px, 4vw);
+}
+
+thead th {
+  color: var(--mist);
+  font-size: 0.882em; /* the small size, in proportion to the rows */
+  line-height: 1.35;
+  text-wrap: balance;
+  vertical-align: bottom;
+}
+
+.money {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Every part of a page keeps the same side margins, and stops growing on a very wide screen. */
+.band,
+.sides {
+  padding-inline: max(clamp(20px, 5vw, 72px), (100% - 1136px) / 2);
+}
+
+.band {
+  padding-block: clamp(32px, 4.4vw, 56px);
 }

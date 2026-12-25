@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { describeProblems, readSite } from '../../src/lib/read-site.ts';
+import { readSite } from '../../src/lib/read-site.ts';
+import { describeProblems } from '../../src/lib/read-yaml.ts';
 import { readyForWaitlist, settings } from '../support/settings.ts';
 
 const blank = settings();
@@ -89,7 +90,7 @@ test('what someone typed is never repeated, because these messages end up in log
   const { text } = withLine('  email:', '  email: made.up.person@');
   const { problems } = readSite(text);
   expect(problems).toHaveLength(1);
-  expect(describeProblems(problems)).not.toContain('made.up.person');
+  expect(describeProblems(problems, 'src/content/site.yaml')).not.toContain('made.up.person');
 });
 
 test('problems read as a short list', () => {
@@ -97,7 +98,7 @@ test('problems read as a short list', () => {
     { line: 1, setting: 'mode', message: 'This must be one of: locked, waitlist, open, paused.' },
     { line: 40, setting: 'approvals.legalCopy', message: 'The lawyer has not approved the public copy.' },
   ];
-  expect(describeProblems(problems)).toBe(
+  expect(describeProblems(problems, 'src/content/site.yaml')).toBe(
     [
       'src/content/site.yaml needs fixing before the site can be built:',
       '  Line 1, mode: This must be one of: locked, waitlist, open, paused.',

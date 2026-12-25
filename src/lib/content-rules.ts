@@ -23,15 +23,14 @@ const BANNED = [
 
 /**
  * Reasons a built page can't be published in a public mode. "hidden" holds the address and map link
- * while they are still private, and is empty once the club is open.
+ * while they are still private, and is empty once the club is open. Drafts may show open questions.
  */
-export function contentProblems(path: string, html: string, hidden: string[]): string[] {
+export function contentProblems(path: string, html: string, hidden: string[], draft = false): string[] {
   const words = visibleWords(html);
   const uses = (phrase: string) => new RegExp(`\\b${phrase}s?\\b`, 'i').test(words);
 
-  const problems = (words.match(/\[\[[^\]]{0,60}(\]\])?/g) ?? []).map(
-    (marker) => `An open question is still showing: ${marker.trim()}`,
-  );
+  const markers = draft ? [] : (words.match(/\[\[[^\]]{0,60}(\]\])?/g) ?? []);
+  const problems = markers.map((marker) => `An open question is still showing: ${marker.trim()}`);
   for (const phrase of BANNED.filter(uses)) {
     problems.push(`“${phrase}” is one of the phrases the site must not use.`);
   }
