@@ -46,11 +46,14 @@ Every account belongs to the LLP, not to a person or a builder ([section 18 of t
 
 ## GitHub
 
-1. **Make the repository private**, if it isn't yet. Anyone can read the files of a public one, and the lawyer hasn't approved the words in them. Go to **Settings** > **General**. At the bottom, under **Danger Zone**, select **Change visibility**, choose private, and go on until **Make this repository private**.
+1. **Know what a public repository shows.** The owner decided on 25 December 2026 to leave this one public. Anyone can read the brief with its legal notes, every draft, and every change from the moment it is proposed.
+   - Never write anything in it that the public may not know yet, such as [the club's address](RUNBOOK.md#3-add-the-address-map-link-and-hours).
+   - Strangers can propose changes too. Close a pull request from someone you don't know.
+   - To make it private after all, go to **Settings** > **General**. At the bottom, under **Danger Zone**, select **Change visibility**, choose private, and go on until **Make this repository private**.
 2. **Add the token.** In the repository, go to **Settings** > **Secrets and variables** > **Actions**. On the **Secrets** tab, select **New repository secret**. Name it `CLOUDFLARE_API_TOKEN` and paste the token.
 3. **Add the account ID.** On the **Variables** tab, select **New repository variable**. Name it `CLOUDFLARE_ACCOUNT_ID` and paste the ID. This switches previews and publishing on, so do it last.
 4. **Check that `main` is the default branch**, in **Settings** > **General**.
-5. **Stop merges when a check fails.** This needs a paid GitHub plan, because the repository is private. It is worth having: without it, someone can still press Merge on a failed pull request. The public site is safe either way, because publishing waits for the same checks.
+5. **Stop merges when a check fails.** This is free while the repository is public, and needs a paid plan for a private one. It is worth having: without it, someone can still press Merge on a failed pull request. The public site is safe either way, because publishing waits for the same checks.
    1. Go to **Settings** > **Rules** > **Rulesets** and select **New ruleset** > **New branch ruleset**.
    2. Name it `main`, set **Enforcement status** to **Active**, and add the **default branch** as the target.
    3. Tick **Require a pull request before merging**.
@@ -215,4 +218,4 @@ Open a pull request, or press **Re-run all jobs** on one that is already open. A
 | [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/plans/) | Free | The bot check on the form |
 | [Cloudflare Email Service](https://developers.cloudflare.com/email-service/platform/pricing/) | Free for email to addresses you have verified | The hourly email to the owner. Writing to applicants needs the US$5 plan |
 | [Cloudflare R2](https://developers.cloudflare.com/r2/pricing/) | Free up to 10 GB, one million uploads and 10 million downloads a month | The videos. A phone downloads a video in several pieces, and each piece counts |
-| [GitHub](https://github.com/pricing) | Free, or US$4 a month | Paid: blocking merges in a private repository. Choose Pro for a personal account, or Team (per person) for an organisation the LLP owns, which is what section 18 asks for |
+| [GitHub](https://github.com/pricing) | Free, or US$4 a month | Free: everything here, while the repository is public. Paid: blocking merges in a private one. Choose Pro for a personal account, or Team (per person) for an organisation the LLP owns, which is what section 18 asks for |

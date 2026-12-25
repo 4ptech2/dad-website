@@ -97,7 +97,7 @@ The first line of `site.yaml`, after `mode:`, decides what visitors see.
 | `open` | The whole site, with the address, map and hours, and a form to apply |
 | `paused` | The short notice. The button above does the same, and is much faster |
 
-[Change the file](#how-to-change-a-file) `site.yaml`. For `waitlist`, it also needs the approvals: who gave each one, and on what date. Fill one in only after that person has given it in writing.
+[Change the file](#how-to-change-a-file) `site.yaml`. For `waitlist`, it also needs the approvals: who gave each one, and on what date. Fill one in only after that person has given it in writing. Anyone can read their name there, so ask whether they mind.
 
 ```yaml
 seatFee:
@@ -168,7 +168,7 @@ Show the finished video to the lawyer first. From step 1 on, anyone who has its 
 
 ### Fill them in
 
-You can do this early. The site shows none of it until its mode is `open`. Make sure the repository is [private](SETUP.md#github) first, because anyone can read the files of a public one.
+**Wait until the public may know the address.** The site shows none of it until its mode is `open`, but the repository is [public](SETUP.md#github): anyone can read the address there as soon as you propose the change, even before you merge it.
 
 1. Find the club in Google Maps. Select **Share**, then **Copy link**.
 2. [Change the file](#how-to-change-a-file) `site.yaml`. Fill in these lines, and keep the quote marks:

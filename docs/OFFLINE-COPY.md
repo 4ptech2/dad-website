@@ -6,12 +6,11 @@ One zip that shows the whole draft website on a Windows PC, without the internet
 
 Make a new one this way every time, with the next version number, and give the link first. That is the owner's standing wish.
 
-1. **Look on GitHub whether the repository is private.** The copy holds words that the lawyer hasn't approved. While the repository is public, don't push the zip: send it as a file, and say why there is no link.
-2. **Find the version number.** It is one more than the newest in `downloads/offline-versions.md` on the branch `downloads`. Version 1 was made by an earlier session, and its code never reached GitHub.
-3. **Commit everything**, and see `npm run check`, `npm test` and `npm run build` pass.
-4. **Make it**, here version 3: `npm run offline-copy -- 3`. This builds the draft, packs the zip, unpacks that same zip into an empty folder, checks it and opens it in a browser. It stops when something is wrong. The last lines say the version, the date in India, the commit and where the zip is.
-5. **Put it on the branch `downloads`**, in the folder `downloads/`. Keep only the newest zip, and take the old one away in the same commit. Add a line at the top of `offline-versions.md`: version, date, commit, what changed. The commit is called "Offline copy v3 (05-01-2027)". Push it. Never merge this branch, and never open a pull request for it.
-6. **Send this message**, and then the zip as a file too. Say in one line what changed, and what was not tried.
+1. **Find the version number.** It is one more than the newest in `downloads/offline-versions.md` on the branch `downloads`. Version 1 was made by an earlier session, and its code never reached GitHub.
+2. **Commit everything**, and see `npm run check`, `npm test` and `npm run build` pass.
+3. **Make it**, here version 3: `npm run offline-copy -- 3`. This builds the draft, packs the zip, unpacks that same zip into an empty folder, checks it and opens it in a browser. It stops when something is wrong. The last lines say the version, the date in India, the commit and where the zip is.
+4. **Put it on the branch `downloads`**, in the folder `downloads/`. Keep only the newest zip, and take the old one away in the same commit. Add a line at the top of `offline-versions.md`: version, date, commit, what changed. The commit is called "Offline copy v3 (05-01-2027)". Push it. Never merge this branch, and never open a pull request for it. Anyone can open the link, because the repository is public. The owner [decided](DECISIONS.md#github-25-december-2026) that this is no problem.
+5. **Send this message**, and then the zip as a file too. Say in one line what changed, and what was not tried.
 
 ```text
 https://github.com/4ptech2/dad-website/raw/downloads/downloads/MeridianNineMindsports-Offline-v3-05-01-2027.zip
@@ -24,7 +23,7 @@ This is version 3, built 05-01-2027.
 5. If the browser doesn't open by itself, open Chrome, Edge or Firefox and type localhost:5190.
    Internet Explorer can't show it.
 
-The link needs your GitHub sign-in. Please don't share the zip: the lawyer hasn't approved its words yet.
+Please don't pass the link or the zip on: the lawyer hasn't approved the words yet.
 ```
 
 ## What is different from the website

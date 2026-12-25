@@ -2,6 +2,15 @@
 
 Choices that differ from [the brief](BRIEF.md) or fill a gap in it, with the reason. Newest phase first.
 
+## GitHub, 25 December 2026
+
+**The repository stays public.** The owner decided this. The brief asks for a private one, because it contains legal notes (section 1). What follows from that:
+
+- **The club's address, map and hours go in only when the public may know them.** [The runbook](RUNBOOK.md#fill-them-in) says so.
+- **The checks' logs are public too.** Error messages never repeat what was typed, and GitHub blacks out secrets.
+- **Strangers can open pull requests.** GitHub keeps the secrets from those, and the workflows leave out every step that needs one.
+- **GitHub can block a failed merge for free**, once the owner switches it on.
+
 ## Offline copy, 25 December 2026
 
 [OFFLINE-COPY.md](OFFLINE-COPY.md) says what it is and how to make one.
@@ -220,7 +229,7 @@ The lawyer should see these with the rest: "We have your application", "We’ll 
 
 **Speed is measured on a local copy of the built site, not on the preview.** On the preview, the test would only see the sign-in page. Each figure is the middle of three runs.
 
-**Pull requests can't be blocked yet.** GitHub offers that for private repositories only on a paid plan. Publishing waits for the same checks, so a failed one can't reach the public site. [SETUP.md](SETUP.md) has the steps for when the plan changes.
+**A failed pull request can still be merged**, until the owner switches that off: [SETUP.md](SETUP.md#github) has the steps. Publishing waits for the same checks, so a failed one can't reach the public site.
 
 ### Previews and publishing
 
