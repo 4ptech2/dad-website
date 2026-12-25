@@ -176,7 +176,7 @@ The lawyer should see these with the rest: "We have your application", "We’ll 
 
 **Each build says who it is for.** `SITE_BUILD` is `public`, `preview` or `offline`. The public build follows the mode. The other two always show the whole site, with a "Draft for review" line, open questions in orange and `noindex`. Any other value stops the build.
 
-**Pages the public shouldn't see are not built at all.** In `locked`, the public build holds one screen and the 404 page. Nobody can reach a draft by guessing its address, because it isn't there.
+**Pages the public shouldn't see are not built at all.** In `locked`, the public build holds one screen and the 404 page. Nobody can reach a draft by guessing its address, because it isn't there. That is why the pages are in `src/views` and `src/routes`, and not in `src/pages` as in section 11.3: Astro always builds everything in that folder.
 
 **The privacy notice in `paused` has no links to other pages**, since those are gone. It reads nothing from the other content files, so a slip in one of them can't hold up a pause. Tests cover this.
 

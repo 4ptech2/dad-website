@@ -55,6 +55,14 @@ test('a tap anywhere on the picture plays it where it is, with sound, captions a
   await expect.poll(words).toEqual(['Nothing comes out of the pot.']);
 });
 
+test('pictures have square corners, and the mark on a video has the corners of our buttons', async ({ page }) => {
+  await open(page);
+  const pictures = page.locator('img, video');
+  const corners = await pictures.evaluateAll((all) => all.map((picture) => getComputedStyle(picture).borderRadius));
+  expect(corners).toEqual(['0px', '0px', '0px', '0px']); // the hero, the room and two videos
+  await expect(watch(page).first().locator('rect')).toHaveAttribute('rx', '4');
+});
+
 test('the keyboard starts and stops it', async ({ page }) => {
   await open(page);
   const button = page.getByRole('button', { name: 'Watch: Made-up video 1', exact: true });

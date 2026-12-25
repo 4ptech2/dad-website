@@ -24,6 +24,13 @@ describe('words become HTML', () => {
     for (const typed of ['[x](http://example.com)', '[x](https://example.com/"y)', '[x](//example.com)']) expect(inlineHtml(typed)).toBe(typed);
   });
 
+  test('an email address can be tapped, and the full stop after it stays outside', () => {
+    for (const render of [inlineHtml, toHtml]) {
+      expect(render('Write to hello@example.com.')).toContain('Write to <a href="mailto:hello@example.com">hello@example.com</a>.');
+    }
+    expect(inlineHtml('[Map](https://maps.example.com/a@example.com)')).toBe('<a href="https://maps.example.com/a@example.com">Map</a>');
+  });
+
   test('anything else in short words shows exactly as it was typed', () => {
     expect(inlineHtml('<b>1 & 2</b> "x"')).toBe('&lt;b&gt;1 &amp; 2&lt;/b&gt; "x"');
     expect(inlineHtml('[x](javascript:alert(1))')).toBe('[x](javascript:alert(1))');

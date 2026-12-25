@@ -70,7 +70,7 @@ const label = (name: Field) =>
     <Heading set:html={inline(text.heading)} />
     <p class="lead" set:html={inline(text.text)} />
   </div>
-  <p class="message" role="alert" hidden={!message}>{message}</p>
+  <p class="message" role="alert" hidden={!message} set:html={inline(message ?? '')} />
 
   {boxes.map(({ name, ...box }) => (
     <div class="box">

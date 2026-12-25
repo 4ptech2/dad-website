@@ -15,6 +15,32 @@ test.beforeEach(({ page }) => page.route(({ hostname }) => hostname !== 'localho
 const sidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
+/**
+ * Every line on the screen that is clearly too long. Section 7.3 of the brief wants them under 65 characters, and
+ * they are. The limit here is 70, so that a changed sentence with many narrow letters doesn't fail the checks.
+ */
+const longLines = (page: Page) =>
+  page.evaluate(() => {
+    const lines = new Map<string, string>();
+    const blocks: Element[] = [];
+    const letter = document.createRange();
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      const text = texts.currentNode as Text;
+      let block = text.parentElement!;
+      while (getComputedStyle(block).display.startsWith('inline')) block = block.parentElement!;
+      if (blocks.at(-1) !== block) blocks.push(block);
+      for (let i = 0; i < text.length; i++) {
+        letter.setStart(text, i);
+        letter.setEnd(text, i + 1);
+        const { width, bottom } = letter.getBoundingClientRect();
+        const line = `${blocks.indexOf(block)} ${Math.round(bottom)}`;
+        if (width > 0) lines.set(line, (lines.get(line) ?? '') + text.data[i]);
+      }
+    }
+    return [...lines.values()].filter((line) => line.trim().length >= 70);
+  });
+
 for (const { version, path } of pages) {
   test.describe(`${version} ${path}`, () => {
     test('never scrolls sideways, and an accessibility check finds nothing (T22)', async ({ page }) => {
@@ -32,6 +58,12 @@ for (const { version, path } of pages) {
       await page.goto(address(version, path));
       await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
       expect(await sidewaysScroll(page)).toBe(0);
+    });
+
+    test('keeps lines short enough to read on a computer', async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(address(version, path));
+      expect(await longLines(page)).toEqual([]);
     });
 
     test('asks nothing of any other site, sets no cookies and logs no errors', async ({ page, context }) => {

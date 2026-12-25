@@ -69,9 +69,22 @@ test.each(guides)('every link in %s to this project on GitHub opens something th
   }
 });
 
+test('the first page people see on GitHub leads to every guide', () => {
+  const targets = [...read('README.md').matchAll(/\]\(docs\/([\w-]+\.md)(?:#([\w-]+))?\)/g)];
+  expect([...new Set(targets.map(([, file]) => file))].sort()).toEqual(guides);
+  for (const [, file = '', part] of targets) if (part) expect(anchors(file)).toContain(part);
+});
+
 test('the runbook has a chapter for everything the brief asks for', () => {
   const chapters = [...prose('RUNBOOK.md').matchAll(/^## (\d+)\. /gm)].map(([, number]) => Number(number));
   expect(chapters).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+});
+
+test('the setup guide has the hearing to wait for, and the note for ad review word for word', () => {
+  const brief = read('docs/BRIEF.md');
+  const note = /note ready for ad review: "([^"]+)"/.exec(brief)?.[1];
+  const hearing = /Outcome of the (.+?) hearing checked/.exec(brief)?.[1];
+  for (const needed of [note, hearing]) expect(prose('SETUP.md')).toContain(needed);
 });
 
 test('every button the runbook names in the admin is there', () => {

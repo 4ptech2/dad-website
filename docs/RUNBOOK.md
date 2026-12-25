@@ -146,7 +146,7 @@ Show the finished video to the lawyer first. From step 1 on, anyone who has its 
 
 2. [Change the file](#how-to-change-a-file) `videos.yaml`, as far as **Create pull request**. Fill in how many `seconds:` the video lasts, and change `show:` to `true`. The names have to be exactly those of your files. The checks fail for now, because the other two files are still missing.
 
-   <img src="pictures/video-show.png" width="360" alt="The lines seconds: 52 and show: true in videos.yaml have a ring around them (step 2). Below is the video on the site: a still picture with a large round button, its name and its length.">
+   <img src="pictures/video-show.png" width="360" alt="The lines seconds: 52 and show: true in videos.yaml have a ring around them (step 2). Below is the video on the site: a still picture with a large play button, its name and its length.">
 
 3. Under the title of the pull request, select the name of your branch, such as `4ptech2-patch-1`. Then open the folders `src`, `content` and `videos`.
 4. Select **Add file**, then **Upload files**. Drop in the still picture and the captions, and select **Commit changes**.

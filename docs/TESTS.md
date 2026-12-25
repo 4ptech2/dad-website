@@ -40,11 +40,11 @@ The home page as a waitlist site, on a simulated mid-range phone. The middle of 
 
 | Measure | Limit | As it is | With the cookie question | With two made-up videos |
 |---|---:|---:|---:|---:|
-| Largest Contentful Paint | 2.0 s | 1.31 s | 1.30 s | 1.38 s |
+| Largest Contentful Paint | 2.0 s | 1.31 s | 1.31 s | 1.39 s |
 | Cumulative Layout Shift | 0.05 | 0 | 0 | 0 |
 | Total Blocking Time | 150 ms | 0 ms | 0 ms | 0 ms |
-| Our own JavaScript | 30 KB | 9.0 KB | 12.4 KB | 10.8 KB |
-| Everything on first load | 400 KB | 130.9 KB | 136.4 KB | 136.6 KB |
+| Our own JavaScript | 30 KB | 8.7 KB | 12.1 KB | 10.5 KB |
+| Everything on first load | 400 KB | 131.1 KB | 136.4 KB | 136.3 KB |
 | The first picture | 90 KB | 11.3 KB | 11.4 KB | 11.4 KB |
 | Lighthouse: performance / accessibility / best practices / SEO | 95 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 

@@ -1,6 +1,7 @@
 // What JavaScript adds to the form: each answer is checked when someone leaves it, and the form is sent
 // without leaving the page. Without it, the browser and the server do the checking.
 import { checks, type Field, fields } from '../lib/entry.ts';
+import { withLinks } from '../lib/inline.ts';
 import { botCheck } from './bot-check.ts';
 import { remember } from './remember.ts';
 
@@ -56,7 +57,7 @@ function improve(form: HTMLFormElement) {
   function say(text = '', place: 'top' | 'button' = 'top') {
     if (place === 'top') top.after(message);
     else last.before(message);
-    message.textContent = text;
+    message.innerHTML = withLinks(text);
     message.hidden = !text;
   }
 
