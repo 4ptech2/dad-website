@@ -44,7 +44,7 @@ The home page as a waitlist site, on a simulated mid-range phone. The middle of 
 | Cumulative Layout Shift | 0.05 | 0 | 0 | 0 |
 | Total Blocking Time | 150 ms | 0 ms | 0 ms | 0 ms |
 | Our own JavaScript | 30 KB | 9.0 KB | 12.4 KB | 10.8 KB |
-| Everything on first load | 400 KB | 131.4 KB | 136.4 KB | 136.6 KB |
+| Everything on first load | 400 KB | 130.9 KB | 136.4 KB | 136.6 KB |
 | The first picture | 90 KB | 11.3 KB | 11.4 KB | 11.4 KB |
 | Lighthouse: performance / accessibility / best practices / SEO | 95 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 

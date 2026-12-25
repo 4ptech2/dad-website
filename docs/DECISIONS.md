@@ -2,6 +2,22 @@
 
 Choices that differ from [the brief](BRIEF.md) or fill a gap in it, with the reason. Newest phase first.
 
+## Offline copy, 25 December 2026
+
+[OFFLINE-COPY.md](OFFLINE-COPY.md) says what it is and how to make one.
+
+**It shows the whole draft, whatever the mode.** The locked website is one screen, so a copy of that would show nothing to look at.
+
+**The form has no address to send to.** A script that refuses would not be enough: without JavaScript, the browser would send the form by itself.
+
+**The videos are left out**, once there are any. They are stored in Cloudflare, and the copy has to work without the internet.
+
+**The draft is built in a folder of its own.** Publishing takes whatever was built last, so a draft must never lie there.
+
+**The checks open the finished zip**, not the files that it is made from, because the zip is what the owner gets.
+
+**These words are mine**, and only this copy has them: "Only in this copy: the page after joining and the page for a wrong address."
+
 ## Phase 5, 25 December 2026
 
 Nothing here opens the site. The mode is still `locked`, and the address, the map, the hours and the registration number are empty. Only the tests have an open club, with made-up details.

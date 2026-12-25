@@ -146,6 +146,7 @@ function improve(form: HTMLFormElement) {
 
   /** Sends the form. When it is saved, the page changes and nothing comes back. */
   async function send(): Promise<Problem | null> {
+    if (SITE_BUILD === 'offline') return { message: 'This offline copy can’t save entries.' };
     const tooLong = new AbortController();
     const timer = setTimeout(() => tooLong.abort(), 20_000);
     try {

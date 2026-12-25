@@ -21,7 +21,7 @@ function ask(question: HTMLElement) {
   const answer = () => recall('localStorage', 'cookies') ?? latest;
 
   function update() {
-    if (answer() === 'allow' && pixel) {
+    if (SITE_BUILD === 'public' && answer() === 'allow' && pixel) {
       startPixel(pixel);
       // form.ts leaves this when an entry is saved. Taking it away makes sure the entry counts once.
       if (location.pathname === '/welcome' && recall('sessionStorage', 'joined')) {

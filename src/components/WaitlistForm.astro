@@ -19,6 +19,8 @@ interface Props {
 }
 
 const { level: Heading, values, errors = [], message } = Astro.props;
+/** That copy has nowhere to keep an entry, so its button does nothing by itself. form.ts says why. */
+const offline = SITE_BUILD === 'offline';
 const text = valueOf(readForm(file), 'src/content/form.yaml');
 const { version } = valueOf(readPage(privacyFile), 'src/content/pages/privacy.md');
 
@@ -57,8 +59,8 @@ const label = (name: Field) =>
 ---
 
 <form
-  method="post"
-  action="/api/waitlist"
+  method={offline ? 'dialog' : 'post'}
+  action={offline ? undefined : '/api/waitlist'}
   data-form
   data-fix={words(text.messages.fix)}
   data-failed={words(text.messages.failed)}
@@ -118,9 +120,14 @@ const label = (name: Field) =>
   {['utm_source', 'utm_medium', 'utm_campaign'].map((name) => <input type="hidden" name={name} value={typed(name)} />)}
 
   <div class="last">
-    <div data-bot-check={TURNSTILE_SITE_KEY}></div>
+    <div data-bot-check></div>
     <button class="button" type="submit" set:html={inline(text.button)} />
   </div>
+  {offline && (
+    <p class="small quiet">
+      Only in this copy: <a href="/welcome">the page after joining</a> and <a href="/404">the page for a wrong address</a>.
+    </p>
+  )}
 </form>
 
 <style>

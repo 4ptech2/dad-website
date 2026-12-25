@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { parse } from 'yaml';
+import { ours } from '../../offline/copy.ts';
 import { openingHours } from '../../src/lib/opening-hours.ts';
 import { statuses, statusName } from '../../src/lib/statuses.ts';
 
@@ -147,6 +148,22 @@ test('the commands in the runbook find someone who was deleted by accident, and 
   expect(ask('admin_events')).toEqual([{ at: '2027-03-01T09:41:00.000Z', actor: 'admin@example.com', application_id: dev[1] }]);
   const copied = ask('FROM applications', { MOMENT: '2027-03-01T09:40:30Z', application_id: dev[1]! });
   expect(copied.map(({ id }) => id).sort()).toEqual([asha, ...dev]);
+});
+
+test('the message about the offline copy names what is in the zip', () => {
+  const guide = read('docs/OFFLINE-COPY.md');
+  const [, message = ''] = /^```text\n(.+?)^```$/ms.exec(guide) ?? [];
+  expect(message).toContain(`/raw/downloads/downloads/${ours.slug}-Offline-v3-05-01-2027.zip\nThis is version 3, built 05-01-2027.`);
+  expect(message).toContain(`Delete the old ${ours.slug}-Offline folder.`);
+  expect(message).toContain(`Double-click Start ${ours.name} (Windows).`);
+  expect(message).toContain(`type localhost:${ours.port}.`);
+  expect(guide).toContain('This offline copy can’t save entries.');
+
+  const { scripts } = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+  for (const [, name = ''] of guide.matchAll(/npm run ([\w:-]+)/g)) expect(Object.keys(scripts)).toContain(name);
+  const files = [...guide.matchAll(/`(offline\/[\w./-]+)`/g)].map(([, file = '']) => file);
+  expect(files.length).toBeGreaterThan(5);
+  for (const file of files) expect(existsSync(join(project, file)), file).toBe(true);
 });
 
 test('the table of tests has every test in the brief, word for word, and names one that covers it', () => {
