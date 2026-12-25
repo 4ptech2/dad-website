@@ -1,16 +1,22 @@
 ---
 import '../styles/tokens.css';
 import '../styles/base.css';
-import { draft, wholeSite } from '../lib/prepare.ts';
+import SearchAndSharing from '../components/SearchAndSharing.astro';
+import { countsToken } from '../lib/analytics.ts';
+import { wholeSite } from '../lib/prepare.ts';
+import { site } from '../lib/site.ts';
+import { listedPaths } from '../lib/which-pages.ts';
 
 interface Props {
   title: string;
   description?: string;
-  /** Lets search engines list the page, unless this is a draft or the site is locked or paused. */
-  listed?: boolean;
 }
 
-const { title, description, listed = false } = Astro.props;
+const { title } = Astro.props;
+const description = Astro.props.description?.replaceAll('\n', ' ');
+const path = Astro.routePattern;
+// Never on a page made for one person: the form's answers and the admin.
+const token = Astro.isPrerendered ? countsToken(site, SITE_BUILD) : null;
 ---
 
 <!doctype html>
@@ -20,7 +26,11 @@ const { title, description, listed = false } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    {(!listed || draft || !wholeSite) && <meta name="robots" content="noindex" />}
+    {listedPaths(site.mode, SITE_BUILD).includes(path) ? (
+      <SearchAndSharing {path} {title} {description} />
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
     <meta name="theme-color" content="#21182e" />
     {/* The ring is part of the dial idea, which is still a proposal, so the holding screens go without. */}
     {wholeSite ? (
@@ -33,8 +43,12 @@ const { title, description, listed = false } = Astro.props;
     )}
     <link rel="preload" href="/fonts/anek-m9.woff2" as="font" type="font/woff2" crossorigin />
     <slot name="head" />
+    {token && <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token })} />}
   </head>
   <body>
+    {/* Cloudflare reads these two. Without them it hides email addresses, and a page shows "[email protected]" until a script has run. */}
+    <!--email_off-->
     <slot />
+    <!--/email_off-->
   </body>
 </html>

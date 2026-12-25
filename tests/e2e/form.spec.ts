@@ -359,7 +359,7 @@ for (const width of [360, 320, 1280]) {
     await join(page).click();
     await expect(alert(page)).toBeVisible();
     expect((await new AxeBuilder({ page }).include('#waitlist').analyze()).violations).toEqual([]);
-    if (width === 320) await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+    if (width === 320) await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 }

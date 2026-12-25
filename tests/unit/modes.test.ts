@@ -1,7 +1,7 @@
 import { parse } from 'node-html-parser';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { type Build, buildSite } from '../support/build.ts';
-import { lines, page } from '../support/read-page.ts';
+import { keepsEmails, lines, ownNotes, page } from '../support/read-page.ts';
 import { readyForOpen, settings } from '../support/settings.ts';
 
 /** The lines a visitor reads on a built page. */
@@ -77,7 +77,7 @@ describe.each([
   ['paused-blank', ['404.html', 'index.html', 'privacy.html']],
   ['paused-filled', ['404.html', 'index.html', 'privacy.html']],
 ])('%s', (name, wanted) => {
-  test('builds', () => {
+  test('builds (T17)', () => {
     expect(builds[name]?.log).toContain('Complete!');
     expect(builds[name]?.ok).toBe(true);
   });
@@ -91,17 +91,27 @@ describe.each([
     }
   });
 
-  test('mentions no poker, fees or form, even in the page source', () => {
+  test('gives search engines and shared links nothing', () => {
+    // Without a robots.txt they can read the pages, and find out there that they should stay away.
+    expect(Object.keys(builds[name]?.files ?? {}).filter((path) => /robots|sitemap/.test(path))).toEqual([]);
+    expect(Object.values(builds[name]?.files ?? {}).join('\n')).not.toMatch(/canonical|og:|ld\+json/);
+  });
+
+  test('mentions no poker, fees or form, even in the page source (T17)', () => {
     const everything = Object.values(builds[name]?.files ?? {}).join('\n');
     expect(everything).not.toBe('');
     expect(everything).not.toMatch(/poker|rummy|hold.em|blinds|buy-?in|\brake\b|\bfees?\b|₹|<form|<input/i);
   });
 
-  test('keeps our own notes out of the page source', () => {
-    for (const [path, text] of Object.entries(builds[name]?.files ?? {})) expect(text, path).not.toContain('<!--');
+  test('tells Cloudflare to leave email addresses as they are', () => {
+    for (const file of wanted) expect(keepsEmails(builds[name]!.files[file]!), file).toBe(true);
   });
 
-  test('gives away nothing that was filled in early', () => {
+  test('keeps our own notes out of the page source', () => {
+    for (const [path, text] of Object.entries(builds[name]?.files ?? {})) expect(ownNotes(text), path).toEqual([]);
+  });
+
+  test('gives away nothing that was filled in early (T18)', () => {
     const everything = Object.values(builds[name]?.files ?? {}).join('\n');
     expect(everything).not.toBe('');
     expect(everything).not.toMatch(/made-up/i);
@@ -123,12 +133,12 @@ test('a slip in the other words never holds up a pause', () => {
 });
 
 describe('a public mode', () => {
-  test('waitlist does not build without approvals', () => {
+  test('waitlist does not build without approvals (T16)', () => {
     expect(builds['waitlist-blank']?.ok).toBe(false);
     expect(builds['waitlist-blank']?.log).toContain('approvals.legalCopy: The lawyer has not approved the public copy.');
   });
 
-  test('open does not build without a registration number, address, map and hours', () => {
+  test('open does not build without a registration number, address, map and hours (T16)', () => {
     expect(builds['open-blank']?.ok).toBe(false);
     expect(builds['open-blank']?.log).toContain('legal.dmRegistration: No District Magistrate registration number.');
     expect(builds['open-blank']?.log).toContain('venue: Address, map link and hours are required.');

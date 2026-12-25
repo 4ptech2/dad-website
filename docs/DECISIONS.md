@@ -2,6 +2,60 @@
 
 Choices that differ from [the brief](BRIEF.md) or fill a gap in it, with the reason. Newest phase first.
 
+## Phase 3, 25 December 2026
+
+### Pausing
+
+**The button leaves a mark instead of changing `site.yaml`.** GitHub lets no workflow change a protected `main`, so a button that edits the file would fail once the rule in [SETUP.md](SETUP.md#github) is on. The mark is a tag named `paused`. While it is there, no other change goes online. "Put the site back up" removes it.
+
+**The button pauses the newest version that passed every check**, not the newest change. That one might be the reason for the pause, or might not even build.
+
+**Bringing the site back asks for the lawyer's word**, with a tick box, and runs every check first.
+
+**The runbook gives three ways to pause**: GitHub in a browser, GitHub's app, and Cloudflare. People have reported that GitHub's button did nothing on their phone, in 2023 and again in 2025.
+
+### Asking about cookies
+
+**The question waits while the main button or the form is on the screen.** It covers part of a phone, and joining matters more.
+
+**`Lead` also counts someone who joins twice.** The site never says whether a number is already on the list, so it can't tell Meta either.
+
+**Pages made for one person never load the pixel or the visitor counts.** They can hold what someone typed.
+
+**Drafts show the question but never load anything from Meta.**
+
+**Visitor counts are built, but off.** They need a script from Cloudflare on every page, and that is the owner's decision.
+
+### Security
+
+**The policy on what a page may load ran as "report only" first**, as section 15 asks. The tests opened every page in every mode, and one thing showed up: the blank icon on the locked and paused screens. It is now allowed there, and nowhere else. Two scripts could not be tried yet, because they need real accounts: Cloudflare's bot check and Meta's pixel.
+
+**"HTTPS only" covers the site's own address, and not its subdomains.** Another service may use those one day.
+
+**Cloudflare is told to leave email addresses alone.** By default it hides them behind a script, which the policy blocks. People would read "[email protected]" instead of the address.
+
+### Search and sharing
+
+**The picture beside a shared link is drawn while the site is built**, from `site.yaml`. If the opening date changes, the picture changes with it, and so does its address. WhatsApp keeps old pictures for a long time.
+
+### Restoring
+
+**The restore test uses a database of its own.** It adds the 13 made-up people, deletes them, goes back and compares every detail. It doesn't delete the database itself, because Cloudflare doesn't say whether that can be undone.
+
+**What the lawyer should know:** after someone is deleted, Cloudflare can still bring the list back for 7 days, or 30 on the paid plan. The privacy notice has an open question about it.
+
+### Packages
+
+**Two serious known problems are accepted**, with the reason beside each in `scripts/check-dependencies.mjs`. Both are in a package that Astro uses to shrink SVG pictures, which this site doesn't do. Any other serious problem stops a change from going online.
+
+### Words
+
+**A question for the lawyer holds the whole site back.** Section 6 leaves out a line with an open question until someone answers it. That is right for a missing price, but the privacy notice could have gone public without the sentence about where to complain, and nobody would have noticed. So `[[lawyer: …]]` stops `waitlist` and `open`, even with the approvals filled in. It never holds up a pause.
+
+**The helpline's number is checked.** On 25 December 2026 [the health ministry's own page](https://telemanas.mohfw.gov.in/about/tele-manas) said the same as the brief: 14416, free, at any hour. [SETUP.md](SETUP.md#before-the-waitlist-opens) has a step to look again before launch.
+
+**"Your answer so far: Allow." is not in the brief**, so the lawyer should see it. It appears when someone opens "Cookie choices" again.
+
 ## Phase 2, 24 December 2026
 
 ### The list of applicants
@@ -67,7 +121,7 @@ The lawyer should see these with the rest: "We have your application", "We’ll 
 
 **Lines for after the opening are written, but not in the brief.** "We contact you", "Applying doesn't guarantee membership", "When are you open?" and two lines in the terms. The lawyer should see them with the rest. One sentence on the legal page is left as an open question.
 
-**The privacy notice and terms are drafts for the lawyer**, as section 6 asks. They carry a marker that says so, and can't go public while it is there.
+**The privacy notice and terms are drafts for the lawyer**, as section 6 asks. They carry a marker that says so, and can't go public while it is there: see [Phase 3](#words).
 
 ### Look
 
@@ -125,12 +179,4 @@ The lawyer should see these with the rest: "We have your application", "We’ll 
 
 ### Known and left alone
 
-**`npm audit` lists six problems, two of them serious.** All come from one package that Astro includes for shrinking SVG pictures. This site doesn't switch that on, so the code never runs, and there is no fixed version that Astro accepts. Look again in Phase 3, when the checks start to fail on serious problems.
-
-### Left for later phases
-
-| What | Phase |
-|---|---|
-| Search and sharing details, sharing image | 3 |
-| "Pause the site" workflow | 3, or sooner if the club wants it |
-| Security headers, automatic updates, runbook | 3 |
+**`npm audit` lists six problems, two of them serious.** All come from one package that Astro includes for shrinking SVG pictures. This site doesn't switch that on, so the code never runs, and there is no fixed version that Astro accepts. Phase 3 says how the checks treat them.

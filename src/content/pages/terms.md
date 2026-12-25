@@ -4,7 +4,7 @@ description: The terms for using the Meridian Nine website.
 
 # Website terms
 
-[[This is a draft for the lawyer to edit and approve.]]
+[[lawyer: this is a draft to edit and approve.]]
 
 ## Who runs this website
 

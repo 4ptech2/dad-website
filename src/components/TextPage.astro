@@ -18,7 +18,7 @@ const page = valueOf(readPage(file), `src/content/pages/${name}.md`);
 const facts = factsFrom(site, page);
 ---
 
-<Page title={`${page.title}: ${site.name}`} description={words(page.description, facts)} listed>
+<Page title={`${page.title}: ${site.name}`} description={words(page.description, facts)}>
   <article class="band">
     <h1>{page.title}</h1>
     <div class="text" set:html={html(page.text, facts)} />

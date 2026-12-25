@@ -1,0 +1,88 @@
+# Puts the site online. checks.yml uses this once every check has passed, and pause.yml in an emergency.
+name: Publish
+
+on:
+  workflow_call:
+    inputs:
+      pause:
+        description: Show the notice for a paused site, whatever the mode in site.yaml
+        type: boolean
+        default: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  CF_SEND_TELEMETRY: 'false'
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.pause && 'main' || github.sha }}
+
+      # pause.yml leaves a mark, a tag named "paused". While it is there, nothing else goes online.
+      - name: Stop here while the site is paused
+        id: mark
+        if: ${{ !inputs.pause }}
+        run: |
+          mark=$(git ls-remote origin refs/tags/paused)
+          if [ -n "$mark" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Not published::The site is paused. This change goes online once someone runs 'Put the site back up'."
+          fi
+
+      # main may hold something that can't even be built. What is online has passed every check, so that is what gets paused.
+      - name: Take the newest version that passed every check, and set its mode to paused
+        if: inputs.pause
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/checks.yml/runs?branch=main&event=push&status=success&per_page=1
+        run: |
+          passed=$(gh api "$RUNS" --jq '.workflow_runs[0].head_sha // empty') || true
+          if [ -n "$passed" ] && git fetch --depth 1 origin "$passed"; then
+            git checkout --detach FETCH_HEAD
+          else
+            echo "::warning::GitHub has no record of such a version, so this uses the newest one."
+          fi
+          sed -i 's/^mode:.*/mode: paused/' src/content/site.yaml
+          grep --line-regexp 'mode: paused' src/content/site.yaml
+
+      - uses: actions/setup-node@v7
+        if: ${{ !steps.mark.outputs.found }}
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        if: ${{ !steps.mark.outputs.found }}
+        run: npm ci
+      - name: Get the database ready
+        if: ${{ !steps.mark.outputs.found }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/database.mjs public
+      # --force lets the settings in this repository win. Without it, publishing is refused after
+      # anyone has changed the Worker in the Cloudflare dashboard, even in an emergency.
+      # The message is what Cloudflare's own list of versions shows, for going back to one from there.
+      - name: Build what the public gets, check its words, and publish it
+        if: ${{ !steps.mark.outputs.found }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          ACCESS_TEAM_DOMAIN: ${{ secrets.ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ secrets.ACCESS_AUD }}
+          OWNER_NOTIFY_EMAIL: ${{ secrets.OWNER_NOTIFY_EMAIL }}
+        run: |
+          npm run build
+          node scripts/secrets-file.mjs "$RUNNER_TEMP/secrets.json"
+          npx cf deploy --prebuilt --force --secrets-file "$RUNNER_TEMP/secrets.json" \
+            --message "$(grep --only-matching --extended-regexp '^mode: [a-z]+' src/content/site.yaml)"

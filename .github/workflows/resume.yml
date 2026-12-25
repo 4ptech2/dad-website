@@ -1,0 +1,43 @@
+# Undoes "Pause the site". Every check runs first, which takes about ten minutes, and then whatever main says goes online.
+name: Put the site back up
+
+on:
+  workflow_dispatch:
+    inputs:
+      agreed:
+        description: The lawyer agrees that the site can go back up
+        type: boolean
+        default: false
+
+permissions: {}
+
+# Never at the same time as a pause.
+concurrency: pause
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  resume:
+    name: Put the site back up
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - name: Check that the lawyer agrees
+        if: ${{ !inputs.agreed }}
+        run: |
+          echo "::error title=Still paused::Tick the box that says the lawyer agrees, then run this again."
+          exit 1
+      - name: Take the mark away, and start the checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/paused" --silent; then
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/paused" --silent
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/dispatches" --raw-field ref=main
+          echo "The checks have started. If they pass, the site is back in about ten minutes." >> "$GITHUB_STEP_SUMMARY"

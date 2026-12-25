@@ -5,7 +5,7 @@ version: 1
 
 # Privacy notice
 
-[[This is a draft for the lawyer to edit and approve.]]
+[[lawyer: this is a draft to edit and approve.]]
 
 This notice covers this website and the waitlist.
 
@@ -46,7 +46,8 @@ We use your details only to contact you about membership.
 | Everyone else who did not become a member | {others kept} after we were last in touch |
 | Our own record of who opened or changed the list | After {record kept} |
 
-[[Q19: are these periods right?]]
+[[lawyer: Q19, are these periods right?]]
+[[lawyer: Cloudflare can still bring back a deleted entry for up to 30 days. Should this notice say so?]]
 
 You can ask us to delete your details sooner at any time.
 
@@ -55,6 +56,7 @@ You can ask us to delete your details sooner at any time.
 Cloudflare runs this website for us.
 It stores the waitlist, checks that entries come from people and not from programs, and emails us when someone joins.
 That email has no names, numbers or addresses in it.
+{with visitor counts} It also counts visits to each page, without cookies and without telling us who visited.
 
 {with the pixel} If you press Allow when we ask about cookies, Meta’s pixel shows us which ads bring people here. We never send Meta your name, number, email, area or game choices.
 
@@ -77,7 +79,7 @@ Write to us at {email}.
 ## If you are not happy with our answer
 
 Please tell us first, so we can put it right.
-[[lawyer: name the authority people can complain to, and how]]
+[[lawyer: which authority can people complain to, and how?]]
 
 ## People under 18
 

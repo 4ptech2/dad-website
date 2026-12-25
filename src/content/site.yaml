@@ -58,4 +58,5 @@ legal:
   dmRegistration: null      # needed for "open"
 
 analytics:
-  metaPixelId: null
+  metaPixelId: null         # needed for features.metaPixel
+  cloudflareToken: null     # turns on Cloudflare's visitor counts, which need no cookies

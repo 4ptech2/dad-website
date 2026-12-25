@@ -37,9 +37,12 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      # npm fails for every known problem, however small. The script decides which ones matter here.
+      - name: Known problems in the packages
+        run: (npm audit --json || true) | node scripts/check-dependencies.mjs
       - name: Settings in site.yaml
         run: node scripts/check-site.mjs
-      # GitHub keeps these from automatic updates and from copies of this repository, so it is skipped there.
+      # Skipped where GitHub keeps the secrets back: for automatic updates and for copies of this repository.
       - name: Settings in GitHub
         if: >-
           vars.CLOUDFLARE_ACCOUNT_ID != '' && github.actor != 'dependabot[bot]' &&
@@ -73,9 +76,10 @@ jobs:
   preview:
     name: Preview
     needs: checks
+    # GitHub keeps the secrets from automatic updates and from copies of this repository.
     if: >-
-      vars.CLOUDFLARE_ACCOUNT_ID != '' &&
-      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+      vars.CLOUDFLARE_ACCOUNT_ID != '' && github.actor != 'dependabot[bot]' &&
+      (github.ref == 'refs/heads/main' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -132,34 +136,10 @@ jobs:
   publish:
     name: Publish
     needs: checks
-    if: github.event_name == 'push' && vars.CLOUDFLARE_ACCOUNT_ID != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - name: Install
-        run: npm ci
-      - name: Get the database ready
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: node scripts/database.mjs public
-      # --force lets the settings in this repository win. Without it, publishing is refused after
-      # anyone has changed the Worker in the Cloudflare dashboard, even in an emergency.
-      - name: Build what the public gets, check its words, and publish it
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
-          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
-          ACCESS_TEAM_DOMAIN: ${{ secrets.ACCESS_TEAM_DOMAIN }}
-          ACCESS_AUD: ${{ secrets.ACCESS_AUD }}
-          OWNER_NOTIFY_EMAIL: ${{ secrets.OWNER_NOTIFY_EMAIL }}
-        run: |
-          npm run build
-          node scripts/secrets-file.mjs "$RUNNER_TEMP/secrets.json"
-          npx cf deploy --prebuilt --force --secrets-file "$RUNNER_TEMP/secrets.json"
+    if: github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    # Never beside "Pause the site", and never in its place: without "queue", this could push a waiting pause out.
+    concurrency:
+      group: publish
+      queue: max
+    uses: ./.github/workflows/publish.yml
+    secrets: inherit

@@ -3,13 +3,17 @@ import { factsFrom } from './facts.ts';
 import { inlineHtml } from './inline.ts';
 import { describeProblems, type Reading } from './read-yaml.ts';
 import { site } from './site.ts';
+import { hasWholeSite } from './which-pages.ts';
 import { fillIn } from './words.ts';
 
 /** Drafts show the open questions. The public site leaves those lines out. */
 export const draft = SITE_BUILD !== 'public';
 
 /** False while there is only a holding screen, so that nothing on it leads to the pages behind it. */
-export const wholeSite = draft || site.mode === 'waitlist' || site.mode === 'open';
+export const wholeSite = hasWholeSite(site.mode, SITE_BUILD);
+
+/** Whether people are asked about Meta's pixel. Drafts ask too, but never load it: see analytics.ts. */
+export const asksAboutCookies = wholeSite && site.features.metaPixel;
 
 const siteFacts = factsFrom(site);
 

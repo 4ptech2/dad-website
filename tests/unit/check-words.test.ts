@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { runScript } from '../support/run-script.ts';
-import { readyForWaitlist, settings } from '../support/settings.ts';
+import { readyForOpen, readyForWaitlist, settings } from '../support/settings.ts';
 
 const content = new URL('../../src/content/', import.meta.url);
 const read = (name: string) => readFileSync(new URL(name, content), 'utf8');
@@ -29,6 +29,46 @@ test('a question that has been answered is no longer listed', () => {
 
 test('notes at the top of a file are not mistaken for words', () => {
   expect(check({ 'src/content/faq.yaml': `# {anything} and [[anything]]\n${read('faq.yaml')}` }).status).toBe(0);
+});
+
+describe('a question for the lawyer', () => {
+  // The words with every one of them answered, whatever the real ones say today.
+  const answered = Object.fromEntries(
+    readdirSync(new URL('pages/', content)).map((name) => [`src/content/pages/${name}`, read(`pages/${name}`).replace(/^.*\[\[lawyer:.*\n/gm, '')]),
+  );
+  const terms = 'src/content/pages/terms.md';
+  const asking = (question: string) => ({ ...answered, [terms]: `${answered[terms]}${question}\n` });
+  const line = answered[terms]!.split('\n').length;
+
+  test.each([
+    ['waitlist', readyForWaitlist],
+    ['open', readyForOpen],
+  ])('holds back "%s", even when the approvals are filled in', (_, ready) => {
+    expect(check(answered, settings(ready)).status).toBe(0);
+    const { status, stderr } = check(asking('[[lawyer: is this right?]]'), settings(ready));
+    expect(status).toBe(1);
+    expect(stderr).toBe(
+      `${terms} needs fixing before the site can be built:\n  Line ${line}: The lawyer hasn’t answered this yet: is this right? Once they have, put their answer here or take the line out.\n`,
+    );
+  });
+
+  test('is marked beside its line on GitHub', () => {
+    const { stdout } = check(asking('[[lawyer: is this right?]]'), settings(readyForWaitlist), { GITHUB_ACTIONS: 'true' });
+    expect(stdout).toContain(`::error file=${terms},line=${line},`);
+  });
+
+  test('about the time after the opening doesn’t hold back the waitlist', () => {
+    const later = asking('{once open} [[lawyer: is this right?]]');
+    expect(check(later, settings(readyForWaitlist)).status).toBe(0);
+    expect(check(later, settings(readyForOpen)).status).toBe(1);
+  });
+
+  test('is only listed while the site is locked, and never holds up a pause', () => {
+    const { status, stdout } = check(asking('[[lawyer: is this right?]]'));
+    expect(status).toBe(0);
+    expect(stdout).toContain(`${terms}, line ${line}: lawyer: is this right?`);
+    expect(check(asking('[[lawyer: is this right?]]'), settings({ ...readyForOpen, mode: 'paused' })).status).toBe(0);
+  });
 });
 
 describe('a slip stops the check, and says where it is', () => {

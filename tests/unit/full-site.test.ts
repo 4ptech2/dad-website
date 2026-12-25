@@ -1,7 +1,9 @@
+import { readFile } from 'node:fs/promises';
+import sharp from 'sharp';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { type Build, buildSite } from '../support/build.ts';
-import { cells, lines, page } from '../support/read-page.ts';
-import { readyForOpen, readyForWaitlist, settings } from '../support/settings.ts';
+import { type Build, buildSite, publishedFile } from '../support/build.ts';
+import { cells, keepsEmails, lines, ownNotes, page } from '../support/read-page.ts';
+import { givesItAway, readyForOpen, readyForWaitlist, settings, whereItIs, withCounts } from '../support/settings.ts';
 
 const everyPage = ['404.html', 'faq.html', 'index.html', 'legal.html', 'privacy.html', 'responsible-play.html', 'terms.html', 'welcome.html'];
 const pagesIn = (build: Build | undefined) => Object.keys(build?.files ?? {}).filter((path) => path.endsWith('.html')).sort();
@@ -10,13 +12,13 @@ const everything = (build: Build | undefined) => Object.values(build?.files ?? {
 const builds: Record<string, Build> = {};
 
 beforeAll(async () => {
-  const early = { 'venue.address': '1 Made-up Street, Gurugram', 'venue.mapUrl': 'https://example.com/map', 'venue.hours': 'made-up hours' };
   const wanted: [string, string, 'public' | 'preview'][] = [
     // The address is filled in early here, to prove that it stays private.
-    ['waitlist', settings({ ...readyForWaitlist, ...early }), 'public'],
+    ['waitlist', settings({ ...readyForWaitlist, ...whereItIs }), 'public'],
     ['other-prices', settings({ ...readyForWaitlist, 'seatFee.amount': 900, 'seatFee.minutes': 60, 'rakeComparison.percent': 4, 'features.rakeExample': true }), 'public'],
     ['open', settings(readyForOpen), 'public'],
     ['draft', settings(), 'preview'],
+    ['counted', settings(withCounts), 'public'],
   ];
   await Promise.all(
     wanted.map(async ([name, siteYaml, kind]) => {
@@ -119,17 +121,110 @@ describe('the public site before opening', () => {
     expect(everything(builds.waitlist)).not.toContain('[[');
   });
 
-  test('the address, map and hours stay private, even when they are filled in early', () => {
-    expect(everything(builds.waitlist)).not.toMatch(/made-up street|example\.com\/map|made-up hours/i);
+  test('the address, map and hours stay private, even when they are filled in early (T18)', () => {
+    expect(everything(builds.waitlist)).not.toMatch(givesItAway);
+  });
+
+  test('every page tells Cloudflare to leave email addresses as they are', () => {
+    for (const file of everyPage) expect(keepsEmails(builds.waitlist!.files[file]!), file).toBe(true);
   });
 
   test('our own notes and the draft label stay out of it', () => {
-    expect(everything(builds.waitlist)).not.toContain('<!--');
+    expect(ownNotes(everything(builds.waitlist))).toEqual([]);
     expect(everything(builds.waitlist)).not.toContain('Draft for review');
   });
 });
 
-describe('the prices follow site.yaml', () => {
+describe.each(['waitlist', 'open'])('what search engines and shared links get in "%s"', (name) => {
+  const site = 'https://club.example.com';
+  const listed: [string, string][] = [
+    ['index.html', '/'],
+    ['faq.html', '/faq'],
+    ['legal.html', '/legal'],
+    ['privacy.html', '/privacy'],
+    ['responsible-play.html', '/responsible-play'],
+    ['terms.html', '/terms'],
+  ];
+  const tag = (file: string, what: string) => page(builds[name], file).querySelector(`meta[property="${what}"], meta[name="${what}"]`)?.getAttribute('content');
+
+  test('each page has one address, and the thank-you and “not found” pages stay out of search results', () => {
+    for (const [file, path] of listed) {
+      expect(page(builds[name], file).querySelector('link[rel="canonical"]')?.getAttribute('href'), file).toBe(site + path);
+      expect(tag(file, 'robots'), file).toBeUndefined();
+    }
+    for (const file of ['welcome.html', '404.html']) {
+      expect(page(builds[name], file).querySelector('link[rel="canonical"]'), file).toBeNull();
+      expect(tag(file, 'robots'), file).toBe('noindex');
+    }
+  });
+
+  test('the list of pages for search engines has exactly those', () => {
+    const list = builds[name]?.files['sitemap.xml'];
+    expect(list).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
+    expect([...list!.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, address]) => address)).toEqual(listed.map(([, path]) => site + path));
+    expect(builds[name]?.files['robots.txt']).toBe(`User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
+  });
+
+  test('a shared link shows the page’s own title and words, and a picture', () => {
+    expect(tag('index.html', 'og:title')).toBe('Meridian Nine: private poker and mind-sports club, Gurugram');
+    for (const [file, path] of listed) {
+      const shared = page(builds[name], file);
+      expect(tag(file, 'og:title'), file).toBe(shared.querySelector('title')?.text);
+      expect(tag(file, 'og:description'), file).toBe(tag(file, 'description'));
+      expect(tag(file, 'og:description'), file).toMatch(/^[^\n]{20,}$/);
+      expect(tag(file, 'og:url'), file).toBe(site + path);
+      expect(tag(file, 'og:image'), file).toMatch(/^https:\/\/club\.example\.com\/sharing-[0-9a-f]{8}\.png$/);
+      expect(tag(file, 'og:image:alt'), file).toBe(name === 'open' ? 'Meridian Nine. Golf Course Extension Road, Gurugram' : 'Meridian Nine. Opening April–May 2027');
+      expect(tag(file, 'twitter:card'), file).toBe('summary_large_image');
+    }
+  });
+
+  test('that picture is 1200 × 630, under 300 KB, and whole when an app cuts it to a square', async () => {
+    const picture = await readFile(publishedFile(`full-${name}`, new URL(tag('index.html', 'og:image')!).pathname));
+    expect(picture.byteLength).toBeLessThan(300_000);
+    expect(await sharp(picture).metadata()).toMatchObject({ format: 'png', width: 1200, height: 630 });
+    for (const left of [0, 915]) {
+      const { channels } = await sharp(await sharp(picture).extract({ left, top: 0, width: 285, height: 630 }).toBuffer()).stats();
+      expect(channels.map(({ min, max }) => [min, max]), 'only the plum background').toEqual([[33, 33], [24, 24], [46, 46]]);
+    }
+  });
+
+  test('the home page says who runs the club, without an address before it opens', () => {
+    const [data, ...rest] = page(builds[name], 'index.html').querySelectorAll('script[type="application/ld+json"]');
+    expect(rest).toEqual([]);
+    expect(JSON.parse(data!.text)).toMatchObject({
+      '@context': 'https://schema.org',
+      name: 'Meridian Nine Mindsports',
+      legalName: 'Meridian Nine Mindsports LLP',
+      url: `${site}/`,
+      logo: `${site}/apple-touch-icon.png`,
+      email: 'hello@example.com',
+    });
+    if (name === 'waitlist') {
+      expect(JSON.parse(data!.text)['@type']).toBe('Organization');
+      expect(data!.text).not.toMatch(/address|geo|hours|road|street/i);
+    }
+  });
+});
+
+describe('Cloudflare’s visitor counts', () => {
+  test('are off until there is a token for them', () => {
+    for (const name of ['waitlist', 'open', 'draft']) expect(everything(builds[name]), name).not.toMatch(/insights|counts visits/i);
+  });
+
+  test('then cover every page, and the privacy notice says so', () => {
+    for (const file of everyPage) {
+      const [script, ...rest] = page(builds.counted, file).querySelectorAll('script[src^="https://"]');
+      expect(rest, file).toEqual([]);
+      expect(script?.getAttribute('src'), file).toBe('https://static.cloudflareinsights.com/beacon.min.js');
+      expect(script?.getAttribute('type'), file).toBe('module');
+      expect(JSON.parse(script!.getAttribute('data-cf-beacon')!), file).toEqual({ token: '0123456789abcdef0123456789abcdef' });
+    }
+    expect(page(builds.counted, 'privacy.html').text).toContain('It also counts visits to each page, without cookies and without telling us who visited.');
+  });
+});
+
+describe('the prices follow site.yaml (T15)', () => {
   test('in the tables, the sentences and the dial', () => {
     const section = page(builds['other-prices'], 'index.html').querySelector('#seat-fee');
     expect(cells(section?.querySelector('table')).slice(1)).toEqual([
@@ -175,6 +270,11 @@ describe('the draft the club looks at', () => {
       expect(draft.querySelector('header')?.text, file).toContain('Draft for review');
       expect(draft.querySelector('meta[name="robots"]')?.getAttribute('content'), file).toBe('noindex');
     }
+  });
+
+  test('gives search engines and shared links nothing', () => {
+    expect(Object.keys(builds.draft?.files ?? {}).filter((path) => /robots|sitemap/.test(path))).toEqual([]);
+    expect(everything(builds.draft)).not.toMatch(/canonical|og:|ld\+json/);
   });
 
   test('shows the open questions', () => {

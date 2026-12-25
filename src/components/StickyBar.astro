@@ -45,29 +45,23 @@ const whatsapp = whatsappLink(site);
       color: var(--bone);
     }
 
-    /* Room for the bar below the last line, and below anything the keyboard moves to. */
-    :global(.has-bar body) {
-      padding-bottom: 5.5rem;
+    :global(.has-bar) {
+      --covered: 5.5rem; /* see base.css */
     }
 
-    :global(.has-bar) {
-      scroll-padding-bottom: 6rem;
+    /* One thing at a time: the bar waits until the cookie question is answered. */
+    :global(.asking) .bar:not([hidden]) {
+      display: none;
     }
   }
 </style>
 
 <script>
-  const bar = document.querySelector<HTMLElement>('[data-bar]');
-  // Near either of these the bar would only repeat what is there, or cover part of it.
-  const near = document.querySelectorAll('#hero .button, #waitlist');
+  import { watchJoining } from '../browser/near-joining.ts';
 
-  if (bar && near.length > 0) {
-    const inView = new Set<Element>();
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) inView[isIntersecting ? 'add' : 'delete'](target);
-      bar.hidden = inView.size > 0;
-    });
-    for (const each of near) observer.observe(each);
+  const bar = document.querySelector<HTMLElement>('[data-bar]');
+  if (bar) {
+    watchJoining((near) => (bar.hidden = near));
     document.documentElement.classList.add('has-bar');
   }
 </script>

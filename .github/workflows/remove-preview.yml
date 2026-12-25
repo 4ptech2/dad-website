@@ -19,7 +19,9 @@ defaults:
 jobs:
   remove:
     name: Remove preview
-    if: vars.CLOUDFLARE_ACCOUNT_ID != '' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      vars.CLOUDFLARE_ACCOUNT_ID != '' && github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

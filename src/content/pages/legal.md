@@ -8,7 +8,7 @@ Haryana notified poker and rummy as games of skill on 10 September 2026, under t
 Clubs must register with the District Magistrate, admit verified members only, keep out anyone under 18, and take no share of the stakes.
 
 {before opening} We are setting up Meridian Nine to meet those conditions.
-{once open} [[lawyer: one sentence on how the open club meets those conditions]]
+{once open} [[lawyer: how does the open club meet those conditions, in one sentence?]]
 Our registration number with the District Magistrate is {registration number}.
 
 The notification is being challenged in the Punjab and Haryana High Court.

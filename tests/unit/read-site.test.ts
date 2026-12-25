@@ -39,6 +39,7 @@ describe('a slip is reported on its own line, in plain words', () => {
     ['a map link without https', '  mapUrl:', '  mapUrl: example.com/map', 'venue.mapUrl', 'This should be a full link, starting with https://.'],
     ['digits without quote marks', '  whatsapp: null', '  whatsapp: 910000000000', 'contact.whatsapp', 'Put quote marks around this, so it is kept exactly as typed.'],
     ['spaces in the WhatsApp number', '  whatsapp: null', '  whatsapp: "91 00000 00000"', 'contact.whatsapp', 'Use digits only, with 91 in front.'],
+    ['a token for visitor counts that is cut short', '  cloudflareToken:', '  cloudflareToken: 0123abcd', 'analytics.cloudflareToken', 'Copy the whole token. It has 32 letters and digits.'],
     ['letters in the pixel ID', '  metaPixelId:', '  metaPixelId: abc', 'analytics.metaPixelId', 'Use digits only, between 10 and 20 of them.'],
     ['"yes" as an approval', '  legalCopy:', '  legalCopy: yes', 'approvals.legalCopy', 'Write an approval as { by: "Name, firm", on: 2027-01-20 }, or null if there isn’t one yet.'],
     ['an approval with no date', '  legalCopy:', '  legalCopy: { by: "Made-up approver", on: }', 'approvals.legalCopy.on', 'Write an approval as { by: "Name, firm", on: 2027-01-20 }, or null if there isn’t one yet.'],

@@ -5,7 +5,7 @@ test('starts with the mark that makes Excel read ₹ and accents properly, and e
   expect(toCsv([['Name'], ['Zoë ₹650']])).toBe('\uFEFFName\r\nZoë ₹650\r\n');
 });
 
-test.each(['=1+1', '+1', '-1', '@cmd', '\t=1+1', '\r=1+1'])('a cell that starts like %j stays text and never runs', (cell) => {
+test.each(['=1+1', '+1', '-1', '@cmd', '\t=1+1', '\r=1+1'])('a cell that starts like %j stays text and never runs (T12)', (cell) => {
   expect(toCsv([[cell]]).replace('\uFEFF', '').replace(/^"/, '').startsWith("'")).toBe(true);
 });
 

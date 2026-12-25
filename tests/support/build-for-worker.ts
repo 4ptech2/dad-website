@@ -1,11 +1,12 @@
 import { buildSite } from './build.ts';
-import { readyForWaitlist, settings } from './settings.ts';
+import { readyForWaitlist, settings, whereItIs } from './settings.ts';
 import { madeUp } from './worker.ts';
 
 /** The versions of the site the Worker tests run, built once for all of them. */
 export default async function build() {
   const versions = {
-    'worker-waitlist': settings({ ...readyForWaitlist, website: 'https://club.test', 'game.others': ['Chess', 'Bridge'] }),
+    // The address is filled in early here, to prove that it stays private.
+    'worker-waitlist': settings({ ...readyForWaitlist, ...whereItIs, website: 'https://club.test', 'game.others': ['Chess', 'Bridge'] }),
     'worker-paused': settings({ mode: 'paused', website: 'https://club.test' }),
   };
   await Promise.all(

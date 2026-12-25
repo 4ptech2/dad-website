@@ -1,0 +1,44 @@
+# The emergency button. It replaces the whole site with a neutral notice in about two minutes, without waiting for
+# the checks, and keeps it that way until someone runs "Put the site back up". docs/RUNBOOK.md shows where to press.
+name: Pause the site
+
+on: workflow_dispatch
+
+permissions: {}
+
+# Pressing it twice does no harm: the second run waits for the first.
+concurrency: pause
+
+jobs:
+  # Changing the mode in site.yaml instead would fail as soon as main is protected: GitHub lets no workflow past that.
+  keep:
+    name: Keep it paused
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Leave a mark that stops later changes from putting the site back up
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/paused" --silent ||
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" --silent --raw-field ref=refs/tags/paused --raw-field sha="$GITHUB_SHA"
+      - name: Say what to do if that failed
+        if: failure()
+        run: |
+          echo "::error title=One more step::The next change would put the site back up. To prevent that, set the mode to paused in src/content/site.yaml too."
+
+  notice:
+    name: Show the notice
+    permissions:
+      actions: read
+      contents: read
+    # Whatever is being published right now is stopped.
+    concurrency:
+      group: publish
+      cancel-in-progress: true
+    uses: ./.github/workflows/publish.yml
+    with:
+      pause: true
+    secrets: inherit

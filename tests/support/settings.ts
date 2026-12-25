@@ -27,12 +27,26 @@ export const readyForWaitlist = {
   'seatFee.taxText': 'made-up tax wording',
 };
 
-/** Everything "open" needs. All of it is made up. */
-export const readyForOpen = {
+/** Every way to get in touch, and Meta's pixel. All of it is made up. */
+export const withPixel = {
   ...readyForWaitlist,
-  mode: 'open',
-  'legal.dmRegistration': 'MADE-UP-001',
+  'contact.phone': '+91 98765 43210',
+  'contact.whatsapp': '919876543210',
+  'features.whatsapp': true,
+  'features.metaPixel': true,
+  'analytics.metaPixelId': '1234567890123456',
+};
+
+/** Cloudflare's visitor counts. The token is made up. */
+export const withCounts = { ...readyForWaitlist, 'analytics.cloudflareToken': '0123456789abcdef0123456789abcdef' };
+
+/** Where the club is, which stays private until it opens. All of it is made up. */
+export const whereItIs = {
   'venue.address': '1 Made-up Street, Gurugram',
   'venue.mapUrl': 'https://example.com/map',
   'venue.hours': 'made-up hours',
 };
+export const givesItAway = /made-up street|example\.com\/map|made-up hours/i;
+
+/** Everything "open" needs. All of it is made up. */
+export const readyForOpen = { ...readyForWaitlist, ...whereItIs, mode: 'open', 'legal.dmRegistration': 'MADE-UP-001' };

@@ -1,8 +1,13 @@
 import { readFileSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
 import type { AstroIntegration } from 'astro';
+import { securityHeaders } from './headers.ts';
 import { readSite, siteFile } from './read-site.ts';
+import { readHome } from './read-words.ts';
 import { describeProblems } from './read-yaml.ts';
-import { type Build, builds, pagesFor, routesFor } from './which-pages.ts';
+import { robots, sharingWords, sitemap } from './search.ts';
+import type { Site } from './site-schema.ts';
+import { type Build, builds, listedPaths, pagesFor, routesFor } from './which-pages.ts';
 
 /** Cloudflare's own test key, which lets everyone through. Drafts use it, so they need no key of their own. */
 const testKey = '1x00000000000000000000AA';
@@ -12,10 +17,12 @@ const testKey = '1x00000000000000000000AA';
  * a draft by guessing its address. SITE_BUILD says who the build is for: see which-pages.ts.
  */
 export function sitePages(): AstroIntegration {
+  /** Written beside the finished pages, by name. */
+  const files: Record<string, string | Buffer> = {};
   return {
     name: 'site-pages',
     hooks: {
-      'astro:config:setup': ({ config, addWatchFile, injectRoute, updateConfig }) => {
+      'astro:config:setup': async ({ config, addWatchFile, injectRoute, updateConfig }) => {
         const build = whoFor(process.env.SITE_BUILD);
         const file = new URL(siteFile, config.root);
         const { site, problems } = readSite(readFileSync(file, 'utf8'));
@@ -29,11 +36,40 @@ export function sitePages(): AstroIntegration {
           injectRoute({ pattern: path, entrypoint: new URL(`src/routes/${file}`, config.root), prerender: false });
         }
         const siteKey = build === 'offline' ? '' : process.env.TURNSTILE_SITE_KEY || (build === 'preview' ? testKey : '');
+        const sharing = await forSearchAndSharing(site, build, config.root);
         updateConfig({
-          vite: { define: { SITE_BUILD: JSON.stringify(build), TURNSTILE_SITE_KEY: JSON.stringify(siteKey) } },
+          vite: {
+            define: {
+              SITE_BUILD: JSON.stringify(build),
+              TURNSTILE_SITE_KEY: JSON.stringify(siteKey),
+              SHARING_PICTURE: JSON.stringify(sharing.picture),
+            },
+          },
         });
+        const headers = Object.entries(securityHeaders(site, build)).map(([name, value]) => `  ${name}: ${value}`);
+        Object.assign(files, sharing.files, { _headers: ['/*', ...headers, ''].join('\n') });
+      },
+      // Next, the adapter adds a rule of its own to _headers, which lets browsers keep styles, scripts and
+      // pictures. Written any later, this would replace that rule.
+      'astro:build:generated': async ({ dir }) => {
+        for (const [name, content] of Object.entries(files)) await writeFile(new URL(name, dir), content);
       },
     },
+  };
+}
+
+/** Only for a site that the public can find, so that a slip in here can never hold up a pause. */
+async function forSearchAndSharing(site: Site, build: Build, root: URL) {
+  const paths = listedPaths(site.mode, build);
+  if (paths.length === 0 || !site.website) return { picture: '', files: {} };
+
+  const { value, problems } = readHome(readFileSync(new URL('src/content/home.yaml', root), 'utf8'));
+  if (!value) throw new Error(describeProblems(problems, 'src/content/home.yaml'));
+  const { drawSharingPicture } = await import('./sharing-picture.ts');
+  const { file, picture } = await drawSharingPicture(sharingWords(site, value));
+  return {
+    picture: file,
+    files: { 'robots.txt': robots(site.website), 'sitemap.xml': sitemap(site.website, paths), [file]: picture },
   };
 }
 

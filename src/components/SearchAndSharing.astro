@@ -1,0 +1,33 @@
+---
+// For search engines, and for WhatsApp and other apps when someone shares a link. Only on pages that the
+// public may find: see listedPaths in which-pages.ts.
+import file from '../content/home.yaml?raw';
+import { valueOf } from '../lib/prepare.ts';
+import { readHome } from '../lib/read-words.ts';
+import { organization, sharingWords } from '../lib/search.ts';
+import { site } from '../lib/site.ts';
+
+interface Props {
+  path: string;
+  title: string;
+  description?: string;
+}
+
+const { path, title, description } = Astro.props;
+const address = `${site.website}${path}`;
+const { name, line } = sharingWords(site, valueOf(readHome(file), 'src/content/home.yaml'));
+---
+
+<link rel="canonical" href={address} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content="en_IN" />
+<meta property="og:title" content={title} />
+{description && <meta property="og:description" content={description} />}
+<meta property="og:url" content={address} />
+<meta property="og:image" content={`${site.website}/${SHARING_PICTURE}`} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={[name.join(' '), line].filter(Boolean).join('. ')} />
+<meta name="twitter:card" content="summary_large_image" />
+{path === '/' && <script is:inline type="application/ld+json" set:html={organization(site)} />}

@@ -1,6 +1,6 @@
 ---
 import file from '../content/home.yaml?raw';
-import { inline, valueOf } from '../lib/prepare.ts';
+import { asksAboutCookies, inline, valueOf } from '../lib/prepare.ts';
 import { readHome } from '../lib/read-words.ts';
 import { site } from '../lib/site.ts';
 
@@ -19,6 +19,8 @@ const links = [
   <nav aria-label="Pages">
     <ul>
       {links.map(([href, name]) => <li><a href={href}>{name}</a></li>)}
+      {/* cookie-choice.ts shows this where there is something to choose. */}
+      {asksAboutCookies && <li><button type="button" data-cookie-choices hidden>Cookie choices</button></li>}
     </ul>
   </nav>
   <div id="contact" class="contact">
@@ -46,12 +48,25 @@ const links = [
     list-style: none;
   }
 
-  a {
+  a,
+  button:not([hidden]) {
     display: inline-block;
     min-width: 44px;
     margin: 0;
     padding: 10px 0;
     overflow-wrap: anywhere;
+  }
+
+  /* It looks like the links beside it, because it leads to something too. */
+  button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline 1px var(--mist);
+    text-underline-offset: 0.25em;
+    cursor: pointer;
   }
 
   .contact {

@@ -2,6 +2,7 @@
 // without leaving the page. Without it, the browser and the server do the checking.
 import { checks, type Field, fields } from '../lib/entry.ts';
 import { botCheck } from './bot-check.ts';
+import { remember } from './remember.ts';
 
 const form = document.querySelector<HTMLFormElement>('[data-form]');
 if (form) improve(form);
@@ -157,6 +158,8 @@ function improve(form: HTMLFormElement) {
       if (!answer.ok) return (await answer.json()) as Problem;
       // Going back should not show one person's details to the next one with this phone.
       form.reset();
+      // The next page counts the entry, if this person allows that: see cookie-choice.ts.
+      if (document.querySelector('[data-cookies]')) remember('sessionStorage', 'joined', 'yes');
       location.assign('/welcome');
       return null;
     } catch {

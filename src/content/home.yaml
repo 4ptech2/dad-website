@@ -7,13 +7,16 @@
 #
 # Keep the two spaces at the start of each line. Text goes on the lines under "|-", one sentence per line.
 
-search:                     # what search engines show, and the words under a shared link
+search:                     # what search engines show, and what shared links say. "picture" is the line on their picture
   title: |-
     Meridian Nine: private poker and mind-sports club, Gurugram
   description: |-
     A members-only, alcohol-free club for poker and mind sports on {area}.
     {before opening} Opening {opening}. Join the waitlist.
     {once open} Apply for membership.
+  picture: |-
+    {before opening} Opening {opening}
+    {once open} {area}
 
 hero:
   heading: |-
@@ -118,3 +121,15 @@ footer:
     District Magistrate registration number: {registration number}.
   rules: |-
     Members only. 18 and over. No online play.
+
+cookies:                    # on every page, and only while Meta's pixel is on in site.yaml
+  question: |-
+    May we use Meta’s pixel to see which ads bring people here?
+    It sets cookies on your phone.
+    The site works the same either way.
+  allow: |-
+    Allow
+  refuse: |-
+    Don’t allow
+  answer: |-
+    Your answer so far:
