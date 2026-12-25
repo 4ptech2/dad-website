@@ -4,6 +4,9 @@ declare const SITE_BUILD: import('./lib/which-pages.ts').Build;
 /** The bot check's public key, or nothing when there is no bot check. src/lib/site-pages.ts sets it. */
 declare const TURNSTILE_SITE_KEY: string;
 
+/** The file name of the picture beside shared links, or nothing when nobody should share them yet. src/lib/site-pages.ts sets it. */
+declare const SHARING_PICTURE: string;
+
 declare module 'cloudflare:workers' {
   export const env: import('./server/settings.ts').Settings;
 }

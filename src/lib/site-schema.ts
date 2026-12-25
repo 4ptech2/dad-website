@@ -46,7 +46,10 @@ export const siteSchema = z
       registeredOffice: z.string().nullable(),
       dmRegistration: z.string().nullable(),
     }),
-    analytics: z.object({ metaPixelId: z.string().regex(/^\d{10,20}$/, 'Use digits only, between 10 and 20 of them.').nullable() }),
+    analytics: z.object({
+      metaPixelId: z.string().regex(/^\d{10,20}$/, 'Use digits only, between 10 and 20 of them.').nullable(),
+      cloudflareToken: z.string().regex(/^[0-9a-f]{32}$/, 'Copy the whole token. It has 32 letters and digits.').nullable(),
+    }),
   })
   .superRefine((s, ctx) => {
     const need = (ok: unknown, path: string[], message: string) => {

@@ -3,7 +3,7 @@ import { securityHeaders } from '../../src/lib/headers.ts';
 import { readSite } from '../../src/lib/read-site.ts';
 import type { Build as Kind } from '../../src/lib/which-pages.ts';
 import { type Build, buildSite } from '../support/build.ts';
-import { readyForWaitlist, settings, withPixel } from '../support/settings.ts';
+import { readyForWaitlist, settings, withCounts, withPixel } from '../support/settings.ts';
 
 const headers = (changes: Record<string, unknown>, build: Kind = 'public') => securityHeaders(readSite(settings(changes)).site!, build);
 
@@ -58,6 +58,15 @@ describe('the security policy', () => {
     expect(others(withPixel, 'preview')).toEqual(['https://challenges.cloudflare.com']);
     expect(others({ ...withPixel, mode: 'paused' })).toEqual([]);
     expect(others({ ...readyForWaitlist, 'analytics.metaPixelId': '1234567890123456' })).toEqual(['https://challenges.cloudflare.com']);
+  });
+
+  test('adds Cloudflare’s two addresses only when visitors are counted, and never for a draft', () => {
+    expect(policy(withCounts)).toMatchObject({
+      'script-src': ["'self'", 'https://challenges.cloudflare.com', 'https://static.cloudflareinsights.com'],
+      'connect-src': ["'self'", 'https://cloudflareinsights.com'],
+    });
+    expect(others(withCounts, 'preview')).toEqual(['https://challenges.cloudflare.com']);
+    expect(others({ ...withCounts, mode: 'paused' })).toEqual([]);
   });
 
   test('never allows code or styles written into a page', () => {

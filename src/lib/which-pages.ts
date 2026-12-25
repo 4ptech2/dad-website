@@ -12,7 +12,8 @@ export type Build = (typeof builds)[number];
 /** What the pages say: they talk about the waitlist until the club is open. */
 export type Stage = 'waitlist' | 'open';
 
-export type Page = { path: string; view: string };
+/** "listed" lets search engines show the page. */
+export type Page = { path: string; view: string; listed?: true };
 
 /** Whether a build has the whole site, or only a holding screen and what has to stay up beside it. */
 export const hasWholeSite = (mode: Mode, build: Build) => build !== 'public' || mode === 'waitlist' || mode === 'open';
@@ -20,12 +21,12 @@ export const hasWholeSite = (mode: Mode, build: Build) => build !== 'public' || 
 const holding: Page = { path: '/', view: 'holding' };
 const privacy: Page = { path: '/privacy', view: 'privacy' };
 const wholeSite: Page[] = [
-  { path: '/', view: 'home' },
-  { path: '/faq', view: 'faq' },
-  { path: '/legal', view: 'legal' },
-  { path: '/responsible-play', view: 'responsible-play' },
-  privacy,
-  { path: '/terms', view: 'terms' },
+  { path: '/', view: 'home', listed: true },
+  { path: '/faq', view: 'faq', listed: true },
+  { path: '/legal', view: 'legal', listed: true },
+  { ...privacy, listed: true },
+  { path: '/responsible-play', view: 'responsible-play', listed: true },
+  { path: '/terms', view: 'terms', listed: true },
   { path: '/welcome', view: 'welcome' },
 ];
 
@@ -37,6 +38,10 @@ export function pagesFor(mode: Mode, build: Build): Page[] {
   if (hasWholeSite(mode, build)) return wholeSite;
   return mode === 'paused' ? [holding, privacy] : [holding];
 }
+
+/** What search engines may show: nothing of a draft, and nothing while the site is locked or paused. */
+export const listedPaths = (mode: Mode, build: Build): string[] =>
+  build === 'public' ? pagesFor(mode, build).flatMap(({ path, listed }) => (listed ? [path] : [])) : [];
 
 /** What is answered live, by a file in src/routes. Everything else on the site is a finished file. */
 export function routesFor(mode: Mode, build: Build): { path: string; file: string }[] {

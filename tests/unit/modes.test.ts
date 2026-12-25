@@ -91,6 +91,12 @@ describe.each([
     }
   });
 
+  test('gives search engines and shared links nothing', () => {
+    // Without a robots.txt they can read the pages, and find out there that they should stay away.
+    expect(Object.keys(builds[name]?.files ?? {}).filter((path) => /robots|sitemap/.test(path))).toEqual([]);
+    expect(Object.values(builds[name]?.files ?? {}).join('\n')).not.toMatch(/canonical|og:|ld\+json/);
+  });
+
   test('mentions no poker, fees or form, even in the page source', () => {
     const everything = Object.values(builds[name]?.files ?? {}).join('\n');
     expect(everything).not.toBe('');

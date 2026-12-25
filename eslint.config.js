@@ -10,6 +10,6 @@ export default defineConfig(
   ts.configs.recommended,
   astro.configs.recommended,
   { files: ['scripts/**'], languageOptions: { globals: globals.node } },
-  // src/env.d.ts says what these two are.
-  { files: ['src/**'], languageOptions: { globals: { SITE_BUILD: 'readonly', TURNSTILE_SITE_KEY: 'readonly' } } },
+  // src/env.d.ts says what these are.
+  { files: ['src/**'], languageOptions: { globals: { SITE_BUILD: 'readonly', TURNSTILE_SITE_KEY: 'readonly', SHARING_PICTURE: 'readonly' } } },
 );

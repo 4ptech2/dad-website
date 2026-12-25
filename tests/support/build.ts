@@ -10,6 +10,9 @@ const needed = ['src', 'public', 'scripts', 'package.json', 'astro.config.mjs', 
 /** Where the copy of the project with this name lives. */
 export const copyOf = (name: string) => join(project, '.tmp', name);
 
+/** Where a file of that copy's finished site is. */
+export const publishedFile = (name: string, path = '') => join(copyOf(name), '.cloudflare/output/v1/workers/default/assets', path);
+
 /** Nothing in the tests should need the internet, or report to anyone. */
 export const quietly = {
   ...process.env,
@@ -47,7 +50,7 @@ export async function buildSite(
   });
 
   const files: Record<string, string> = {};
-  const published = join(folder, '.cloudflare/output/v1/workers/default/assets');
+  const published = publishedFile(name);
   if (ok) {
     for await (const path of glob('**/{_headers,*.{html,css,js,json,xml,txt,svg}}', { cwd: published })) {
       files[path] = await readFile(join(published, path), 'utf8');

@@ -55,6 +55,7 @@ You can ask us to delete your details sooner at any time.
 Cloudflare runs this website for us.
 It stores the waitlist, checks that entries come from people and not from programs, and emails us when someone joins.
 That email has no names, numbers or addresses in it.
+{with visitor counts} It also counts visits to each page, without cookies and without telling us who visited.
 
 {with the pixel} If you press Allow when we ask about cookies, Meta’s pixel shows us which ads bring people here. We never send Meta your name, number, email, area or game choices.
 

@@ -12,7 +12,7 @@ export const draft = SITE_BUILD !== 'public';
 /** False while there is only a holding screen, so that nothing on it leads to the pages behind it. */
 export const wholeSite = hasWholeSite(site.mode, SITE_BUILD);
 
-/** Whether people are asked about Meta's pixel. Drafts ask too, but never load it: see pixel.ts. */
+/** Whether people are asked about Meta's pixel. Drafts ask too, but never load it: see analytics.ts. */
 export const asksAboutCookies = wholeSite && site.features.metaPixel;
 
 const siteFacts = factsFrom(site);

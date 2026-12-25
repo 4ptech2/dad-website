@@ -37,6 +37,9 @@ export const withPixel = {
   'analytics.metaPixelId': '1234567890123456',
 };
 
+/** Cloudflare's visitor counts. The token is made up. */
+export const withCounts = { ...readyForWaitlist, 'analytics.cloudflareToken': '0123456789abcdef0123456789abcdef' };
+
 /** Everything "open" needs. All of it is made up. */
 export const readyForOpen = {
   ...readyForWaitlist,

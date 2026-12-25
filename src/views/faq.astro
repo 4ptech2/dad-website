@@ -10,7 +10,7 @@ import { site } from '../lib/site.ts';
 const questions = valueOf(readFaq(file), 'src/content/faq.yaml').filter(({ answer }) => words(answer) !== '');
 ---
 
-<Page title={`Questions: ${site.name}`} description={`Answers about opening, prices, membership and the law, from ${site.name} in Gurugram.`} listed>
+<Page title={`Questions: ${site.name}`} description={`Answers about opening, prices, membership and the law, from ${site.name} in Gurugram.`}>
   <article class="band">
     <h1>Questions</h1>
     <div class="list">

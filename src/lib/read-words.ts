@@ -5,7 +5,7 @@ const words = z.string();
 const named = z.strictObject({ name: words, text: words });
 
 const homeSchema = z.strictObject({
-  search: z.strictObject({ title: words, description: words }),
+  search: z.strictObject({ title: words, description: words, picture: words }),
   hero: z.strictObject({ heading: words, text: words, small: words }),
   button: words,
   seatFee: z.strictObject({

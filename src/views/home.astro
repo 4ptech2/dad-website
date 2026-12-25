@@ -16,7 +16,7 @@ const home = valueOf(readHome(homeFile), 'src/content/home.yaml');
 const questions = valueOf(readFaq(faqFile), 'src/content/faq.yaml').filter((each) => each.home && words(each.answer) !== '');
 ---
 
-<Page title={words(home.search.title)} description={words(home.search.description)} listed overlay>
+<Page title={words(home.search.title)} description={words(home.search.description)} overlay>
   <Fragment slot="head">
     <link rel="preload" as="image" type="image/avif" media="(max-width: 899.98px)" imagesrcset={hero.phone.avif} imagesizes="100vw" fetchpriority="high" />
     <link rel="preload" as="image" type="image/avif" media={hero.wide.media} imagesrcset={hero.wide.avif} imagesizes="60vw" fetchpriority="high" />

@@ -1,4 +1,4 @@
-import { pixelId } from './pixel.ts';
+import { countsToken, pixelId } from './analytics.ts';
 import type { Site } from './site-schema.ts';
 import { type Build, hasWholeSite } from './which-pages.ts';
 
@@ -13,15 +13,16 @@ export function securityHeaders(site: Site, build: Build): Record<string, string
   const whole = hasWholeSite(site.mode, build);
   const botCheck = whole && build !== 'offline' ? ['https://challenges.cloudflare.com'] : [];
   const [metaScript, metaEvents] = pixelId(site, build) ? [['https://connect.facebook.net'], ['https://www.facebook.com']] : [[], []];
+  const [countScript, counts] = countsToken(site, build) ? [['https://static.cloudflareinsights.com'], ['https://cloudflareinsights.com']] : [[], []];
 
   // What a page may load or send, and where. Anything not listed is refused.
   const policy = {
     'default-src': [nothing],
-    'script-src': [self, ...botCheck, ...metaScript],
+    'script-src': [self, ...botCheck, ...metaScript, ...countScript],
     'style-src': [self],
     'font-src': [self],
     'img-src': [self, ...metaEvents, ...(whole ? [] : ['data:'])], // for the blank icon in Base.astro
-    'connect-src': [self, ...metaEvents],
+    'connect-src': [self, ...metaEvents, ...counts],
     'frame-src': botCheck,
     'form-action': [self],
     'base-uri': [nothing],

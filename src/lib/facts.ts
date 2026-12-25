@@ -15,7 +15,7 @@ const ask = (question: string) => ({ question });
 /** Everything from site.yaml that the words may use. "page" adds what a Markdown page says about itself. */
 export function factsFrom(site: Site, page: { version?: number } = {}): Facts {
   const open = stageOf(site.mode) === 'open';
-  const { venue, contact, game, seatFee, rakeComparison, keep, legal, approvals, features } = site;
+  const { venue, contact, game, seatFee, rakeComparison, keep, legal, approvals, features, analytics } = site;
   const only = (when: boolean) => (when ? '' : null);
 
   return {
@@ -29,6 +29,7 @@ export function factsFrom(site: Site, page: { version?: number } = {}): Facts {
     'with WhatsApp': only(features.whatsapp),
     'with the pixel': only(features.metaPixel),
     'without the pixel': only(!features.metaPixel),
+    'with visitor counts': only(Boolean(analytics.cloudflareToken)),
     'with games': only(game.others.length > 0),
 
     tables: numberWord(venue.tables),

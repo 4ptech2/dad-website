@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { pagesFor, routesFor, stageOf } from '../../src/lib/which-pages.ts';
+import { listedPaths, pagesFor, routesFor, stageOf } from '../../src/lib/which-pages.ts';
 
 const paths = (...given: Parameters<typeof pagesFor>) => pagesFor(...given).map(({ path }) => path).sort();
 const everything = ['/', '/faq', '/legal', '/privacy', '/responsible-play', '/terms', '/welcome'];
@@ -18,7 +18,7 @@ describe('the public site', () => {
 
   test.each(['waitlist', 'open'] as const)('has every page in %s mode', (mode) => {
     expect(paths(mode, 'public')).toEqual(everything);
-    expect(pagesFor(mode, 'public')).toContainEqual({ path: '/', view: 'home' });
+    expect(pagesFor(mode, 'public')).toContainEqual(expect.objectContaining({ path: '/', view: 'home' }));
   });
 });
 
@@ -26,8 +26,21 @@ describe('the versions only the club sees', () => {
   test.each(['preview', 'offline'] as const)('%s has every page, whatever the mode', (build) => {
     for (const mode of ['locked', 'waitlist', 'open', 'paused'] as const) {
       expect(paths(mode, build), mode).toEqual(everything);
-      expect(pagesFor(mode, build), mode).toContainEqual({ path: '/', view: 'home' });
+      expect(pagesFor(mode, build), mode).toContainEqual(expect.objectContaining({ path: '/', view: 'home' }));
     }
+  });
+});
+
+describe('what search engines may show', () => {
+  test.each(['waitlist', 'open'] as const)('every page but the thank-you page in %s mode', (mode) => {
+    expect(listedPaths(mode, 'public').sort()).toEqual(everything.filter((path) => path !== '/welcome'));
+  });
+
+  test('nothing while the site is locked or paused, and nothing of a draft', () => {
+    expect(listedPaths('locked', 'public')).toEqual([]);
+    expect(listedPaths('paused', 'public')).toEqual([]);
+    expect(listedPaths('waitlist', 'preview')).toEqual([]);
+    expect(listedPaths('open', 'offline')).toEqual([]);
   });
 });
 
