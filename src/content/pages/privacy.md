@@ -47,6 +47,7 @@ We use your details only to contact you about membership.
 | Our own record of who opened or changed the list | After {record kept} |
 
 [[Q19: are these periods right?]]
+[[lawyer: Cloudflare can still bring back a deleted entry for up to 30 days. Should this notice say so?]]
 
 You can ask us to delete your details sooner at any time.
 

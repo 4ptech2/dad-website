@@ -4,7 +4,7 @@ One-time steps for the owner. Until they are done, the checks still run on every
 
 Do the Cloudflare steps in this order. Previews are open to anyone until step 3 is done.
 
-Button names and prices were checked on 24 December 2026.
+Button names and prices were checked on 24 and 25 December 2026.
 
 ## Cloudflare
 
@@ -43,6 +43,7 @@ Use an account in the LLP's name, with two-step sign-in ([section 18 of the brie
    2. Name it `main`, set **Enforcement status** to **Active**, and add the **default branch** as the target.
    3. Tick **Require a pull request before merging**.
    4. Tick **Require status checks to pass**, then add the check named `Checks`.
+5. **Switch on security updates.** Go to **Settings** > **Advanced Security**. Beside **Dependabot security updates**, select **Enable**. When a package that the site is made with has a security problem, GitHub then opens a pull request with the fix.
 
 ## Before the waitlist opens
 
@@ -53,7 +54,8 @@ None of this is needed while the site is `locked`. It is needed before `mode` ch
    1. In **Workers & Pages**, select `meridian-nine`, then **Settings** > **Domains & Routes** > **Add** > **Custom Domain**.
    2. Enter the domain without `www`, then select **Add Custom Domain**.
    3. [Send `www` to it](https://developers.cloudflare.com/rules/url-forwarding/examples/redirect-www-to-root/), so that both spellings work.
-   4. Write the address in `src/content/site.yaml`, after `website:`.
+   4. Open the domain in Cloudflare. Go to **SSL/TLS** > **Edge Certificates** and turn on **Always Use HTTPS**.
+   5. Write the address in `src/content/site.yaml`, after `website:`.
 3. **Put the admin behind a sign-in.** Cloudflare emails a code to the addresses you allow, so there is no password to lose.
    1. Go to **Zero Trust** > **Integrations** > **Identity providers**. Select **Add new identity provider**, then **One-time PIN**.
    2. Go to **Zero Trust** > **Access controls** > **Applications**. Select **Create new application**, then **Self-hosted and private**.
@@ -79,10 +81,60 @@ None of this is needed while the site is `locked`. It is needed before `mode` ch
    | `OWNER_NOTIFY_EMAIL` | Secrets | The address you verified in step 5 |
    | `PREVIEW_ACCESS_AUD` | Secrets | Optional, for trying the admin on a preview with made-up people. The AUD tag of the application that protects previews: it is in the same list as the one from step 3 |
 
-7. **Publish again**, because a new value only counts from the next publish. In **Actions**, open the newest run on `main` and select **Re-run all jobs**.
-8. **Try it** once the waitlist is open: fill in the form with your own details, wait for the hourly email, then open your address with `/admin` at the end. Find your entry, export the list and delete the entry.
+7. **Publish again**, because a new value only counts from the next publish. Open [Checks](https://github.com/4ptech2/dad-website/actions/workflows/checks.yml) and select **Run workflow**, then the green **Run workflow**.
+8. **Rehearse.** [Pause the site and bring it back](#rehearse-the-emergency-button). Then open [Restore test](https://github.com/4ptech2/dad-website/actions/workflows/restore-test.yml) and run it the same way. A green tick means that a deleted list can be brought back. It has a database of its own, with made-up people.
+9. **Try it** once the waitlist is open: fill in the form with your own details, wait for the hourly email, then open your address with `/admin` at the end. Find your entry, export the list and delete the entry.
 
 To sign out of the admin, open your address with `/cdn-cgi/access/logout` at the end.
+
+## Rehearse the emergency button
+
+Do this once while the site is still `locked`, on the phone you would use in an emergency.
+
+1. Tell the lawyer about the rehearsal, because bringing the site back asks for their word.
+2. Install the GitHub app and sign in.
+3. [Pause the site](RUNBOOK.md#pause-the-site-from-your-phone) in the phone's browser. If the button does nothing there, use the app.
+4. Write down how long it took. Then save the page with the button to the home screen.
+5. [Put the site back up](RUNBOOK.md#put-the-site-back-up).
+
+This also leaves a paused version in Cloudflare's list, for the day that GitHub is down.
+
+## Extras
+
+The site works without these. Both are off.
+
+### See which ads bring people
+
+Meta's pixel tells you which ads on Instagram and Facebook bring people to the form. The site asks each visitor first, and never sends names, numbers or email addresses.
+
+1. In Meta's [Events Manager](https://business.facebook.com/events_manager2/list), create a dataset for the website. If there is a ticked box for **Automatic events**, untick it.
+2. Copy the dataset's ID. It is the same number as the pixel ID.
+3. Open the dataset's **Settings** and make sure that two things are off:
+   - **Automatic advanced matching**, which reads names, numbers and email addresses in the form.
+   - **Automatic events**, under **Event setup**, which records more than the site asks people about. If Meta writes that it will switch this on, select **Opt out**.
+4. [Show Meta that the domain is yours](https://www.facebook.com/business/help/321167023127050). Choose the way with a **DNS TXT record**. Add it in Cloudflare, under your domain, in **DNS** > **Records**.
+5. [Change these lines](RUNBOOK.md#how-to-change-a-file) in `site.yaml`:
+
+   ```yaml
+   features:
+     metaPixel: true
+   analytics:
+     metaPixelId: "the ID"
+   ```
+
+### Count visitors
+
+Cloudflare can count visits. It uses no cookies and can't recognise anyone, so visitors aren't asked. It does add a script from Cloudflare to every page.
+
+1. In Cloudflare, open [Web Analytics](https://dash.cloudflare.com/?to=/:account/web-analytics) and select **Add a site**. Choose your domain, then **Done**.
+2. Select **Manage site**, then **Enable with JS Snippet installation**, then **Update**. Don't let Cloudflare add the script by itself: the site does that, with the token below.
+3. Find the token in the text it shows. It has 32 letters and digits.
+4. [Change this line](RUNBOOK.md#how-to-change-a-file) in `site.yaml`:
+
+   ```yaml
+   analytics:
+     cloudflareToken: "the token"
+   ```
 
 ## See the first preview
 

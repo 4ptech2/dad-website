@@ -22,6 +22,10 @@ They stand in for the real room, so the site marks both "Concept image" until th
 
 The icon (`public/icon.svg`, `public/apple-touch-icon.png`) is three quarters of a ring, drawn by hand.
 
+The picture beside shared links is not a file here. `src/lib/sharing-picture.ts` draws it each time the site is built.
+
+The pictures in [RUNBOOK.md](RUNBOOK.md) come from `docs/pictures/runbook.ts`. Those of GitHub and Cloudflare are sketches. The others show our own pages, with made-up people.
+
 ## Videos
 
 None yet.
@@ -47,3 +51,5 @@ ef7077abf2166add6ab6a64b4a4a4407859bf4f9e5b9058b51ac01ada136b295  AnekLatin[wdth
 ```
 
 A character outside those 109 shows in a stand-in font. If the copy ever needs one, add it to the command and make the file again.
+
+`src/assets/anek-m9-wide.ttf` (23,520 bytes) is the same font, fixed at weight 400 and width 118%, for drawing the sharing picture. Visitors never download it. It was made from `anek-m9.woff2` with fonttools' `varLib.instancer`, and named "Anek M9 Wide". Make it again whenever the main file changes.

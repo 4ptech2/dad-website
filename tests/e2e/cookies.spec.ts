@@ -24,17 +24,18 @@ const metaScript = `
   };
   while (fbq.queue.length) fbq.callMethod(...fbq.queue.shift());`;
 
-/** Every address asked for outside this site, and what each event said. */
+/** Every address asked for outside this site, in any tab, and what each event said. */
 async function watch(page: Page) {
+  const context = page.context();
   const asked: string[] = [];
-  page.on('request', (request) => {
+  context.on('request', (request) => {
     const { protocol, hostname, port } = new URL(request.url());
     // A tap on an email link opens the email app, which asks nothing of any site.
     if (protocol.startsWith('http') && port !== new URL(site.url).port && hostname !== 'challenges.cloudflare.com') asked.push(request.url());
   });
-  await page.route('https://challenges.cloudflare.com/**', (route) => route.abort());
-  await page.route('https://connect.facebook.net/**', (route) => route.fulfill({ contentType: 'text/javascript', body: metaScript }));
-  await page.route('https://www.facebook.com/**', (route) => route.fulfill({ contentType: 'image/gif', body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64') }));
+  await context.route('https://challenges.cloudflare.com/**', (route) => route.abort());
+  await context.route('https://connect.facebook.net/**', (route) => route.fulfill({ contentType: 'text/javascript', body: metaScript }));
+  await context.route('https://www.facebook.com/**', (route) => route.fulfill({ contentType: 'image/gif', body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64') }));
   const events = () =>
     asked
       .map((each) => new URL(each))
@@ -186,8 +187,8 @@ test('changing it back and forth on one page counts that page once', async ({ pa
 
 test('“Don’t allow” also removes cookies that Meta set for the whole address, and counts in every tab', async ({ page, context }) => {
   const www = site.url.replace(/\/\/[^:]+/, '//www.club.localhost');
-  const { asked } = await watch(page);
-  await page.route('https://connect.facebook.net/**', (route) =>
+  const { asked, events } = await watch(page);
+  await context.route('https://connect.facebook.net/**', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: metaScript.replace('path=/;', 'path=/; domain=.club.localhost;') }),
   );
   await page.goto(`${www}/faq`);
@@ -196,6 +197,7 @@ test('“Don’t allow” also removes cookies that Meta set for the whole addre
 
   const other = await context.newPage();
   await other.goto(`${www}/privacy`);
+  await expect.poll(() => events().map(({ page }) => page)).toEqual(['/faq', '/privacy']);
   await reopen(other).click();
   await refuse(other).click();
   await expect.poll(() => context.cookies()).toEqual([]);
