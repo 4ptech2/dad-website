@@ -204,6 +204,21 @@ describe.each(['waitlist', 'open'])('what search engines and shared links get in
     if (name === 'waitlist') {
       expect(JSON.parse(data!.text)['@type']).toBe('Organization');
       expect(data!.text).not.toMatch(/address|geo|hours|road|street/i);
+    } else {
+      // An Organization can't have opening hours. A LocalBusiness is one that can.
+      expect(JSON.parse(data!.text)).toMatchObject({
+        '@type': 'LocalBusiness',
+        address: { '@type': 'PostalAddress', streetAddress: '1 Made-up Street, Gurugram', addressCountry: 'IN' },
+        hasMap: 'https://example.com/map',
+        openingHoursSpecification: [
+          {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            opens: '03:00',
+            closes: '04:00',
+          },
+        ],
+      });
     }
   });
 });
@@ -304,15 +319,43 @@ describe('the prices follow site.yaml (T15)', () => {
 });
 
 describe('the public site once open', () => {
-  test('asks people to apply, and gives the address and hours', () => {
+  const mapIn = (file: string) => page(builds.open, file).querySelector('main a[href="https://example.com/map"]')?.text;
+
+  test('asks people to apply', () => {
     expect(pagesIn(builds.open)).toEqual(everyPage);
-    const home = page(builds.open, 'index.html');
-    expect(lines(home.querySelector('#hero'))).toContain('Apply for membership');
-    expect(home.text).not.toMatch(/waitlist/i);
-    expect(home.text).not.toContain('April–May 2027');
+    expect(lines(page(builds.open, 'index.html').querySelector('#hero'))).toContain('Apply for membership');
+    expect(page(builds.open, 'index.html').querySelector('#waitlist button[type="submit"]')?.text.trim()).toBe('Apply for membership');
+  });
+
+  test('gives the address, the hours and a link to the map, for members', () => {
+    expect(cells(page(builds.open, 'index.html').querySelector('#room table')).slice(0, 3)).toEqual([
+      ['Address', '1 Made-up Street, Gurugram Open the map'],
+      ['Opening hours', 'Every day, 3 am to 4 am. For members only.'],
+      ['Game', 'No-limit hold’em'],
+    ]);
+    expect(mapIn('index.html')).toBe('Open the map');
+
     const faq = lines(page(builds.open, 'faq.html').querySelector('main'));
-    expect(faq).toEqual(expect.arrayContaining(['When are you open?', 'made-up hours', 'Where is the club?', '1 Made-up Street, Gurugram']));
-    expect(page(builds.open, 'legal.html').text).toContain('MADE-UP-001');
+    expect(faq).toEqual(expect.arrayContaining(['When are you open?', 'Every day, 3 am to 4 am. For members only.', 'Where is the club?', '1 Made-up Street, Gurugram']));
+    expect(mapIn('faq.html')).toBe('Open the map');
+  });
+
+  test('gives the registration number on the legal page, and at the foot of every page', () => {
+    expect(page(builds.open, 'legal.html').querySelector('main')?.text).toContain('Our registration number with the District Magistrate is MADE-UP-001.');
+    for (const file of everyPage) expect(page(builds.open, file).querySelector('footer')?.text, file).toContain('District Magistrate registration number: MADE-UP-001.');
+  });
+
+  test('has nothing left over from before the opening', () => {
+    for (const file of everyPage.filter((each) => each !== 'privacy.html')) {
+      expect(page(builds.open, file).text, file).not.toMatch(/waitlist|April|before we open|plan to open|setting up/i);
+      expect(page(builds.open, file).querySelector('meta[name="description"]')?.getAttribute('content') ?? '', file).not.toMatch(/waitlist|April|being set up/i);
+    }
+  });
+
+  test('has the same privacy notice as before, so that its number still says which words someone saw', () => {
+    const [before, after] = [builds.waitlist, builds.open].map((build) => lines(page(build, 'privacy.html').querySelector('main')));
+    expect(before?.join('\n')).toContain('join the waitlist or apply for membership');
+    expect(after).toEqual(before);
   });
 });
 

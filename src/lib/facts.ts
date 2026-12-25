@@ -38,7 +38,7 @@ export function factsFrom(site: Site, page: { version?: number } = {}): Facts {
     // The exact place stays private until the club opens, even if it is filled in early.
     address: open ? venue.address : null,
     'map link': open ? venue.mapUrl : null,
-    hours: open ? venue.hours : null,
+    hours: open && venue.hours ? venue.hours.replace(/\.$/, '') : null,
 
     game: game.name,
     blinds: game.blinds,
@@ -57,6 +57,7 @@ export function factsFrom(site: Site, page: { version?: number } = {}): Facts {
     'record kept': `${keep.recordMonths} months`,
 
     email: contact.email ?? ask('Q15: contact email'),
+    person: contact.person ?? ask('who answers questions about people’s details, by name or role?'),
     llpin: legal.llpin ?? ask('Q16: LLPIN'),
     'registered office': legal.registeredOffice ?? ask('Q16: registered office'),
     'registration number': legal.dmRegistration ?? ask('registration number, once issued'),

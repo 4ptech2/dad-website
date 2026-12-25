@@ -36,7 +36,7 @@ describe('a slip is reported on its own line, in plain words', () => {
     ['half a table', '  tables:', '  tables: 6.5', 'venue.tables', 'This should be a whole number.'],
     ['yes instead of true', '  m9:', '  m9: yes', 'features.m9', 'This should be true or false.'],
     ['an unfinished email address', '  email:', '  email: hello@', 'contact.email', 'This isn’t a complete email address.'],
-    ['a map link without https', '  mapUrl:', '  mapUrl: example.com/map', 'venue.mapUrl', 'This should be a full link, starting with https://.'],
+    ['a map link without https', '  mapUrl:', '  mapUrl: example.com/map', 'venue.mapUrl', 'Paste the link that Google Maps gives you under Share. It starts with https://.'],
     ['digits without quote marks', '  whatsapp: null', '  whatsapp: 910000000000', 'contact.whatsapp', 'Put quote marks around this, so it is kept exactly as typed.'],
     ['spaces in the WhatsApp number', '  whatsapp: null', '  whatsapp: "91 00000 00000"', 'contact.whatsapp', 'Use digits only, with 91 in front.'],
     ['a token for visitor counts that is cut short', '  cloudflareToken:', '  cloudflareToken: 0123abcd', 'analytics.cloudflareToken', 'Copy the whole token. It has 32 letters and digits.'],

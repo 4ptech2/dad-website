@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { parse } from 'yaml';
+import { openingHours } from '../../src/lib/opening-hours.ts';
 import { statuses, statusName } from '../../src/lib/statuses.ts';
 
 const project = fileURLToPath(new URL('../../', import.meta.url));
@@ -86,6 +87,14 @@ test('the runbook asks for videos that the checks accept', () => {
     expect(asked).toContain(limit);
     expect(check, limit).toContain(limit);
   }
+});
+
+test('the runbook shows how to write the hours, and search engines can read every example', () => {
+  const [, given = ''] = /hours: "(.+)"/.exec(read('docs/RUNBOOK.md')) ?? [];
+  const inText = [...chapter('3.').matchAll(/`([^`]+)`/g)].map(([, text = '']) => text).filter((text) => /day/i.test(text));
+  const examples = [given, ...inText];
+  expect(examples.length).toBeGreaterThan(1);
+  for (const example of examples) expect(openingHours(example), example).not.toBeNull();
 });
 
 test('the runbook quotes the tick box that brings the site back', () => {

@@ -1,10 +1,10 @@
 /**
  * Short words as HTML, for headings, labels and table cells. Everything shows as it was typed, apart from
- * links to our own pages: [privacy notice](/privacy).
+ * links, which start with / for our own pages or with https:// for others: [privacy notice](/privacy).
  */
 export function inlineHtml(text: string): string {
   const escaped = text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  return markUp(escaped.replace(/\[([^[\]]+)\]\((\/[\w/#-]*)\)/g, '<a href="$2">$1</a>'));
+  return markUp(escaped.replace(/\[([^[\]]+)\]\((\/(?!\/)[\w/#-]*|https:\/\/[^\s"()]+)\)/g, '<a href="$2">$1</a>'));
 }
 
 /** Small things every text needs, added between the tags of finished HTML. */

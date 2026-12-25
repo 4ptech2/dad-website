@@ -1,13 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { factsFrom } from '../../src/lib/facts.ts';
 import { readSite } from '../../src/lib/read-site.ts';
 import { bracketSlips, fillIn, openQuestions } from '../../src/lib/words.ts';
 import { readyForOpen, readyForWaitlist, settings } from '../support/settings.ts';
 
-const facts = (changes: Record<string, unknown> = {}) => {
+const facts = (changes: Record<string, unknown> = {}, page: { version?: number } = {}) => {
   const { site, problems } = readSite(settings(changes));
   if (!site) throw new Error(JSON.stringify(problems));
-  return factsFrom(site);
+  return factsFrom(site, page);
 };
 const publicly = (text: string, changes?: Record<string, unknown>) => fillIn(text, facts(changes), { draft: false });
 const onPreview = (text: string, changes?: Record<string, unknown>) => fillIn(text, facts(changes), { draft: true });
@@ -76,6 +77,13 @@ describe('a fact nobody has given yet', () => {
     expect(publicly('Write to {email}.', { 'contact.email': 'hello@example.com' })).toBe('Write to hello@example.com.');
   });
 
+  test('the privacy notice names who to ask about your details', () => {
+    const file = readFileSync(new URL('../../src/content/pages/privacy.md', import.meta.url), 'utf8');
+    const notice = (changes: Record<string, unknown>) => fillIn(file, facts(changes, { version: 1 }), { draft: false });
+    expect(notice(readyForWaitlist)).not.toContain('answers questions about your details');
+    expect(notice({ ...readyForWaitlist, 'contact.person': 'our made-up manager' })).toContain('Our made-up manager answers questions about your details.');
+  });
+
   test('GST wording', () => {
     expect(onPreview('{tax wording}')).toBe('[[Q5: whether prices include GST]]');
     expect(publicly('{tax wording}', readyForWaitlist)).toBe('made-up tax wording');
@@ -91,7 +99,11 @@ describe('lines for one stage only', () => {
   });
 
   test('once open', () => {
-    expect(publicly(text, readyForOpen)).toBe('made-up hours');
+    expect(publicly(text, readyForOpen)).toBe('Every day, 3 am to 4 am');
+  });
+
+  test('the hours never end in two full stops, whether or not site.yaml has one', () => {
+    for (const hours of ['Every day', 'Every day.']) expect(publicly('{hours}.', { ...readyForOpen, 'venue.hours': hours })).toBe('Every day.');
   });
 
   test('the address never shows before the club is open, even when it is already filled in', () => {
@@ -117,8 +129,7 @@ test('the other games follow the list in site.yaml, and so does the line about a
 });
 
 test('a page can say which version of itself this is', () => {
-  const { site } = readSite(settings());
-  expect(fillIn('Version {notice version}.', factsFrom(site!, { version: 3 }), { draft: false })).toBe('Version 3.');
+  expect(fillIn('Version {notice version}.', facts({}, { version: 3 }), { draft: false })).toBe('Version 3.');
 });
 
 test('blank lines between paragraphs survive, but none are left behind by lines that go', () => {

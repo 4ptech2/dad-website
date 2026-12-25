@@ -11,6 +11,17 @@ test('a good file passes and says which mode it is in', () => {
   expect(stdout).toBe('src/content/site.yaml is fine. Mode: paused.\n');
 });
 
+test('hours that only people understand pass, with a hint for search engines', () => {
+  const hours = (text: string | null, environment = {}) => check(settings({ 'venue.hours': text }), environment);
+  const { status, stdout } = hours('By appointment', { GITHUB_ACTIONS: 'true' });
+  expect(status).toBe(0);
+  const hint = 'Visitors will see these hours, but search engines can’t read them. Write them like “Monday to Friday, 9 am to 5 pm; Saturday, 10 am to 2 pm”.';
+  expect(stdout).toContain(`Line 14, venue.hours: ${hint}`);
+  expect(stdout).toContain(`::warning file=src/content/site.yaml,line=14,title=venue.hours::${hint}`);
+
+  for (const text of [null, 'Every day, 9 am to 5 pm']) expect(hours(text).stdout).toBe('src/content/site.yaml is fine. Mode: locked.\n');
+});
+
 test('a broken file fails and says why', () => {
   const { status, stderr } = check(settings({ mode: 'lockd' }));
   expect(status).toBe(1);

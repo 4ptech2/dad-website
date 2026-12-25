@@ -77,6 +77,14 @@ const facts = words.facts.filter(({ text }) => show(text) !== '');
     min-width: min(5.5rem, 28vw);
   }
 
+  /* The map gets a line of its own, tall enough for a thumb. The space below it is the row's own. */
+  td :global(a) {
+    display: block;
+    width: fit-content;
+    margin-bottom: -10px;
+    padding-block: 10px;
+  }
+
   @media (min-width: 900px) {
     #room {
       display: grid;

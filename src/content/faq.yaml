@@ -13,12 +13,15 @@
 
 - question: When are you open?
   answer: |-
-    {once open} {hours}
+    {once open} {hours}.
+    {once open} For members only.
 
 - question: Where is the club?
   answer: |-
     {before opening} On {area}. We’ll publish the exact address here before we open.
     {once open} {address}
+
+    {once open} [Open the map]({map link})
 
 - question: What does it cost to play?
   answer: |-

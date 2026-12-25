@@ -22,7 +22,14 @@ export const versions = {
   waitlist: { port: 4326, siteYaml: settings(readyForWaitlist), kind: 'public', env: madeUp },
   open: {
     port: 4327,
-    siteYaml: settings({ ...readyForOpen, 'contact.email': longEmail, media: mediaAddress }),
+    siteYaml: settings({
+      ...readyForOpen,
+      'contact.email': longEmail,
+      // As long as real ones may be.
+      'venue.address': 'Third Floor, Made-up Tower, 1 Made-up Street, Sector 65, Gurugram, Haryana',
+      'venue.hours': 'Monday to Thursday, 3 am to 4:30 am; Friday, Saturday and Sunday, 3 am to 5 am',
+      media: mediaAddress,
+    }),
     kind: 'public',
     videos: [{}, { title: 'Another made-up video, with a name that needs two lines' }],
   },

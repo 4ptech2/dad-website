@@ -56,7 +56,10 @@ export const clip = gunzipSync(
 
 /** A still picture, 1080 × 1350 unless a test asks for something else. */
 export const still = (width = 1080, height = 1350, type: 'jpeg' | 'png' | 'avif' = 'jpeg') =>
-  sharp({ create: { width, height, channels: 3, background: '#4a3a5e', noise: { type: 'gaussian', mean: 90, sigma: 12 } } }).toFormat(type).toBuffer();
+  sharp({ create: { width, height, channels: 3, background: '#4a3a5e', noise: { type: 'gaussian', mean: 90, sigma: 12 } } })
+    // AVIF takes seconds to make at its usual effort.
+    .toFormat(type, type === 'avif' ? { effort: 0 } : {})
+    .toBuffer();
 
 export const captions = `WEBVTT
 

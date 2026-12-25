@@ -2,6 +2,31 @@
 
 Choices that differ from [the brief](BRIEF.md) or fill a gap in it, with the reason. Newest phase first.
 
+## Phase 5, 25 December 2026
+
+Nothing here opens the site. The mode is still `locked`, and the address, the map, the hours and the registration number are empty. Only the tests have an open club, with made-up details.
+
+### The open site
+
+**The map is a link, not a map on the page.** Google's map would bring its own scripts and cookies, so it would need the owner's agreement and a question to every visitor.
+
+**The hours are one sentence in `site.yaml`**, because people read them. Search engines get days and times, which the site reads from that sentence. When it can't, visitors still see the sentence, search engines get no hours, and `npm run check` says so. It never guesses.
+
+**Search engines are told that the club is a "LocalBusiness".** Their list of types has "Casino" too, but the brief keeps that word off the site.
+
+**One privacy notice covers the waitlist and applications.** Each entry keeps the number of the notice that the person saw, so the same number has to mean the same words.
+
+### Personal data
+
+Section 3.5 is checked against the published rules in [DATA-RULES.md](DATA-RULES.md), a page for the lawyer. One rule may not fit how the site deletes people. Nothing about deleting has changed until the lawyer answers.
+
+### Words that are not in the brief
+
+The lawyer should see these with the rest:
+
+- on the open site: "Open the map" and "For members only."
+- in the privacy notice: who answers questions about people's details, that we need their number or email address to find them, and how many days we take
+
 ## Phase 4, 25 December 2026
 
 ### Videos

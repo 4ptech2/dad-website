@@ -58,6 +58,17 @@ test.each(['http://club.example.com', 'https://club.example.com/', 'https://club
   },
 );
 
+test.each(['http://maps.example.com/a', 'maps.example.com/a', 'https://maps.example.com/a b', 'https://maps.example.com/(a)', 'https://maps.example.com/"a"'])(
+  'the link to the map is refused when it is written like %s',
+  (mapUrl) => {
+    expect(refused({ 'venue.mapUrl': mapUrl })).toEqual(['venue.mapUrl']);
+  },
+);
+
+test.each(['https://maps.app.goo.gl/MadeUp123', 'https://www.google.com/maps/place/Made+Up/@28.4,77.1,17z/data=!3m1!4b1?entry=ttu&hl=en'])('%s is accepted', (mapUrl) => {
+  expect(refused({ 'venue.mapUrl': mapUrl })).toEqual([]);
+});
+
 describe('open', () => {
   test('is accepted once everything it needs is there', () => {
     expect(refused(readyForOpen)).toEqual([]);

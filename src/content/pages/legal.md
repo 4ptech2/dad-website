@@ -1,5 +1,5 @@
 ---
-description: How Haryana’s law treats poker, what a club has to do, and how Meridian Nine is being set up to meet those conditions.
+description: How Haryana’s law treats poker, what a club has to do, and where Meridian Nine stands.
 ---
 
 # Where the club stands in law

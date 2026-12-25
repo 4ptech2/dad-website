@@ -35,15 +35,16 @@ Use an account in the LLP's name, with two-step sign-in ([section 18 of the brie
 
 ## GitHub
 
-1. **Add the token.** In the repository, go to **Settings** > **Secrets and variables** > **Actions**. On the **Secrets** tab, select **New repository secret**. Name it `CLOUDFLARE_API_TOKEN` and paste the token.
-2. **Add the account ID.** On the **Variables** tab, select **New repository variable**. Name it `CLOUDFLARE_ACCOUNT_ID` and paste the ID. This switches previews and publishing on, so do it last.
-3. **Check that `main` is the default branch**, in **Settings** > **General**.
-4. **Stop merges when a check fails.** This needs a paid GitHub plan, because the repository is private. It is worth having: without it, someone can still press Merge on a failed pull request. The public site is safe either way, because publishing waits for the same checks.
+1. **Make the repository private**, if it isn't yet. Anyone can read the files of a public one, and the lawyer hasn't approved the words in them. Go to **Settings** > **General**. At the bottom, under **Danger Zone**, select **Change visibility**, choose private, and go on until **Make this repository private**.
+2. **Add the token.** In the repository, go to **Settings** > **Secrets and variables** > **Actions**. On the **Secrets** tab, select **New repository secret**. Name it `CLOUDFLARE_API_TOKEN` and paste the token.
+3. **Add the account ID.** On the **Variables** tab, select **New repository variable**. Name it `CLOUDFLARE_ACCOUNT_ID` and paste the ID. This switches previews and publishing on, so do it last.
+4. **Check that `main` is the default branch**, in **Settings** > **General**.
+5. **Stop merges when a check fails.** This needs a paid GitHub plan, because the repository is private. It is worth having: without it, someone can still press Merge on a failed pull request. The public site is safe either way, because publishing waits for the same checks.
    1. Go to **Settings** > **Rules** > **Rulesets** and select **New ruleset** > **New branch ruleset**.
    2. Name it `main`, set **Enforcement status** to **Active**, and add the **default branch** as the target.
    3. Tick **Require a pull request before merging**.
    4. Tick **Require status checks to pass**, then add the check named `Checks`.
-5. **Switch on security updates.** Go to **Settings** > **Advanced Security**. Beside **Dependabot security updates**, select **Enable**. When a package that the site is made with has a security problem, GitHub then opens a pull request with the fix.
+6. **Switch on security updates.** Go to **Settings** > **Advanced Security**. Beside **Dependabot security updates**, select **Enable**. When a package that the site is made with has a security problem, GitHub then opens a pull request with the fix.
 
 ## Before the waitlist opens
 
@@ -83,7 +84,7 @@ None of this is needed while the site is `locked`. It is needed before `mode` ch
 
 7. **Publish again**, because a new value only counts from the next publish. Open [Checks](https://github.com/4ptech2/dad-website/actions/workflows/checks.yml) and select **Run workflow**, then the green **Run workflow**.
 8. **Rehearse.** [Pause the site and bring it back](#rehearse-the-emergency-button). Then open [Restore test](https://github.com/4ptech2/dad-website/actions/workflows/restore-test.yml) and run it the same way. A green tick means that a deleted list can be brought back. It has a database of its own, with made-up people.
-9. **Settle the words.** Open the newest preview. Everything in orange is still a question, and the public site leaves that line out. The lawyer's own questions have to be answered first: until then, the checks refuse to publish. Then look at [the health ministry's page](https://telemanas.mohfw.gov.in/about/tele-manas) again. The responsible-play page gives its helpline as 14416.
+9. **Settle the words.** Open the newest preview. Everything in orange is still a question, and the public site leaves that line out. The lawyer's own questions have to be answered first: until then, the checks refuse to publish. [What the data protection rules ask](DATA-RULES.md) is a page for them. Then look at [the health ministry's page](https://telemanas.mohfw.gov.in/about/tele-manas) again. The responsible-play page gives its helpline as 14416.
 10. **Try it** once the waitlist is open: fill in the form with your own details, wait for the hourly email, then open your address with `/admin` at the end. Find your entry, export the list and delete the entry.
 
 To sign out of the admin, open your address with `/cdn-cgi/access/logout` at the end.
@@ -159,7 +160,7 @@ Open a pull request, or press **Re-run all jobs** on one that is already open. A
 | If you see | Do this |
 |---|---|
 | "The preview is not private" | Step 3 for Cloudflare is not on yet. The preview has already been taken down. Do the step, then run the failed job again |
-| "No authentication token found" | The secret `CLOUDFLARE_API_TOKEN` is missing. Add it (step 1 for GitHub) |
+| "No authentication token found" | The secret `CLOUDFLARE_API_TOKEN` is missing. Add it (step 2 for GitHub) |
 | "Authentication error" | The token is wrong or limited to another Worker, or the Worker is not named exactly `meridian-nine`. Check steps 4 and 5 for Cloudflare. If they are right, give the token **Admin** for this one Worker: Cloudflare doesn't say whether **Editor** covers previews |
 | "The database is not ready" | The message says why. Most likely the token may not use D1: step 5 for Cloudflare |
 | "A setting is not right" | The message names a value that is missing or can't be right. See [Before the waitlist opens](#before-the-waitlist-opens) |

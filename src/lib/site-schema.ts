@@ -11,6 +11,9 @@ const length = z.number().int().positive();
 
 const webAddress = z.string().regex(/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/, 'Write the address like https://example.com, with nothing after it.');
 
+/** Brackets and quotes would end the link early on the page. The short link that Google Maps gives has none. */
+const mapLink = z.string().regex(/^https:\/\/[^\s"'<>()]+$/, 'Paste the link that Google Maps gives you under Share. It starts with https://.');
+
 export const siteSchema = z
   .object({
     mode: z.enum(['locked', 'waitlist', 'open', 'paused']),
@@ -24,11 +27,12 @@ export const siteSchema = z
       sizeText: z.string(),
       areaText: z.string(),
       address: z.string().nullable(),
-      mapUrl: z.url().nullable(),
+      mapUrl: mapLink.nullable(),
       hours: z.string().nullable(),
     }),
     contact: z.object({
       email: z.email().nullable(),
+      person: z.string().nullable(),
       phone: z.string().nullable(),
       whatsapp: z.string().regex(/^\d{11,15}$/, 'Use digits only, with 91 in front.').nullable(),
     }),
