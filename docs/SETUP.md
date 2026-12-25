@@ -6,9 +6,20 @@ Do the Cloudflare steps in this order. Previews are open to anyone until step 3 
 
 Button names and prices were checked on 24 and 25 December 2026.
 
-## Cloudflare
+## Whose accounts these are
 
-Use an account in the LLP's name, with two-step sign-in ([section 18 of the brief](BRIEF.md#18-handover-and-runbook)).
+Every account belongs to the LLP, not to a person or a builder ([section 18 of the brief](BRIEF.md#18-handover-and-runbook)). Use an email address on the LLP's own domain for all of them. Turn on two-step sign-in, and keep the recovery codes on paper. Builders get access of their own, which the owner can take away.
+
+| Account | What it holds | Check this before the waitlist opens |
+|---|---|---|
+| Where the domain was bought | The domain | It is registered to the LLP, and it renews by itself |
+| Cloudflare | The site, the list, the sign-in, the videos and the hourly email | The owner is a **Super Administrator**, under [Members](https://dash.cloudflare.com/?to=/:account/members) |
+| GitHub | The code and the words | The repository is in an organisation that the LLP owns |
+| Meta Business Suite | The ads, the pixel and WhatsApp | The [domain is verified](https://www.facebook.com/business/help/321167023127050) for the LLP |
+
+**To move the repository to the LLP's organisation**, create the organisation on GitHub first. Then open the repository's **Settings** > **General**. At the bottom, select **Transfer**, choose the organisation and confirm. Its secrets go with it, and old links lead to the new place. Apps that work in it, such as Claude, may have to be connected again.
+
+## Cloudflare
 
 1. **Create the account** at [dash.cloudflare.com/sign-up](https://dash.cloudflare.com/sign-up). The free plan is enough for now.
 2. **Turn on Zero Trust**, which provides the sign-in. Select **Zero Trust**, choose a team name, then the **Free** plan. It asks for payment details, but the free plan costs nothing.
@@ -35,19 +46,45 @@ Use an account in the LLP's name, with two-step sign-in ([section 18 of the brie
 
 ## GitHub
 
-1. **Add the token.** In the repository, go to **Settings** > **Secrets and variables** > **Actions**. On the **Secrets** tab, select **New repository secret**. Name it `CLOUDFLARE_API_TOKEN` and paste the token.
-2. **Add the account ID.** On the **Variables** tab, select **New repository variable**. Name it `CLOUDFLARE_ACCOUNT_ID` and paste the ID. This switches previews and publishing on, so do it last.
-3. **Check that `main` is the default branch**, in **Settings** > **General**.
-4. **Stop merges when a check fails.** This needs a paid GitHub plan, because the repository is private. It is worth having: without it, someone can still press Merge on a failed pull request. The public site is safe either way, because publishing waits for the same checks.
+1. **Know what a public repository shows.** The owner decided on 25 December 2026 to leave this one public. Anyone can read the brief with its legal notes, every draft, and every change from the moment it is proposed.
+   - Never write anything in it that the public may not know yet, such as [the club's address](RUNBOOK.md#3-add-the-address-map-link-and-hours).
+   - Strangers can propose changes too. Close a pull request from someone you don't know.
+   - To make it private after all, go to **Settings** > **General**. At the bottom, under **Danger Zone**, select **Change visibility**, choose private, and go on until **Make this repository private**.
+2. **Add the token.** In the repository, go to **Settings** > **Secrets and variables** > **Actions**. On the **Secrets** tab, select **New repository secret**. Name it `CLOUDFLARE_API_TOKEN` and paste the token.
+3. **Add the account ID.** On the **Variables** tab, select **New repository variable**. Name it `CLOUDFLARE_ACCOUNT_ID` and paste the ID. This switches previews and publishing on, so do it last.
+4. **Make `main` the default branch.** Until then GitHub doesn't show the buttons for [pausing the site](RUNBOOK.md#pause-the-site-from-your-phone).
+   1. Go to **Settings** > **General**. Under **Default branch**, select the icon with two arrows beside the name of the branch.
+   2. Choose `main`, then select **Update**.
+   3. Select **I understand, update the default branch**.
+5. **Stop merges when a check fails.** This is free while the repository is public, and needs a paid plan for a private one. It is worth having: without it, someone can still press Merge on a failed pull request. The public site is safe either way, because publishing waits for the same checks.
    1. Go to **Settings** > **Rules** > **Rulesets** and select **New ruleset** > **New branch ruleset**.
    2. Name it `main`, set **Enforcement status** to **Active**, and add the **default branch** as the target.
    3. Tick **Require a pull request before merging**.
    4. Tick **Require status checks to pass**, then add the check named `Checks`.
-5. **Switch on security updates.** Go to **Settings** > **Advanced Security**. Beside **Dependabot security updates**, select **Enable**. When a package that the site is made with has a security problem, GitHub then opens a pull request with the fix.
+6. **Switch on security updates.** Go to **Settings** > **Advanced Security**. Beside **Dependabot security updates**, select **Enable**. When a package that the site is made with has a security problem, GitHub then opens a pull request with the fix.
 
 ## Before the waitlist opens
 
-None of this is needed while the site is `locked`. It is needed before `mode` changes to `waitlist`: until every value is in GitHub, the checks refuse to publish.
+None of this is needed while the site is `locked`. It is needed before `mode` changes to `waitlist`.
+
+### What people have to settle
+
+Open the newest preview. Everything in orange is still a question, and the public site leaves that line out. The lawyer's own questions have to be answered first: until then, the checks refuse to publish.
+
+| Who | What |
+|---|---|
+| The lawyer | What came of the High Court hearing on 14 January 2027. A petition asks the court to strike down Haryana's notification on poker and rummy |
+| The lawyer | The official text of the guidelines for clubs of 15 September 2026. The site relies on [two summaries of them](BRIEF.md#31-where-things-stand-on-24-december-2026) |
+| The lawyer | In writing: the words on the site, the example with rake, the privacy notice and how long details are kept. [What the data protection rules ask](DATA-RULES.md) is a page for them |
+| The CA | In writing: what the site says about tax |
+| The owner | An email address that someone reads every day, and every other question in orange |
+| Anyone | That [the health ministry's page](https://telemanas.mohfw.gov.in/about/tele-manas) still gives 14416 for its helpline, because the responsible-play page names it |
+
+Then fill in the approvals and [change the mode](RUNBOOK.md#change-the-mode).
+
+### What to set up
+
+Until every value from step 6 is in GitHub, the checks refuse to publish.
 
 1. **Put the domain on Cloudflare.** Buy it there, or [move an existing one](https://developers.cloudflare.com/fundamentals/manage-domains/add-site/).
 2. **Point it at the site.** This makes the site public at that address. While the mode is `locked`, people see only the locked screen.
@@ -83,8 +120,7 @@ None of this is needed while the site is `locked`. It is needed before `mode` ch
 
 7. **Publish again**, because a new value only counts from the next publish. Open [Checks](https://github.com/4ptech2/dad-website/actions/workflows/checks.yml) and select **Run workflow**, then the green **Run workflow**.
 8. **Rehearse.** [Pause the site and bring it back](#rehearse-the-emergency-button). Then open [Restore test](https://github.com/4ptech2/dad-website/actions/workflows/restore-test.yml) and run it the same way. A green tick means that a deleted list can be brought back. It has a database of its own, with made-up people.
-9. **Settle the words.** Open the newest preview. Everything in orange is still a question, and the public site leaves that line out. The lawyer's own questions have to be answered first: until then, the checks refuse to publish. Then look at [the health ministry's page](https://telemanas.mohfw.gov.in/about/tele-manas) again. The responsible-play page gives its helpline as 14416.
-10. **Try it** once the waitlist is open: fill in the form with your own details, wait for the hourly email, then open your address with `/admin` at the end. Find your entry, export the list and delete the entry.
+9. **Try it** once the waitlist is open: fill in the form with your own details, wait for the hourly email, then open your address with `/admin` at the end. Find your entry, export the list and delete the entry.
 
 To sign out of the admin, open your address with `/cdn-cgi/access/logout` at the end.
 
@@ -102,7 +138,17 @@ This also leaves a paused version in Cloudflare's list, for the day that GitHub 
 
 ## Extras
 
-The site works without these. Both are off.
+The site works without any of these.
+
+### Advertise on Instagram and Facebook
+
+Ads for online gambling can't run in India. An ad for a club that people visit can, as long as neither the ad nor the website promotes playing online ([section 3.3 of the brief](BRIEF.md#33-meta-ads-and-whatsapp)).
+
+1. Show ads to people aged 18 or over. Until the lawyer says otherwise, show them in Haryana only ([Q18](BRIEF.md#19-open-questions)).
+2. Use only words that the lawyer has approved. One "play now" could stop the whole campaign.
+3. If Meta asks about an ad or refuses it, send them this:
+
+   > Physical members' club in Gurugram. No online play, payments or app.
 
 ### See which ads bring people
 
@@ -159,7 +205,7 @@ Open a pull request, or press **Re-run all jobs** on one that is already open. A
 | If you see | Do this |
 |---|---|
 | "The preview is not private" | Step 3 for Cloudflare is not on yet. The preview has already been taken down. Do the step, then run the failed job again |
-| "No authentication token found" | The secret `CLOUDFLARE_API_TOKEN` is missing. Add it (step 1 for GitHub) |
+| "No authentication token found" | The secret `CLOUDFLARE_API_TOKEN` is missing. Add it (step 2 for GitHub) |
 | "Authentication error" | The token is wrong or limited to another Worker, or the Worker is not named exactly `meridian-nine`. Check steps 4 and 5 for Cloudflare. If they are right, give the token **Admin** for this one Worker: Cloudflare doesn't say whether **Editor** covers previews |
 | "The database is not ready" | The message says why. Most likely the token may not use D1: step 5 for Cloudflare |
 | "A setting is not right" | The message names a value that is missing or can't be right. See [Before the waitlist opens](#before-the-waitlist-opens) |
@@ -175,4 +221,4 @@ Open a pull request, or press **Re-run all jobs** on one that is already open. A
 | [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/plans/) | Free | The bot check on the form |
 | [Cloudflare Email Service](https://developers.cloudflare.com/email-service/platform/pricing/) | Free for email to addresses you have verified | The hourly email to the owner. Writing to applicants needs the US$5 plan |
 | [Cloudflare R2](https://developers.cloudflare.com/r2/pricing/) | Free up to 10 GB, one million uploads and 10 million downloads a month | The videos. A phone downloads a video in several pieces, and each piece counts |
-| [GitHub](https://github.com/pricing) | Free, or US$4 a month | Paid: blocking merges in a private repository. Choose Pro for a personal account, or Team (per person) for an organisation the LLP owns, which is what section 18 asks for |
+| [GitHub](https://github.com/pricing) | Free, or US$4 a month | Free: everything here, while the repository is public. Paid: blocking merges in a private one. Choose Pro for a personal account, or Team (per person) for an organisation the LLP owns, which is what section 18 asks for |

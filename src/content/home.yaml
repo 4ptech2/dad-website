@@ -67,6 +67,16 @@ room:
     No alcohol is served, so the room stays quiet and the play stays sharp.
   facts:
     - name: |-
+        Address
+      text: |-
+        {once open} {address}
+        {once open} [Open the map]({map link})
+    - name: |-
+        Opening hours
+      text: |-
+        {once open} {hours}.
+        {once open} For members only.
+    - name: |-
         Game
       text: |-
         {game}

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { add, clear } from '../support/people.ts';
 import { type Running, signIn, startWorker } from '../support/worker.ts';
 
@@ -48,6 +48,27 @@ test('a status that couldn’t be saved goes back to what it really is', async (
   await expect(status).toHaveAccessibleDescription('Not saved. There’s no connection right now. Try again in a moment.');
   await expect(status).toHaveValue('new');
   await expect(row(page, 'Asha').locator('[data-status]')).toHaveText('New');
+});
+
+test('every row of buttons lines up with what is around it', async ({ page }) => {
+  await add(site.db, { full_name: 'Asha Example' }, { full_name: 'Unsure Example', needs_review: 1 });
+  await open(page);
+  await tap(page, 'Asha');
+  const edges = async (locator: Locator) => {
+    const { x, y, width } = (await locator.boundingBox())!;
+    return { left: Math.round(x), right: Math.round(x + width), top: Math.round(y) };
+  };
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    const link = (name: string) => edges(row(page, 'Asha').getByRole('link', { name, exact: true }));
+    const [call, whatsApp, email] = [await link('Call'), await link('WhatsApp'), await link('Email')];
+    const status = await edges(row(page, 'Asha').getByLabel('Status'));
+    expect(call.left, `${width} px wide`).toBe(status.left);
+    expect([whatsApp.left - call.right, email.left - whatsApp.right], `${width} px wide`).toEqual([10, 10]);
+    expect([whatsApp.top, email.top], `${width} px wide`).toEqual([call.top, call.top]);
+  }
+  const review = await edges(page.getByRole('button', { name: '1 person needs review' }));
+  expect(review.right, 'the buttons above the list end where it ends').toBe((await edges(page.locator('[data-people]'))).right);
 });
 
 test.describe('notes', () => {

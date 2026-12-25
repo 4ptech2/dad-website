@@ -213,6 +213,7 @@ describe('too many tries', () => {
     expect(page.status).toBe(429);
     const html = parse(await page.text());
     expect(html.querySelector('[role="alert"]')?.text.trim()).toBe(busyText);
+    expect(html.querySelector('[role="alert"] a')?.getAttribute('href')).toBe('mailto:hello@example.com');
     expect(html.querySelector('[name="full_name"]')?.getAttribute('value')).toBe('Asha Example');
 
     expect((await send({}, { 'cf-connecting-ip': '198.51.100.9' })).status, 'someone else').toBe(201);

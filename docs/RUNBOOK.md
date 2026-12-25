@@ -97,7 +97,7 @@ The first line of `site.yaml`, after `mode:`, decides what visitors see.
 | `open` | The whole site, with the address, map and hours, and a form to apply |
 | `paused` | The short notice. The button above does the same, and is much faster |
 
-[Change the file](#how-to-change-a-file) `site.yaml`. For `waitlist`, it also needs the approvals: who gave each one, and on what date. Fill one in only after that person has given it in writing.
+[Change the file](#how-to-change-a-file) `site.yaml`. For `waitlist`, it also needs the approvals: who gave each one, and on what date. Fill one in only after that person has given it in writing. Anyone can read their name there, so ask whether they mind.
 
 ```yaml
 seatFee:
@@ -146,7 +146,7 @@ Show the finished video to the lawyer first. From step 1 on, anyone who has its 
 
 2. [Change the file](#how-to-change-a-file) `videos.yaml`, as far as **Create pull request**. Fill in how many `seconds:` the video lasts, and change `show:` to `true`. The names have to be exactly those of your files. The checks fail for now, because the other two files are still missing.
 
-   <img src="pictures/video-show.png" width="360" alt="The lines seconds: 52 and show: true in videos.yaml have a ring around them (step 2). Below is the video on the site: a still picture with a large round button, its name and its length.">
+   <img src="pictures/video-show.png" width="360" alt="The lines seconds: 52 and show: true in videos.yaml have a ring around them (step 2). Below is the video on the site: a still picture with a large play button, its name and its length.">
 
 3. Under the title of the pull request, select the name of your branch, such as `4ptech2-patch-1`. Then open the folders `src`, `content` and `videos`.
 4. Select **Add file**, then **Upload files**. Drop in the still picture and the captions, and select **Commit changes**.
@@ -166,21 +166,38 @@ Show the finished video to the lawyer first. From step 1 on, anyone who has its 
 
 ## 3. Add the address, map link and hours
 
-You can fill these in early. The site shows them only once its mode is `open`.
+### Fill them in
 
-1. In Google Maps, find the club. Select **Share**, then **Copy link**.
+**Wait until the public may know the address.** The site shows none of it until its mode is `open`, but the repository is [public](SETUP.md#github): anyone can read the address there as soon as you propose the change, even before you merge it.
+
+1. Find the club in Google Maps. Select **Share**, then **Copy link**.
 2. [Change the file](#how-to-change-a-file) `site.yaml`. Fill in these lines, and keep the quote marks:
 
    ```yaml
    venue:
      address: "the full address, on one line"
      mapUrl: "the link you copied"
-     hours: "the opening hours, on one line"
+     hours: "Every day, 9 am to 5 pm"
    legal:
      dmRegistration: "the number from the District Magistrate"
    ```
 
-3. On the day you open, change the first line to `mode: open`. If one of these is still missing, the checks fail and say which.
+   <img src="pictures/opening.png" width="360" alt="The lines address, mapUrl and hours in site.yaml have a ring around them (step 2). Below is what they become on the site: the address with a link called Open the map, and the opening hours.">
+
+**Do the hours differ from day to day?** Write them like `Monday to Friday, 9 am to 5 pm; Saturday and Sunday, 10 am to 2 pm`. Search engines can read that too. Visitors see any other wording just as you typed it, but search engines don't.
+
+**Do the hours change later?** Change them here, and in the club's Google profile if it has one.
+
+### Open the site
+
+1. Ask the lawyer two things:
+   - How does the open club meet the conditions of the law, in one sentence?
+   - Is the privacy notice still right? [What the rules ask](DATA-RULES.md) helps them answer. Most of the rules start on 13 May 2027.
+2. [Change the file](#how-to-change-a-file) [legal.md](https://github.com/4ptech2/dad-website/edit/main/src/content/pages/legal.md). Put the lawyer's sentence where `[[lawyer: …]]` stands, and keep `{once open}` in front of it. Nobody sees it yet.
+3. [Change the file](#how-to-change-a-file) `site.yaml`: its first line becomes `mode: open`. This time, don't merge yet. If something is still missing, the checks fail and name it.
+4. Send the lawyer pictures of the preview. They haven't seen the pages of an open club before.
+5. Once they agree in writing, open your pull request and select **Files changed**. Open the three dots above `site.yaml` and select **Edit file**. After `legalCopy:`, change the date to the day they agreed. Select **Commit changes...** and keep the branch that is already chosen.
+6. When all checks have passed again, select **Merge pull request**, then **Confirm merge**. The site opens about ten minutes later.
 
 ## 4. Change a price or an answer
 
@@ -268,7 +285,7 @@ Keep the phone numbers of the builder, the lawyer and the CA in your phone and o
 |---|---|---|
 | Something on the site is wrong or not allowed | [Pause the site](#pause-the-site-from-your-phone) | The lawyer, then the builder |
 | A letter or call from the police, a court or an authority | Don't reply yet | The lawyer |
-| Someone has seen the list who shouldn't have | [Take away their access](#7-give-someone-access-to-the-admin-or-take-it-away) | The lawyer and the builder, the same day |
+| Someone has seen the list who shouldn't have | [Take away their access](#7-give-someone-access-to-the-admin-or-take-it-away) | The lawyer and the builder, the same day. From 13 May 2027, the club has [72 hours for a full report](DATA-RULES.md#rule-by-rule) |
 | People are missing from the list | Don't change anything in the admin | The builder, the same day. The list can be brought back, but only for 7 days |
 | The site doesn't open | Look at [Cloudflare's status page](https://www.cloudflarestatus.com) | The builder, if Cloudflare says all is well |
 | A change has a red cross | Open it and read the message. The site is as it was before | The builder, if the message doesn't help |

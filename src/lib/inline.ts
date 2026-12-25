@@ -1,10 +1,16 @@
+/** Short words as HTML, for headings, labels and table cells. */
+export const inlineHtml = (text: string): string => markUp(withLinks(text));
+
 /**
- * Short words as HTML, for headings, labels and table cells. Everything shows as it was typed, apart from
- * links to our own pages: [privacy notice](/privacy).
+ * Everything shows as it was typed, apart from email addresses, and links, which start with / for our own pages
+ * or with https:// for others: [privacy notice](/privacy).
  */
-export function inlineHtml(text: string): string {
+export function withLinks(text: string): string {
   const escaped = text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  return markUp(escaped.replace(/\[([^[\]]+)\]\((\/[\w/#-]*)\)/g, '<a href="$2">$1</a>'));
+  return escaped.replace(
+    /\[([^[\]]+)\]\((\/(?!\/)[\w/#-]*|https:\/\/[^\s"()]+)\)|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,
+    (found: string, words = found, address = `mailto:${found}`) => `<a href="${address}">${words}</a>`,
+  );
 }
 
 /** Small things every text needs, added between the tags of finished HTML. */

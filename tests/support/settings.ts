@@ -44,9 +44,9 @@ export const withCounts = { ...readyForWaitlist, 'analytics.cloudflareToken': '0
 export const whereItIs = {
   'venue.address': '1 Made-up Street, Gurugram',
   'venue.mapUrl': 'https://example.com/map',
-  'venue.hours': 'made-up hours',
+  'venue.hours': 'Every day, 3 am to 4 am',
 };
-export const givesItAway = /made-up street|example\.com\/map|made-up hours/i;
+export const givesItAway = /made-up street|example\.com\/map|3 am to 4 am|openingHours|LocalBusiness/i;
 
 /** Everything "open" needs. All of it is made up. */
 export const readyForOpen = { ...readyForWaitlist, ...whereItIs, mode: 'open', 'legal.dmRegistration': 'MADE-UP-001' };

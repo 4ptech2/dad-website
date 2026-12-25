@@ -12,7 +12,8 @@
     "build": "astro build && node scripts/check-content.mjs",
     "preview": "astro preview",
     "test:e2e": "playwright test",
-    "test:speed": "node scripts/check-speed.mjs"
+    "test:speed": "node scripts/check-speed.mjs",
+    "offline-copy": "node offline/make.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0",

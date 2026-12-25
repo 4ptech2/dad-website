@@ -10,7 +10,6 @@ const script = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=exp
 
 /** Loads the check once its place on the page is close to view. */
 export function botCheck(place: HTMLElement) {
-  const key = place.dataset.botCheck;
   let turnstile: Turnstile | undefined;
   let widget: string | undefined;
   let answered = () => {};
@@ -23,7 +22,7 @@ export function botCheck(place: HTMLElement) {
     tag.onload = () => {
       turnstile = (window as { turnstile?: Turnstile }).turnstile;
       widget = turnstile?.render(place, {
-        sitekey: key,
+        sitekey: TURNSTILE_SITE_KEY,
         theme: 'dark',
         size: 'flexible',
         // Nothing shows unless it needs a person to do something.
@@ -36,7 +35,7 @@ export function botCheck(place: HTMLElement) {
     document.head.append(tag);
   };
 
-  if (key) {
+  if (TURNSTILE_SITE_KEY) {
     new IntersectionObserver(
       (entries, observer) => {
         if (!entries.some(({ isIntersecting }) => isIntersecting)) return;

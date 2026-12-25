@@ -8,7 +8,7 @@ import { chromium, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { buildSite } from '../../tests/support/build.ts';
 import { add } from '../../tests/support/people.ts';
-import { readyForWaitlist, settings } from '../../tests/support/settings.ts';
+import { readyForOpen, readyForWaitlist, settings } from '../../tests/support/settings.ts';
 import { mediaAddress, withVideos } from '../../tests/support/videos.ts';
 import { madeUp, signIn, startWorker } from '../../tests/support/worker.ts';
 
@@ -64,7 +64,7 @@ async function photograph(page: Page, from: Locator, to: Locator, space = 18) {
 const style = `
   * { box-sizing: border-box; margin: 0; }
   body { width: ${width}px; background: #fff; color: #1f2328; font: 14px/1.5 "Liberation Sans", Arial, sans-serif; }
-  main { display: grid; gap: 14px; padding: 20px 18px 12px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px 18px 12px; }
   h1 { font-size: 20px; line-height: 1.3; }
   h2 { font-size: 15px; }
   .quiet { color: #59636e; }
@@ -99,7 +99,15 @@ const content = (name: string) => readFile(new URL(`../../src/content/${name}`, 
 const siteYaml = await content('site.yaml');
 const videosYaml = (await content('videos.yaml')).replace('seconds: null', 'seconds: 52').replace('show: false', 'show: true');
 
-/** Some lines of a real file, the way GitHub shows them. Those that start with "setting" get a ring. */
+// A club that is open, with made-up details.
+const [address, hours] = ['1 Made-up Street', 'Every day, 9 am to 5 pm'];
+const opened = { ...readyForOpen, 'venue.address': address, 'venue.hours': hours };
+const openYaml = siteYaml
+  .replace('address: null', `address: "${address}"`)
+  .replace('mapUrl: null', 'mapUrl: "https://maps.app…"')
+  .replace('hours: null', `hours: "${hours}"`);
+
+/** Some lines of a real file, the way GitHub shows them. Those that start with "setting", or a|b for two, get a ring. */
 function lines(from: string, count: number, setting: string, step: string, file = siteYaml) {
   const all = file.split('\n');
   const start = all.findIndex((line) => line.startsWith(from));
@@ -108,7 +116,7 @@ function lines(from: string, count: number, setting: string, step: string, file 
     .slice(start, start + count)
     .map((line, at) => {
       const text = line.replace(/ +#.*/, '');
-      const marked = text.trim().startsWith(setting) ? `<span data-step="${step}">${text.trim()}</span>` : text.trim();
+      const marked = new RegExp(`^(${setting})`).test(text.trim()) ? `<span data-step="${step}">${text.trim()}</span>` : text.trim();
       return `<i>${start + at + 1}</i>${/^ */.exec(text)?.[0]}${marked}`;
     })
     .join('\n');
@@ -218,6 +226,7 @@ const video = await withVideos([{ id: 'seat-fee', title: 'How the seat fee works
 const versions = {
   'pictures-waitlist': { yaml: settings({ ...readyForWaitlist, media: mediaAddress }), changes: { ...video, 'src/content/videos/seat-fee-v1.jpg': table } },
   'pictures-paused': { yaml: settings({ mode: 'paused', 'contact.email': 'hello@example.com' }), changes: {} },
+  'pictures-open': { yaml: settings(opened), changes: {} },
 };
 await Promise.all(
   Object.entries(versions).map(async ([name, { yaml, changes }]) => {
@@ -243,6 +252,22 @@ await notice.goto(paused.url);
 await notice.evaluate(() => document.fonts.ready);
 await save('paused-site', await notice.screenshot());
 await paused.stop();
+
+const open = await startWorker('pictures-open');
+const member = await newPage();
+await member.goto(open.url);
+await member.evaluate(() => document.fonts.ready);
+const facts = member.locator('#room tr');
+const place = await photograph(member, facts.nth(0), facts.nth(1), 6);
+await draw(
+  paper,
+  'opening',
+  `<div class="box"><div>src / content / <b>site.yaml</b></div><div class="lines code">${lines('venue:', 1, 'none', '2', openYaml)}\n${lines('  address:', 3, 'address|mapUrl|hours', '2', openYaml)}</div></div>
+   <b>What the site shows once it is open:</b>
+   <img alt="" src="data:image/png;base64,${place.toString('base64')}">`,
+  'The first box is a sketch. The table is from the site. The address and hours are made up.',
+);
+await open.stop();
 
 const site = await startWorker('pictures-waitlist');
 const visitor = await newPage();

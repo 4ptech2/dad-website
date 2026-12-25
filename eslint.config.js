@@ -9,7 +9,7 @@ export default defineConfig(
   js.configs.recommended,
   ts.configs.recommended,
   astro.configs.recommended,
-  { files: ['scripts/**', 'tests/**/*.mjs'], languageOptions: { globals: globals.node } },
+  { files: ['scripts/**', 'tests/**/*.mjs', 'offline/launcher/**'], languageOptions: { globals: globals.node } },
   // src/env.d.ts says what these are.
   { files: ['src/**'], languageOptions: { globals: { SITE_BUILD: 'readonly', TURNSTILE_SITE_KEY: 'readonly', SHARING_PICTURE: 'readonly', VIDEOS: 'readonly' } } },
 );

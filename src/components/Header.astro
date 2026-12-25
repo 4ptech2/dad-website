@@ -10,7 +10,7 @@ const ask = wholeSite ? (askLink(site) ?? '#contact') : null;
 ---
 
 <header>
-  {draft && <p class="draft sides">Draft for review</p>}
+  {draft && <div class="draft sides">Draft for review</div>}
   <div class="bar sides">
     <a class="name" href="/">
       <span>{first} {second}</span>{' '}<span class="rest">{rest.join(' ')}</span>

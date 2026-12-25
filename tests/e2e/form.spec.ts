@@ -224,6 +224,7 @@ test('after too many tries, it says when to come back (T8)', async ({ page }) =>
   }
   await join(page).click();
   await expect(alert(page)).toHaveText('Too many tries from this network. Wait ten minutes, or write to hello@example.com.');
+  await expect(alert(page).getByRole('link', { name: 'hello@example.com' })).toHaveAttribute('href', 'mailto:hello@example.com');
   expect(await saved()).toEqual([]);
 });
 

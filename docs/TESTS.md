@@ -24,7 +24,7 @@ The 26 tests in [section 17 of the brief](BRIEF.md#17-acceptance-tests), last ru
 | T15 | Seat-fee and rake tables match the functions in the appendix, and change when `site.yaml` changes | Passed | The sums: [fees.test.ts](../tests/unit/fees.test.ts). The finished pages with other prices: [full-site.test.ts](../tests/unit/full-site.test.ts) |
 | T16 | `waitlist` won't build without approvals. `open` won't build without a registration number, address, map and hours | Passed | [modes.test.ts](../tests/unit/modes.test.ts) |
 | T17 | `locked` and `paused` always build, and mention no poker, fees or form. The "Pause the site" workflow works from a phone | Waiting | Someone has to [press the button on a phone](SETUP.md#rehearse-the-emergency-button). The first half passes: [modes.test.ts](../tests/unit/modes.test.ts). The button works against stand-ins for GitHub and Cloudflare, even when the newest version is broken: [pause.test.ts](../tests/unit/pause.test.ts) |
-| T18 | The street address appears nowhere in the pages, page source or structured data before `open` | Passed | With the address already filled in, in every file of the finished site: [full-site.test.ts](../tests/unit/full-site.test.ts), [modes.test.ts](../tests/unit/modes.test.ts). In pages made for one person: [waitlist.test.ts](../tests/worker/waitlist.test.ts) |
+| T18 | The street address appears nowhere in the pages, page source or structured data before `open` | Passed | With the address already filled in, in every file of the finished site: [full-site.test.ts](../tests/unit/full-site.test.ts), [modes.test.ts](../tests/unit/modes.test.ts). In pages made for one person: [waitlist.test.ts](../tests/worker/waitlist.test.ts). Once the club is open it does appear, with made-up details: [full-site.test.ts](../tests/unit/full-site.test.ts) |
 | T19 | Before consent, the browser makes no request to any Meta address. After "Don't allow", still none | Passed | [cookies.spec.ts](../tests/e2e/cookies.spec.ts) |
 | T20 | `Lead` fires once per confirmed entry and carries no personal details | Passed | [cookies.spec.ts](../tests/e2e/cookies.spec.ts) |
 | T21 | Speed budgets in section 12 pass on `/` | Passed | See [the measurements](#speed): [check-speed.mjs](../scripts/check-speed.mjs) |
@@ -40,11 +40,11 @@ The home page as a waitlist site, on a simulated mid-range phone. The middle of 
 
 | Measure | Limit | As it is | With the cookie question | With two made-up videos |
 |---|---:|---:|---:|---:|
-| Largest Contentful Paint | 2.0 s | 1.30 s | 1.30 s | 1.38 s |
+| Largest Contentful Paint | 2.0 s | 1.31 s | 1.31 s | 1.39 s |
 | Cumulative Layout Shift | 0.05 | 0 | 0 | 0 |
 | Total Blocking Time | 150 ms | 0 ms | 0 ms | 0 ms |
-| Our own JavaScript | 30 KB | 9.0 KB | 12.4 KB | 10.8 KB |
-| Everything on first load | 400 KB | 131.3 KB | 136.4 KB | 136.6 KB |
+| Our own JavaScript | 30 KB | 8.7 KB | 12.1 KB | 10.5 KB |
+| Everything on first load | 400 KB | 131.1 KB | 136.4 KB | 136.3 KB |
 | The first picture | 90 KB | 11.3 KB | 11.4 KB | 11.4 KB |
 | Lighthouse: performance / accessibility / best practices / SEO | 95 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 
@@ -54,9 +54,13 @@ The tests run on a copy of the site inside Cloudflare's own software, on one com
 
 - a preview, and the sign-in in front of it
 - publishing, pausing and putting the site back up
-- the bot check, the sign-in to the admin and the hourly email
+- the sign-in to the admin, the hourly email, and the bot check with the club's own keys
 - Meta's own script, if the pixel is switched on
 - the first video, from Cloudflare's storage
+
+Cloudflare's real bot check has already been tried once, on 25 December 2026, with the test keys that Cloudflare publishes and a made-up person. The site's security rules let it load. An entry it passed was saved as usual, an entry it blocked was marked for review, and ticking its box worked at 360 px wide.
+
+GitHub's checks have run for real too. On 25 December 2026 they refused [a pull request](https://github.com/4ptech2/dad-website/pull/6) with a slip in `site.yaml`, and named the line. That is the proof that section 16 of the brief asks for in phase 0.
 
 ## Run them again
 

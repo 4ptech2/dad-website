@@ -19,6 +19,18 @@ describe('words become HTML', () => {
     expect(inlineHtml('I have read the [privacy notice](/privacy).')).toBe('I have read the <a href="/privacy">privacy notice</a>.');
   });
 
+  test('short words can hold a link to a map, or to another safe address', () => {
+    expect(inlineHtml('[Open the map](https://maps.example.com/@1,2,3z?a=1&b=2)')).toBe('<a href="https://maps.example.com/@1,2,3z?a=1&amp;b=2">Open the map</a>');
+    for (const typed of ['[x](http://example.com)', '[x](https://example.com/"y)', '[x](//example.com)']) expect(inlineHtml(typed)).toBe(typed);
+  });
+
+  test('an email address can be tapped, and the full stop after it stays outside', () => {
+    for (const render of [inlineHtml, toHtml]) {
+      expect(render('Write to hello@example.com.')).toContain('Write to <a href="mailto:hello@example.com">hello@example.com</a>.');
+    }
+    expect(inlineHtml('[Map](https://maps.example.com/a@example.com)')).toBe('<a href="https://maps.example.com/a@example.com">Map</a>');
+  });
+
   test('anything else in short words shows exactly as it was typed', () => {
     expect(inlineHtml('<b>1 & 2</b> "x"')).toBe('&lt;b&gt;1 &amp; 2&lt;/b&gt; "x"');
     expect(inlineHtml('[x](javascript:alert(1))')).toBe('[x](javascript:alert(1))');

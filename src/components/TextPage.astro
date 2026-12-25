@@ -21,13 +21,12 @@ const facts = factsFrom(site, page);
 <Page title={`${page.title}: ${site.name}`} description={words(page.description, facts)}>
   <article class="band">
     <h1>{page.title}</h1>
-    <div class="text" set:html={html(page.text, facts)} />
+    <div class="text measure" set:html={html(page.text, facts)} />
   </article>
 </Page>
 
 <style>
   .text {
-    max-width: 38rem;
     margin-top: 28px;
   }
 

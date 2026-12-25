@@ -58,11 +58,11 @@ const corrections = [
         </div>
       )}
 
-      <p class="contact">
+      <div class="contact">
         <a class="plain" href={`tel:${person.phone_e164}`}>Call</a>
         <a class="plain" href={`https://wa.me/${person.phone_e164.slice(1)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
         <a class="plain" href={`mailto:${person.email}`}>Email</a>
-      </p>
+      </div>
 
       {!toReview && (
         <div class="box">
@@ -150,11 +150,16 @@ const corrections = [
     overflow-wrap: anywhere;
   }
 
-  li > details > summary::after,
-  li > details[open] > summary::after {
+  /* Level with the name. The arrow is one corner of a square, so it sits higher once it points up. */
+  li > details > summary::after {
     position: absolute;
-    top: 24px;
+    top: 19px;
     right: 6px;
+    margin: 0;
+  }
+
+  li > details[open] > summary::after {
+    top: 24px;
     margin: 0;
   }
 

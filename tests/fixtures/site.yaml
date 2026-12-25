@@ -15,6 +15,7 @@ venue:
 
 contact:
   email: null               # needed for "waitlist"
+  person: null              # who answers questions about people's details, like "our manager". The privacy notice says so
   phone: null
   whatsapp: null            # digits only, with 91 in front
 

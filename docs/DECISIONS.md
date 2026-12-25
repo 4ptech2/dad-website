@@ -2,6 +2,56 @@
 
 Choices that differ from [the brief](BRIEF.md) or fill a gap in it, with the reason. Newest phase first.
 
+## GitHub, 25 December 2026
+
+**The repository stays public.** The owner decided this. The brief asks for a private one, because it contains legal notes (section 1). What follows from that:
+
+- **The club's address, map and hours go in only when the public may know them.** [The runbook](RUNBOOK.md#fill-them-in) says so.
+- **The checks' logs are public too.** Error messages never repeat what was typed, and GitHub blacks out secrets.
+- **Strangers can open pull requests.** GitHub keeps the secrets from those, and the workflows leave out every step that needs one.
+- **GitHub can block a failed merge for free**, once the owner switches it on.
+
+## Offline copy, 25 December 2026
+
+[OFFLINE-COPY.md](OFFLINE-COPY.md) says what it is and how to make one.
+
+**It shows the whole draft, whatever the mode.** The locked website is one screen, so a copy of that would show nothing to look at.
+
+**The form has no address to send to.** A script that refuses would not be enough: without JavaScript, the browser would send the form by itself.
+
+**The videos are left out**, once there are any. They are stored in Cloudflare, and the copy has to work without the internet.
+
+**The draft is built in a folder of its own.** Publishing takes whatever was built last, so a draft must never lie there.
+
+**The checks open the finished zip**, not the files that it is made from, because the zip is what the owner gets.
+
+**These words are mine**, and only this copy has them: "Only in this copy: the page after joining and the page for a wrong address."
+
+## Phase 5, 25 December 2026
+
+Nothing here opens the site. The mode is still `locked`, and the address, the map, the hours and the registration number are empty. Only the tests have an open club, with made-up details.
+
+### The open site
+
+**The map is a link, not a map on the page.** Google's map would bring its own scripts and cookies, so it would need the owner's agreement and a question to every visitor.
+
+**The hours are one sentence in `site.yaml`**, because people read them. Search engines get days and times, which the site reads from that sentence. When it can't, visitors still see the sentence, search engines get no hours, and `npm run check` says so. It never guesses.
+
+**Search engines are told that the club is a "LocalBusiness".** Their list of types has "Casino" too, but the brief keeps that word off the site.
+
+**One privacy notice covers the waitlist and applications.** Each entry keeps the number of the notice that the person saw, so the same number has to mean the same words.
+
+### Personal data
+
+Section 3.5 is checked against the published rules in [DATA-RULES.md](DATA-RULES.md), a page for the lawyer. One rule may not fit how the site deletes people. Nothing about deleting has changed until the lawyer answers.
+
+### Words that are not in the brief
+
+The lawyer should see these with the rest:
+
+- on the open site: "Open the map" and "For members only."
+- in the privacy notice: who answers questions about people's details, that we need their number or email address to find them, and how many days we take
+
 ## Phase 4, 25 December 2026
 
 ### Videos
@@ -135,7 +185,7 @@ The lawyer should see these with the rest: "We have your application", "We’ll 
 
 **Each build says who it is for.** `SITE_BUILD` is `public`, `preview` or `offline`. The public build follows the mode. The other two always show the whole site, with a "Draft for review" line, open questions in orange and `noindex`. Any other value stops the build.
 
-**Pages the public shouldn't see are not built at all.** In `locked`, the public build holds one screen and the 404 page. Nobody can reach a draft by guessing its address, because it isn't there.
+**Pages the public shouldn't see are not built at all.** In `locked`, the public build holds one screen and the 404 page. Nobody can reach a draft by guessing its address, because it isn't there. That is why the pages are in `src/views` and `src/routes`, and not in `src/pages` as in section 11.3: Astro always builds everything in that folder.
 
 **The privacy notice in `paused` has no links to other pages**, since those are gone. It reads nothing from the other content files, so a slip in one of them can't hold up a pause. Tests cover this.
 
@@ -179,7 +229,7 @@ The lawyer should see these with the rest: "We have your application", "We’ll 
 
 **Speed is measured on a local copy of the built site, not on the preview.** On the preview, the test would only see the sign-in page. Each figure is the middle of three runs.
 
-**Pull requests can't be blocked yet.** GitHub offers that for private repositories only on a paid plan. Publishing waits for the same checks, so a failed one can't reach the public site. [SETUP.md](SETUP.md) has the steps for when the plan changes.
+**A failed pull request can still be merged**, until the owner switches that off: [SETUP.md](SETUP.md#github) has the steps. Publishing waits for the same checks, so a failed one can't reach the public site.
 
 ### Previews and publishing
 

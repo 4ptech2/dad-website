@@ -5,6 +5,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { parse } from 'yaml';
+import { ours } from '../../offline/copy.ts';
+import { openingHours } from '../../src/lib/opening-hours.ts';
 import { statuses, statusName } from '../../src/lib/statuses.ts';
 
 const project = fileURLToPath(new URL('../../', import.meta.url));
@@ -54,22 +56,37 @@ test.each(guides)('every picture in %s is there, and is described', (guide) => {
 
 test.each(guides)('every link in %s to this project on GitHub opens something that exists', (guide) => {
   for (const { text, target } of links(guide).filter(({ target }) => target.startsWith(onGitHub))) {
-    const [, kind, path = ''] = /^(actions\/workflows|edit\/main)\/(.+)$/.exec(target.slice(onGitHub.length)) ?? [];
+    const [, kind, path = ''] = /^(actions\/workflows|edit\/main|pull)\/(.+)$/.exec(target.slice(onGitHub.length)) ?? [];
     if (kind === 'actions/workflows') {
       const { name, on } = workflow(path);
       expect(text).toBe(name);
       expect(on === 'workflow_dispatch' || Object.keys(on).includes('workflow_dispatch'), `${path} has a Run workflow button`).toBe(true);
     } else if (kind === 'edit/main') {
       expect(existsSync(join(project, path)), path).toBe(true);
+    } else if (kind === 'pull') {
+      expect(path).toMatch(/^\d+$/); // GitHub keeps every pull request, also a closed one
     } else {
       expect(['pulls', 'pulls?q=is%3Apr+is%3Amerged', 'actions']).toContain(target.slice(onGitHub.length));
     }
   }
 });
 
+test('the first page people see on GitHub leads to every guide', () => {
+  const targets = [...read('README.md').matchAll(/\]\(docs\/([\w-]+\.md)(?:#([\w-]+))?\)/g)];
+  expect([...new Set(targets.map(([, file]) => file))].sort()).toEqual(guides);
+  for (const [, file = '', part] of targets) if (part) expect(anchors(file)).toContain(part);
+});
+
 test('the runbook has a chapter for everything the brief asks for', () => {
   const chapters = [...prose('RUNBOOK.md').matchAll(/^## (\d+)\. /gm)].map(([, number]) => Number(number));
   expect(chapters).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+});
+
+test('the setup guide has the hearing to wait for, and the note for ad review word for word', () => {
+  const brief = read('docs/BRIEF.md');
+  const note = /note ready for ad review: "([^"]+)"/.exec(brief)?.[1];
+  const hearing = /Outcome of the (.+?) hearing checked/.exec(brief)?.[1];
+  for (const needed of [note, hearing]) expect(prose('SETUP.md')).toContain(needed);
 });
 
 test('every button the runbook names in the admin is there', () => {
@@ -86,6 +103,14 @@ test('the runbook asks for videos that the checks accept', () => {
     expect(asked).toContain(limit);
     expect(check, limit).toContain(limit);
   }
+});
+
+test('the runbook shows how to write the hours, and search engines can read every example', () => {
+  const [, given = ''] = /hours: "(.+)"/.exec(read('docs/RUNBOOK.md')) ?? [];
+  const inText = [...chapter('3.').matchAll(/`([^`]+)`/g)].map(([, text = '']) => text).filter((text) => /day/i.test(text));
+  const examples = [given, ...inText];
+  expect(examples.length).toBeGreaterThan(1);
+  for (const example of examples) expect(openingHours(example), example).not.toBeNull();
 });
 
 test('the runbook quotes the tick box that brings the site back', () => {
@@ -138,6 +163,22 @@ test('the commands in the runbook find someone who was deleted by accident, and 
   expect(ask('admin_events')).toEqual([{ at: '2027-03-01T09:41:00.000Z', actor: 'admin@example.com', application_id: dev[1] }]);
   const copied = ask('FROM applications', { MOMENT: '2027-03-01T09:40:30Z', application_id: dev[1]! });
   expect(copied.map(({ id }) => id).sort()).toEqual([asha, ...dev]);
+});
+
+test('the message about the offline copy names what is in the zip', () => {
+  const guide = read('docs/OFFLINE-COPY.md');
+  const [, message = ''] = /^```text\n(.+?)^```$/ms.exec(guide) ?? [];
+  expect(message).toContain(`/raw/downloads/downloads/${ours.slug}-Offline-v3-05-01-2027.zip\nThis is version 3, built 05-01-2027.`);
+  expect(message).toContain(`Delete the old ${ours.slug}-Offline folder.`);
+  expect(message).toContain(`Double-click Start ${ours.name} (Windows).`);
+  expect(message).toContain(`type localhost:${ours.port}.`);
+  expect(guide).toContain('This offline copy can’t save entries.');
+
+  const { scripts } = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+  for (const [, name = ''] of guide.matchAll(/npm run ([\w:-]+)/g)) expect(Object.keys(scripts)).toContain(name);
+  const files = [...guide.matchAll(/`(offline\/[\w./-]+)`/g)].map(([, file = '']) => file);
+  expect(files.length).toBeGreaterThan(5);
+  for (const file of files) expect(existsSync(join(project, file)), file).toBe(true);
 });
 
 test('the table of tests has every test in the brief, word for word, and names one that covers it', () => {

@@ -72,6 +72,9 @@ jobs:
         run: |
           npx playwright install --with-deps --only-shell chromium
           npm run test:e2e
+      # Only to see that it still works. docs/OFFLINE-COPY.md says how one is made for the owner.
+      - name: Make an offline copy, and open it
+        run: npm run offline-copy -- 1
       - name: Speed budgets
         run: npm run test:speed
 
