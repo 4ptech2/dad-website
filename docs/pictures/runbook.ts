@@ -9,14 +9,17 @@ import sharp from 'sharp';
 import { buildSite } from '../../tests/support/build.ts';
 import { add } from '../../tests/support/people.ts';
 import { readyForWaitlist, settings } from '../../tests/support/settings.ts';
+import { mediaAddress, withVideos } from '../../tests/support/videos.ts';
 import { madeUp, signIn, startWorker } from '../../tests/support/worker.ts';
 
 const width = 360;
 
-/** Draws a ring around something, with the number of the step that uses it. */
+/** Draws one ring around everything given, with the number of the step that uses it. */
 const ring = (target: Locator, step: string) =>
-  target.evaluate((element, number) => {
-    const { left, top, width, height } = element.getBoundingClientRect();
+  target.evaluateAll((elements, number) => {
+    const boxes = elements.map((element) => element.getBoundingClientRect());
+    const [left, top] = [Math.min(...boxes.map((box) => box.left)), Math.min(...boxes.map((box) => box.top))];
+    const [width, height] = [Math.max(...boxes.map((box) => box.right)) - left, Math.max(...boxes.map((box) => box.bottom)) - top];
     const mark = document.body.appendChild(document.createElement('div'));
     Object.assign(mark.style, {
       position: 'absolute',
@@ -33,7 +36,7 @@ const ring = (target: Locator, step: string) =>
     badge.textContent = number;
     Object.assign(badge.style, {
       position: 'absolute',
-      top: '-15px',
+      [elements.length > 1 ? 'bottom' : 'top']: '-15px', // away from the line above, which is part of the step too
       right: '-11px',
       width: '24px',
       height: '24px',
@@ -92,13 +95,15 @@ const style = `
   .sketch { color: #59636e; font-size: 11.5px; }
   img { display: block; width: 100%; border-radius: 8px; }`;
 
-const siteYaml = await readFile(new URL('../../src/content/site.yaml', import.meta.url), 'utf8');
+const content = (name: string) => readFile(new URL(`../../src/content/${name}`, import.meta.url), 'utf8');
+const siteYaml = await content('site.yaml');
+const videosYaml = (await content('videos.yaml')).replace('seconds: null', 'seconds: 52').replace('show: false', 'show: true');
 
-/** Some lines of the real site.yaml, the way GitHub shows them. One setting gets a ring. */
-function lines(from: string, count: number, setting: string, step: string) {
-  const all = siteYaml.split('\n');
+/** Some lines of a real file, the way GitHub shows them. Those that start with "setting" get a ring. */
+function lines(from: string, count: number, setting: string, step: string, file = siteYaml) {
+  const all = file.split('\n');
   const start = all.findIndex((line) => line.startsWith(from));
-  if (start < 0) throw new Error(`site.yaml has no line that starts with ${from}`);
+  if (start < 0) throw new Error(`No line starts with ${from}`);
   return all
     .slice(start, start + count)
     .map((line, at) => {
@@ -151,6 +156,23 @@ const sketches = {
       <div><span class="button green" data-step="6">Merge pull request</span></div>
     </div>`,
 
+  'video-upload': `
+    <div><span class="blue">R2 Object Storage</span> / <b>meridian-nine-media</b></div>
+    <div class="box">
+      <div class="row"><b>Objects</b><span class="button strong" data-step="1">Upload</span></div>
+      <div class="quiet">&#9633; &nbsp; Objects</div>
+      <div>&#9633; &nbsp; <span class="blue">seat-fee-v1.mp4</span></div>
+    </div>`,
+
+  'video-files': `
+    <h1>Add a video <span class="quiet">#14</span></h1>
+    <div class="stack apart"><span class="quiet"><b>owner</b> wants to merge 1 commit into <code>main</code> from</span><code data-step="3">4ptech2-patch-1</code></div>
+    <div class="box">
+      <div class="row"><span>src / content / <b>videos</b></span><span class="button">Add file &#9662;</span></div>
+      <div class="menu"><span data-step="4">Upload files</span></div>
+      <div class="stack"><span>seat-fee-v1.jpg</span><span>seat-fee-v1.vtt</span><span class="button green">Commit changes</span></div>
+    </div>`,
+
   access: `
     <h1>Edit policy</h1>
     <div class="stack"><b>Action</b><span class="field">Allow</span></div>
@@ -185,17 +207,21 @@ const sketches = {
 async function draw(page: Page, name: string, body: string, note = 'A sketch. The real screen may look a little different.') {
   await page.setContent(`<!doctype html><meta charset="utf-8"><title>${name}</title><style>${style}</style><main>${body}<p class="sketch">${note}</p></main>`);
   await page.evaluate(() => document.fonts.ready);
-  for (const target of await page.locator('[data-step]').all()) await ring(target, (await target.getAttribute('data-step')) ?? '');
+  const steps = await page.locator('[data-step]').evaluateAll((all) => all.map((each) => each.getAttribute('data-step') ?? ''));
+  for (const step of new Set(steps)) await ring(page.locator(`[data-step="${step}"]`), step);
   await save(name, await page.locator('body').screenshot());
 }
 
+// Our own drawing of a table stands in for the video's still picture.
+const table = await sharp(fileURLToPath(new URL('../../src/assets/hero-phone-1170.avif', import.meta.url))).resize(1080, 1350, { position: 'right' }).jpeg().toBuffer();
+const video = await withVideos([{ id: 'seat-fee', title: 'How the seat fee works', seconds: 52 }]);
 const versions = {
-  'pictures-waitlist': settings(readyForWaitlist),
-  'pictures-paused': settings({ mode: 'paused', 'contact.email': 'hello@example.com' }),
+  'pictures-waitlist': { yaml: settings({ ...readyForWaitlist, media: mediaAddress }), changes: { ...video, 'src/content/videos/seat-fee-v1.jpg': table } },
+  'pictures-paused': { yaml: settings({ mode: 'paused', 'contact.email': 'hello@example.com' }), changes: {} },
 };
 await Promise.all(
-  Object.entries(versions).map(async ([name, yaml]) => {
-    const { ok, log } = await buildSite(name, yaml, 'public', {}, madeUp);
+  Object.entries(versions).map(async ([name, { yaml, changes }]) => {
+    const { ok, log } = await buildSite(name, yaml, 'public', changes, madeUp);
     if (!ok) throw new Error(log);
   }),
 );
@@ -231,6 +257,19 @@ await draw(
    <b>What that one number changes on the page:</b>
    <img alt="" src="data:image/png;base64,${prices.toString('base64')}">`,
   'The first box is a sketch. The table is from the site.',
+);
+
+const slot = visitor.locator('#videos figure');
+await slot.scrollIntoViewIfNeeded();
+await visitor.waitForLoadState('networkidle');
+const onTheSite = await photograph(visitor, slot, slot, 14);
+await draw(
+  paper,
+  'video-show',
+  `<div class="box"><div>src / content / <b>videos.yaml</b></div><div class="lines code">${lines('- id: seat-fee', 7, 's', '2', videosYaml)}</div></div>
+   <b>How the video looks on the site:</b>
+   <img alt="" src="data:image/png;base64,${onTheSite.toString('base64')}">`,
+  'The first box is a sketch. The video’s place is from the site.',
 );
 
 await add(

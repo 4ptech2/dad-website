@@ -137,6 +137,21 @@ Cloudflare can count visits. It uses no cookies and can't recognise anyone, so v
      cloudflareToken: "the token"
    ```
 
+### Show videos
+
+The videos are stored in Cloudflare, at an address of their own. This needs your domain in the same Cloudflare account.
+
+1. In Cloudflare, open [**Storage & databases** > **R2** > **Overview**](https://dash.cloudflare.com/?to=/:account/r2/overview) and follow the steps to switch it on. The first 10 GB are free, but Cloudflare asks how you would pay for more.
+2. Select **Create bucket**. Name it `meridian-nine-media`, and leave **Location** on **Automatic**.
+3. In that bucket, open **Settings**. Under **Custom Domains**, select **Add**. Type `media.` and then your domain, such as `media.example.com`. Select **Continue**, then **Connect Domain**. After a few minutes it says **Active**.
+4. Put that address in `site.yaml`, with `https://` in front:
+
+   ```yaml
+   media: https://media.example.com
+   ```
+
+From then on, [the runbook](RUNBOOK.md#2-add-or-replace-a-video) says how to add each video.
+
 ## See the first preview
 
 Open a pull request, or press **Re-run all jobs** on one that is already open. A few minutes later, a comment on it shows the preview address. Open it in a private window: you should be asked to sign in before you see anything.
@@ -159,4 +174,5 @@ Open a pull request, or press **Re-run all jobs** on one that is already open. A
 | [Cloudflare Zero Trust](https://www.cloudflare.com/teams-pricing/) | Free for up to 50 people | The sign-in for previews and for the admin |
 | [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/plans/) | Free | The bot check on the form |
 | [Cloudflare Email Service](https://developers.cloudflare.com/email-service/platform/pricing/) | Free for email to addresses you have verified | The hourly email to the owner. Writing to applicants needs the US$5 plan |
+| [Cloudflare R2](https://developers.cloudflare.com/r2/pricing/) | Free up to 10 GB, one million uploads and 10 million downloads a month | The videos. A phone downloads a video in several pieces, and each piece counts |
 | [GitHub](https://github.com/pricing) | Free, or US$4 a month | Paid: blocking merges in a private repository. Choose Pro for a personal account, or Team (per person) for an organisation the LLP owns, which is what section 18 asks for |

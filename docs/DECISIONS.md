@@ -2,6 +2,30 @@
 
 Choices that differ from [the brief](BRIEF.md) or fill a gap in it, with the reason. Newest phase first.
 
+## Phase 4, 25 December 2026
+
+### Videos
+
+**Only the video itself is stored in Cloudflare.** Its still picture and captions are in `src/content/videos`, because section 3 covers their words too. There, the checks can read the captions before anyone sees them.
+
+**A locked or paused site publishes nothing of a video**, not even captions that nobody links to. They talk about poker.
+
+**The still picture may be a `.jpg`.** Section 10 asks for an AVIF of 60 KB or less, which few video programs can make. The site makes it by itself.
+
+**One large button covers the still picture.** After a tap, the browser's own controls take over. Without it, a tap on the picture does nothing in Chrome until the video has loaded, and people would have to find a small triangle in a corner.
+
+**Captions are on from the first tap.** Many people watch without sound. Anyone who switches them off keeps them off.
+
+**GitHub looks inside every video before it goes online**: H.264 and AAC, 4 to 5, 10 MB or less, the length that `videos.yaml` says, and a file that starts to play at once. iPhones often save videos in a format that many Android phones can't play, and nobody would notice on an iPhone.
+
+**The offline copy has no videos**, because they are on the internet.
+
+**M9 is not built.** Section 3.4 asks for both approvals first, and `approvals.m9` is empty.
+
+### Words that are not in the brief
+
+The lawyer should see these with the rest: "Watch how it works", "The video didn’t load. Check your connection, then tap it again.", and the names of the two videos.
+
 ## Phase 3, 25 December 2026
 
 ### Pausing

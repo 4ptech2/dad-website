@@ -1,10 +1,10 @@
-# The videos on the home page. Nothing shows until a video's files exist and "show" is true.
-# "seconds" is the length of the finished video, so fill it in when the file arrives.
+# The videos on the home page, in this order. docs/RUNBOOK.md says how to add one, in chapter 2.
+# Nothing shows until "show" is true. "seconds" is the length of the finished video.
 
 - id: seat-fee
   title: How the seat fee works
   file: seat-fee-v1.mp4
-  poster: seat-fee-v1.avif
+  poster: seat-fee-v1.jpg
   captions: seat-fee-v1.vtt
   seconds: null
   show: false
@@ -12,7 +12,7 @@
 - id: first-visit
   title: Your first visit
   file: first-visit-v1.mp4
-  poster: first-visit-v1.avif
+  poster: first-visit-v1.jpg
   captions: first-visit-v1.vtt
   seconds: null
   show: false

@@ -28,6 +28,7 @@ Chapters 1 to 4 use these steps. They are easier on a computer than on a phone.
    | [faq.yaml](https://github.com/4ptech2/dad-website/edit/main/src/content/faq.yaml) | The questions and answers |
    | [home.yaml](https://github.com/4ptech2/dad-website/edit/main/src/content/home.yaml) | The words on the home page |
    | [form.yaml](https://github.com/4ptech2/dad-website/edit/main/src/content/form.yaml) | The words of the form |
+   | [videos.yaml](https://github.com/4ptech2/dad-website/edit/main/src/content/videos.yaml) | The videos on the home page |
 
 2. Change only the words or numbers you came for. Leave the spaces at the start of each line as they are.
 3. Select **Commit changes...**. In the box that opens, choose **Create a new branch for this commit and start a pull request**.
@@ -111,7 +112,57 @@ If anything is still missing, the checks fail and list it. They also stop at a q
 
 ## 2. Add or replace a video
 
-The site has no videos yet. This chapter comes with the first one.
+A video needs three files, and they go to two places:
+
+| File | What it is | Where it goes |
+|---|---|---|
+| `seat-fee-v1.mp4` | The video | Cloudflare |
+| `seat-fee-v1.jpg` | The still picture people see before they tap | GitHub |
+| `seat-fee-v1.vtt` | The captions | GitHub |
+
+### What to ask for
+
+Give this list to whoever makes the video. The checks look at most of it, and say what to change.
+
+| | Ask for |
+|---|---|
+| Length | 45 to 60 seconds |
+| Shape | Upright, 4 wide to 5 high. Everything important stays inside the middle square |
+| Video | An `.mp4` file, 720 × 900, H.264 with AAC sound, 10 MB or less, saved for the web ("fast start") |
+| Still picture | A real moment from the video, 1080 × 1350, as a `.jpg` |
+| Captions | A `.vtt` file with every word that is spoken |
+| File names | Small letters, digits and dashes, with a number at the end: `seat-fee-v1` |
+| What it says | The same limits as the site and the ads. Nothing about winning or earning, no "play now", no casino words, and no claim that the club is licensed |
+| The room | Until the real one exists, "Concept image" stands on the screen whenever a drawn one shows |
+| Music | Only music the club may use online and in ads |
+
+### Put a video on the site
+
+Show the finished video to the lawyer first. From step 1 on, anyone who has its address can watch it.
+
+1. Open [the storage in Cloudflare](https://dash.cloudflare.com/?to=/:account/r2/overview) and select `meridian-nine-media`. Select **Upload**, and drop in the `.mp4` file. (Nothing there yet? [Set it up](SETUP.md#show-videos) once.)
+
+   <img src="pictures/video-upload.png" width="360" alt="The storage called meridian-nine-media in Cloudflare, with a ring around the Upload button (step 1). The list below it holds seat-fee-v1.mp4.">
+
+2. [Change the file](#how-to-change-a-file) `videos.yaml`, as far as **Create pull request**. Fill in how many `seconds:` the video lasts, and change `show:` to `true`. The names have to be exactly those of your files. The checks fail for now, because the other two files are still missing.
+
+   <img src="pictures/video-show.png" width="360" alt="The lines seconds: 52 and show: true in videos.yaml have a ring around them (step 2). Below is the video on the site: a still picture with a large round button, its name and its length.">
+
+3. Under the title of the pull request, select the name of your branch, such as `4ptech2-patch-1`. Then open the folders `src`, `content` and `videos`.
+4. Select **Add file**, then **Upload files**. Drop in the still picture and the captions, and select **Commit changes**.
+
+   <img src="pictures/video-files.png" width="360" alt="The pull request with a ring around the name of the branch (step 3). Below it is the folder videos, with Add file and Upload files (step 4), and the green Commit changes button.">
+
+5. Go back to **Pull requests** and open yours. When the new preview is ready, watch the video there on a phone: the picture, the sound and the captions.
+6. Select **Merge pull request**, then **Confirm merge**.
+
+### Replace a video, or take it off
+
+**To replace one**, give the new files the next number, such as `seat-fee-v2`. Follow the steps above, and change all three names in step 2. Never use an old name again: phones go on showing the old file.
+
+**To take one off**, [change the file](#how-to-change-a-file) `videos.yaml` and set `show:` to `false`. Anyone who kept its address can still watch it. To stop that too, open `meridian-nine-media` in Cloudflare, tick the file and select **Delete**. Copies can live on for a few hours. If the site can't wait ten minutes, [pause it](#pause-the-site-from-your-phone).
+
+**To add another one**, copy the lines of the last video in `videos.yaml` to the end of the file. Give the copy its own `id:`, `title:` and file names.
 
 ## 3. Add the address, map link and hours
 

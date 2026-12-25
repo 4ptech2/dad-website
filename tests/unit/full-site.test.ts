@@ -18,7 +18,7 @@ beforeAll(async () => {
     ['waitlist', settings({ ...readyForWaitlist, ...whereItIs, media: mediaAddress }), 'public', await withVideos([{ show: false }])],
     ['other-prices', settings({ ...readyForWaitlist, 'seatFee.amount': 900, 'seatFee.minutes': 60, 'rakeComparison.percent': 4, 'features.rakeExample': true }), 'public'],
     ['open', settings({ ...readyForOpen, media: mediaAddress }), 'public', await withVideos([{}, { show: false }, {}])],
-    ['draft', settings(), 'preview'],
+    ['draft', settings({ media: mediaAddress }), 'preview', await withVideos([{}])],
     ['counted', settings(withCounts), 'public'],
   ];
   await Promise.all(
@@ -319,6 +319,11 @@ describe('the public site once open', () => {
 describe('the draft the club looks at', () => {
   test('has every page, while the public site is still locked', () => {
     expect(pagesIn(builds.draft)).toEqual(everyPage);
+  });
+
+  test('shows a new video, and may load it, so that someone can watch it before it goes online', () => {
+    expect(page(builds.draft, 'index.html').querySelectorAll('#videos video').map((video) => video.getAttribute('src'))).toEqual([`${mediaAddress}/made-up-1-v1.mp4`]);
+    expect(builds.draft?.files._headers).toContain(`media-src 'self' ${mediaAddress};`);
   });
 
   test('says on every page that it is a draft, and keeps search engines away', () => {

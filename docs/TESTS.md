@@ -31,22 +31,22 @@ The 26 tests in [section 17 of the brief](BRIEF.md#17-acceptance-tests), last ru
 | T22 | An automated accessibility check finds nothing on any page. A keyboard-only run through the form succeeds | Passed | Every page in every mode, at five widths: [every-page.spec.ts](../tests/e2e/every-page.spec.ts). The form: [form.spec.ts](../tests/e2e/form.spec.ts). The admin too: [admin.spec.ts](../tests/e2e/admin.spec.ts) |
 | T23 | The content check finds no open markers and no banned phrases in a public mode | Passed | Today's real words, built as a public site: [full-site.test.ts](../tests/unit/full-site.test.ts). A page with either stops the build: [check-content.test.ts](../tests/unit/check-content.test.ts). So does [a question for the lawyer](DECISIONS.md#words) |
 | T24 | The form works inside WhatsApp and Instagram on a real Android phone and a real iPhone | Waiting | Needs both phones, and a preview address |
-| T25 | Videos play with sound and captions on a real iPhone, and load nothing before the tap | Waiting | Needs an iPhone and the video files |
+| T25 | Videos play with sound and captions on a real iPhone, and load nothing before the tap | Waiting | Needs an iPhone and the video files. In a browser on a computer, a made-up video does all of it: [videos.spec.ts](../tests/e2e/videos.spec.ts) |
 | T26 | A deleted test database is restored from a restore point | Waiting | Needs the Cloudflare account: it is [step 8 in SETUP.md](SETUP.md#before-the-waitlist-opens). Against a stand-in for Cloudflare, 13 made-up people were deleted, brought back and compared: [restore-test.test.ts](../tests/unit/restore-test.test.ts) |
 
 ## Speed
 
 The home page as a waitlist site, on a simulated mid-range phone. The middle of three runs, on 25 December 2026.
 
-| Measure | Limit | Without Meta's pixel | With the cookie question |
-|---|---:|---:|---:|
-| Largest Contentful Paint | 2.0 s | 1.31 s | 1.30 s |
-| Cumulative Layout Shift | 0.05 | 0 | 0 |
-| Total Blocking Time | 150 ms | 0 ms | 0 ms |
-| Our own JavaScript | 30 KB | 9.0 KB | 12.4 KB |
-| Everything on first load | 400 KB | 131.0 KB | 136.4 KB |
-| The first picture | 90 KB | 11.3 KB | 11.4 KB |
-| Lighthouse: performance / accessibility / best practices / SEO | 95 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| Measure | Limit | As it is | With the cookie question | With two made-up videos |
+|---|---:|---:|---:|---:|
+| Largest Contentful Paint | 2.0 s | 1.30 s | 1.30 s | 1.38 s |
+| Cumulative Layout Shift | 0.05 | 0 | 0 | 0 |
+| Total Blocking Time | 150 ms | 0 ms | 0 ms | 0 ms |
+| Our own JavaScript | 30 KB | 9.0 KB | 12.4 KB | 10.8 KB |
+| Everything on first load | 400 KB | 131.3 KB | 136.4 KB | 136.6 KB |
+| The first picture | 90 KB | 11.3 KB | 11.4 KB | 11.4 KB |
+| Lighthouse: performance / accessibility / best practices / SEO | 95 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 
 ## What only the real accounts can show
 
@@ -56,6 +56,7 @@ The tests run on a copy of the site inside Cloudflare's own software, on one com
 - publishing, pausing and putting the site back up
 - the bot check, the sign-in to the admin and the hourly email
 - Meta's own script, if the pixel is switched on
+- the first video, from Cloudflare's storage
 
 ## Run them again
 
