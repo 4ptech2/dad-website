@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<title>Meridian Nine new look</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#14110e;--deep:#0e241a;--card:#1f1a15;--line:#4a3e2e;--ink:#f4ecdd;--soft:#c0b49f;--gold:#d6af72;--on:#17110a;--head:'M9 Display',Georgia,serif;--body:'Anek Latin',system-ui,sans-serif;--r:3px;--rc:5px}
+
+/* ---------- this page ---------- */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+html:has(dialog[open]){overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body);overflow-x:clip}
+img,svg{display:block;max-width:100%}
+img{height:auto}
+svg:not([fill]){fill:currentColor}
+h1,h2,h3,p,ol,ul,dl,dd,fieldset,figure{margin:0;padding:0;border:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.h{font-family:var(--head);font-weight:400;line-height:1.12;text-wrap:balance}
+.wrap{max-width:1200px;margin-inline:auto;padding-inline:max(16px,4vw)}
+.soft{color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:4px 26px;border:0;border-radius:var(--r);background:var(--gold);color:var(--on);font:600 17px/1.2 var(--body);text-decoration:none}
+.intro{padding-block:36px 22px}
+.intro .h{font-size:clamp(34px,6vw,54px)}
+.intro p{max-width:58ch;margin-top:12px;text-wrap:pretty}
+.seg{display:none;width:max-content;margin-bottom:14px;border:1px solid var(--line);border-radius:99px;padding:3px}
+.seg label{position:relative;padding:8px 18px;border-radius:99px;font-size:16px}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--gold);color:var(--on);font-weight:600}
+.seg label:has(:focus-visible),.ans:has(:focus-visible){outline:3px solid var(--gold);outline-offset:3px}
+.frame{position:relative;height:736px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--bg);margin-inline:auto}
+.cover{position:absolute;inset:0;width:100%;border:0;background:linear-gradient(transparent 88%,var(--bg))}
+.open{display:flex;margin:16px auto 0;min-width:min(100%,390px)}
+.note{padding-block:52px 0}
+.note h2{font-size:clamp(27px,4vw,38px);margin-bottom:14px}
+.note h2+p{max-width:62ch;margin:-4px 0 16px;color:var(--soft)}
+.list{display:grid}
+.list div{padding:14px 0;border-top:1px solid var(--line)}
+.list dt{font-size:19px;font-weight:600}
+.list dd{color:var(--soft);text-wrap:pretty}
+.plan{list-style:none;border-top:1px solid var(--line)}
+.plan li{padding:14px 0;border-bottom:1px solid var(--line);color:var(--soft);text-wrap:pretty}
+.plan b{color:var(--ink);font-weight:600}
+.ask{margin-top:56px;background:var(--deep)}
+.ask .wrap{padding-block:44px 48px}
+.ask legend{padding:0;font:400 clamp(30px,5vw,44px)/1.12 var(--head);margin-bottom:18px}
+.ans{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:center;min-height:56px;padding:10px 14px;margin-top:10px;border:1px solid var(--line);border-radius:var(--rc);cursor:pointer;font-size:18px}
+.ans input{accent-color:var(--gold);width:22px;height:22px;margin:0}
+.ans:has(:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 11%,transparent);box-shadow:inset 0 0 0 1px var(--gold)}
+textarea{display:block;width:100%;min-height:104px;margin-top:10px;padding:12px 14px;border:1px solid var(--soft);border-radius:var(--rc);background:var(--bg);font-size:17px;resize:vertical}
+.ask .btn{margin-top:20px}
+.ask pre{margin:16px 0 0;padding:16px;border-radius:var(--rc);background:var(--bg);font:16px/1.5 var(--body);white-space:pre-wrap;overflow-wrap:anywhere}
+.ask pre:empty{display:none}
+#said{margin-top:12px}
+.keep{padding-block:28px 48px;color:var(--soft)}.keep p{max-width:70ch}
+@media(min-width:860px){
+  .seg{display:flex}
+  .frame{height:900px}
+  .frame[data-view=phone]{width:392px}
+  .list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
+  .ask fieldset{max-width:760px}
+}
+
+.logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+.logos figure{display:flex;flex-direction:column;gap:8px;margin:0}
+.logos figure:nth-child(-n+2){grid-column:1/-1}
+.logos .tile{display:grid;place-items:center;align-content:center;gap:8px;min-height:190px;padding:28px 20px;border:1px solid var(--line);border-radius:var(--rc);background:var(--deep);color:var(--gold)}
+.logos .paper{background:#fff;color:#0e241a}
+.logos .phone{background:linear-gradient(#3b4a5a,#6b7480);color:#fff}
+.logos .bar{background:#dfe1e5;color:#202124}
+.logos .tile>svg{width:min(100%,250px)}
+.logos .phone svg{width:64px;border-radius:15px}
+.logos .phone span{font-size:13px;line-height:1.2}
+.logos .bar span{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;background:#fff;font-size:14px;line-height:1.2;white-space:nowrap}
+.logos .bar svg{width:16px;flex:none}
+.logos figcaption{color:var(--soft);font-size:16px;line-height:1.35}
+.logos+p{max-width:62ch;margin-top:18px;color:var(--soft);text-wrap:pretty}
+@media(min-width:860px){.logos{grid-template-columns:3fr 3fr 2fr 2fr}.logos figure:nth-child(-n+2){grid-column:auto}.logos .tile{min-height:250px}}
+
+/* ---------- the whole page, full screen ---------- */
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog::backdrop{background:#000}
+.roll{height:100%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:64px}
+.tray{position:absolute;inset:auto 0 0;display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#000}
+.tray button{min-height:48px;padding:0 28px;border:0;border-radius:8px;background:#fff;color:#000;font-weight:600}
+
+/* ---------- the sketch of the home page ---------- */
+.site{container:site/inline-size;position:relative;background:var(--bg);font:400 17px/1.5 var(--body)}
+.site .h2{font-size:32px}
+.site .a{background:none;border:0;padding:0;text-align:left;color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px;text-decoration-thickness:1px}
+.pad{padding:52px 20px}
+.top{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:6px;height:64px;margin-bottom:-64px;padding:0 8px 0 14px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:36px;height:36px;color:var(--gold);flex:none}
+.brand span{font:400 clamp(12.5px,3.9cqi,17px)/1.1 var(--head);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.top .btn{min-height:44px;padding:4px 14px;font-size:16px}
+.top .long,.top nav{display:none}
+.menu summary{list-style:none;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary svg{width:26px}
+.menu div{position:absolute;inset:64px 0 auto;padding:8px 20px 20px;background:var(--bg);border-block:1px solid var(--line)}
+.menu div button{display:block;width:100%;min-height:52px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:400 22px var(--head)}
+.hero{position:relative;padding-top:26px}                                                     /* the header hides this strip, so it never covers the lamp */
+.pic{position:relative;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.chip{position:absolute;font-size:13px;line-height:1;padding:6px 9px;border-radius:99px;background:#0009;color:#fff}
+.pic .chip{right:12px}
+/* The picture gives way on a short screen, so the button stays on it. The people stay in view either way. */
+.hero .pic{height:clamp(330px,100svh - 330px,min(127cqi,524px))}
+.hero .pic img{object-position:50% calc(60% + 12.3cqi)}
+.hero .pic .wide{display:none}
+.hero .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 68%,color-mix(in srgb,var(--bg) 66%,transparent) 84%,var(--bg) 99%)}
+.hero .chip{bottom:96px;z-index:1}
+.say{position:relative;margin-top:-84px;padding:0 20px 36px}
+.say .h{font-size:39px}
+.say p{margin:12px 0 20px;font-size:18px;text-wrap:pretty}
+.say .btn{width:100%}
+.say .ages{margin:14px 0 0;font-size:16px;color:var(--soft)}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 20px;border-top:1px solid var(--line)}
+.nums div{padding:16px 0;border-bottom:1px solid var(--line)}
+.nums div:nth-child(even){padding-left:18px;border-left:1px solid var(--line)}
+.nums b{display:block;font:400 40px/1.1 var(--head);color:var(--gold)}
+.nums span{color:var(--soft)}
+.fee{margin-top:52px}
+.fee,.visit{background:var(--deep);box-shadow:inset 0 1px var(--gold),inset 0 5px var(--deep),inset 0 6px color-mix(in srgb,var(--gold) 45%,transparent)}
+.price{display:flex;align-items:baseline;gap:14px;margin:22px 0 20px}
+.price b{font:400 76px/1 var(--head);color:var(--gold)}
+.price span{font-size:18px;line-height:1.3}
+.rows{border-top:1px solid var(--line)}
+.rows div{display:grid;grid-template-columns:110px minmax(0,1fr) 58px;gap:10px;align-items:center;min-height:52px;border-bottom:1px solid var(--line)}
+.rows i{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.rows u{height:18px;border-radius:3px;background:var(--gold)}
+.rows b{text-align:right;font-weight:600;font-size:19px;font-variant-numeric:tabular-nums}
+.fee .same{margin-top:14px;color:var(--soft);text-wrap:pretty}
+.vid{position:relative;margin-top:36px;overflow:hidden;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:var(--rc);background:#0b0907}
+.vid img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.vid .chip{top:12px;right:12px}
+.vid figcaption{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 14px;align-items:center;padding:84px 18px 18px;background:linear-gradient(transparent,#0b0907d9 52%,#0b0907f2)}
+.vid figcaption svg{grid-row:1/span 2;width:56px;height:56px;color:var(--gold)}
+.vid b{font:400 24px/1.15 var(--head);align-self:end}
+.vid span{color:var(--ink);font-size:16px;align-self:start;line-height:1.4}
+.vid .chip{line-height:1;font-size:13px;color:#fff}
+.pot{margin-top:40px}
+.pot h3{font-size:24px;margin-bottom:14px}
+.pot>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pot>div>div{padding:16px;border:1px solid var(--line);border-radius:var(--rc);background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.pot>div>div:first-child{border-color:var(--gold)}
+.pot b{display:block;font:400 38px/1.15 var(--head)}
+.pot div:first-child b{color:var(--gold)}
+.pot span{display:block;font-size:16px;line-height:1.35;color:var(--soft);text-wrap:balance}
+.club .pic{aspect-ratio:4/3.1}
+.club .pic .chip{bottom:12px}
+.club .txt{padding:28px 20px 52px}
+.club .txt>p{margin:12px 0 20px;font-size:18px}
+.facts div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.facts dt{color:var(--soft)}
+.join{padding-top:0;display:grid;gap:56px}
+.form{padding:28px 18px 24px;border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:var(--rc);background:var(--card)}
+.form .h{font-size:32px}
+.form p{color:var(--soft);margin:6px 0 18px}
+.form .in{display:grid;gap:16px}
+.form .in span{font-weight:500;line-height:1.35}
+.form .in i{display:block;height:52px;margin-top:6px;border:1px solid color-mix(in srgb,var(--soft) 65%,transparent);border-radius:var(--rc);background:var(--bg)}
+.form .tick{display:grid;grid-template-columns:22px 1fr;gap:12px;margin-top:16px;font-size:16px;line-height:1.4}
+.form .tick::before{content:"";width:22px;height:22px;border:1px solid var(--soft);border-radius:4px;background:var(--bg)}
+.form .btn{width:100%;margin-top:18px}
+.steps{list-style:none;margin-top:20px;border-top:1px solid var(--line)}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:18px 0;border-bottom:1px solid var(--line)}
+.steps b{font-weight:600;font-size:19px;line-height:1.3;align-self:center}
+.steps i{grid-row:1/span 2;font:400 40px/1 var(--head);color:var(--gold)}
+.steps span{grid-column:2;color:var(--soft);line-height:1.45}
+.visit .vid{margin-top:22px}
+.cards{display:grid;margin-top:24px;border-top:1px solid var(--line)}
+.cards div{display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px 18px;padding:20px 0;border-bottom:1px solid var(--line)}
+.cards svg{grid-row:1/span 2;width:38px;height:38px;color:var(--gold);margin-top:3px}
+.cards b{font-size:20px;font-weight:600}
+.cards span{color:var(--soft)}
+.qa{margin-top:16px;border-top:1px solid var(--line)}
+.qa details{border-bottom:1px solid var(--line)}
+.qa summary{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:14px;align-items:center;min-height:60px;padding:10px 0;font-size:18px;font-weight:500;cursor:pointer;list-style:none}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"";width:11px;height:11px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-5px auto 0}
+.qa [open] summary::after{transform:rotate(225deg);margin-top:5px}
+.qa p{padding:0 30px 18px 0;color:var(--soft)}
+.qa .all{display:inline-block;padding:18px 0 4px}
+.law{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:24px 20px;border-block:1px solid var(--line)}
+.law svg{width:32px;color:var(--gold)}
+.last{position:relative;text-align:center}
+.last img{width:100%;aspect-ratio:1/.86;object-fit:cover;object-position:50% 60%;-webkit-mask:linear-gradient(transparent,#000 14% 86%,transparent);mask:linear-gradient(transparent,#000 14% 86%,transparent)}
+.last .sign{position:relative}
+.last .chip{right:12px;top:22px}
+.last .txt{padding:4px 20px 52px}
+.last p{color:var(--soft);margin:14px 0 0;font-size:16px}
+.last .btn{margin-top:20px;width:100%}
+.foot{display:grid;gap:26px;padding:36px 20px 40px;border-top:1px solid var(--line);font-size:16px}
+.foot .brand span{font-size:16px}
+.foot p{color:var(--soft);margin-top:12px}
+.foot b{display:block;font-weight:600;margin-bottom:4px}
+.site .foot .a{display:block;min-height:44px;padding:9px 0;color:var(--soft)}
+.foot .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@container site (min-width:700px) and (max-width:999.98px){
+  .pad{padding-inline:7cqi}.say,.club .txt{padding-inline:7cqi}.nums{margin-inline:7cqi}.law,.foot{padding-inline:7cqi}
+  .last .btn{width:auto;min-width:300px}
+  .say .btn{width:auto;min-width:300px}.say .h{font-size:54px;max-width:12em}.site .h2{font-size:42px}
+  .vid,.form{max-width:560px}
+}
+@container site (min-width:1000px){
+  .pad{padding:88px max(48px,calc(50cqi - 620px))}
+  .site .h2{font-size:46px}
+  .top{height:76px;margin-bottom:-76px;padding:0 max(48px,calc(50cqi - 620px));gap:28px}
+  .top nav{display:flex;gap:clamp(14px,2cqi,26px);white-space:nowrap}
+  .top nav button{border:0;background:none;padding:10px 0;font-size:16.5px}
+  .top .long{display:inline}.top .short,.menu{display:none}
+  .top .btn{padding:4px 20px}
+  .brand svg{width:44px;height:44px}
+  .hero{display:grid;align-items:center;min-height:clamp(760px,54cqi,1020px);padding:112px max(48px,calc(50cqi - 620px)) 56px}
+  .hero .pic{position:absolute;inset:46px 0 0;height:auto}
+  .hero .pic .tall{display:none}.hero .pic .wide{display:block}
+  .hero .pic img{object-position:100% 0}
+  .hero .pic::after{background:linear-gradient(transparent 72%,var(--bg) 99.5%),linear-gradient(90deg,color-mix(in srgb,var(--bg) 92%,transparent) 8%,color-mix(in srgb,var(--bg) 66%,transparent) 30%,transparent 50%)}
+  .hero .chip{bottom:44px;right:48px}
+  .say{margin:0;padding:0;max-width:min(41cqi,540px)}
+  .say .h{font-size:clamp(50px,5cqi,66px)}
+  .say p{max-width:44ch;margin:18px 0 28px;font-size:20px}
+  .say .btn{width:auto;min-height:56px;padding-inline:34px;font-size:18px}
+  .say .ages{margin-top:18px}
+  .nums{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 max(48px,calc(50cqi - 620px));border-bottom:1px solid var(--line)}
+  .nums div,.nums div:nth-child(even){padding:26px 0 26px 26px;border-bottom:0;border-left:1px solid var(--line)}
+  .nums div:first-child{padding-left:0;border-left:0}
+  .nums b{font-size:52px}
+  .nums span{font-size:18px}
+  .fee{display:grid;grid-template:'a v' auto 'b v' 1fr 'p p' auto/minmax(0,1fr) minmax(0,400px);column-gap:72px;margin-top:88px}
+  .fee .one{grid-area:a}.fee .two{grid-area:b}.fee .vid{grid-area:v;margin:0;align-self:start}.pot{grid-area:p}
+  .price{margin:28px 0 24px}
+  .price b{font-size:112px}
+  .price span{font-size:22px}
+  .rows div{grid-template-columns:132px minmax(0,1fr) 76px;min-height:58px;font-size:18px}
+  .rows u{height:22px}
+  .pot{margin-top:56px;padding-top:44px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);column-gap:72px;align-items:center}
+  .pot h3{font-size:32px;margin:0}
+  .pot b{font-size:50px}
+  .pot>div>div{padding:22px 24px}
+  .club{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+  .club .pic{aspect-ratio:auto;min-height:640px}
+  .club .pic img{position:absolute;inset:0}
+  .club .txt{padding:72px max(48px,calc(50cqi - 620px)) 72px 48px;align-self:center}
+  .join{grid-template-columns:minmax(0,1fr) minmax(0,470px);gap:72px;padding-top:88px;align-items:start}
+  .join .form{grid-column:2;grid-row:1;padding:34px 32px 32px}
+  .join .how{grid-column:1;grid-row:1}
+  .form .h{font-size:36px}
+  .steps{margin-top:28px}
+  .steps li{grid-template-columns:64px minmax(0,1fr);padding:24px 0}
+  .steps i{font-size:52px}
+  .steps b{font-size:21px}
+  .visit{display:grid;grid-template:'v a' auto 'v b' 1fr/minmax(0,400px) minmax(0,1fr);column-gap:72px}
+  .visit .h2{grid-area:a}.visit .vid{grid-area:v;margin:0;align-self:start}.visit .cards{grid-area:b;align-self:start;margin-top:32px}
+  .cards div{padding:26px 0;grid-template-columns:44px minmax(0,1fr);gap:4px 22px}
+  .cards svg{width:44px;height:44px}
+  .cards b{font-size:22px}
+  .cards span{font-size:18px}
+  .vid figcaption{padding:96px 22px 22px}
+  .faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:48px}
+  .qa{margin-top:0}
+  .law{grid-template-columns:40px minmax(0,1fr);padding:30px max(48px,calc(50cqi - 620px));align-items:center}
+  .last{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;text-align:left}
+  .last img{aspect-ratio:auto;height:560px;-webkit-mask:linear-gradient(90deg,#000 70%,transparent);mask:linear-gradient(90deg,#000 70%,transparent)}
+  .last .chip{right:auto;left:max(48px,calc(50cqi - 620px))}
+  .last .txt{padding:48px max(48px,calc(50cqi - 620px)) 48px 48px}
+  .last .btn{width:auto}
+  .foot{grid-template-columns:minmax(0,5fr) minmax(0,6fr);padding:52px max(48px,calc(50cqi - 620px)) 56px}
+}
+@media(prefers-reduced-motion:no-preference){.roll{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" fill="currentColor">
+<symbol id="m" viewBox="0 0 128 128"><path d="M64 4C64 43.8 64 83.6 64 123.4M63.7 5C62 34 39.75 106.75 62.83 93M63.4 6C60 34 15.5 113.5 62.45 92.5M63.1 7C58 34 -8.75 120.25 62.08 92M62.8 8C56 34 -33 127 61.7 91.5M61.7 95C61.2 111 56 120.5 46 123.4M64.3 5C66 34 88.25 106.75 65.17 93M64.6 6C68 34 112.5 113.5 65.55 92.5M64.9 7C70 34 136.75 120.25 65.92 92M65.2 8C72 34 161 127 66.3 91.5M66.3 95C66.8 111 72 120.5 82 123.4M46 123.4C58 123.4 70 123.4 82 123.4" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<defs><g id="tall"><g transform="translate(-64 -166)"><path d="M64 4C64 43.8 64 83.6 64 123.4M63.7 5C62 34 39.75 106.75 62.83 93M63.4 6C60 34 15.5 113.5 62.45 92.5M63.1 7C58 34 -8.75 120.25 62.08 92M62.8 8C56 34 -33 127 61.7 91.5M61.7 95C61.2 111 56 120.5 46 123.4M64.3 5C66 34 88.25 106.75 65.17 93M64.6 6C68 34 112.5 113.5 65.55 92.5M64.9 7C70 34 136.75 120.25 65.92 92M65.2 8C72 34 161 127 66.3 91.5M66.3 95C66.8 111 72 120.5 82 123.4M46 123.4C58 123.4 70 123.4 82 123.4" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-151.35 -0.07Q-151.16 -0.33 -150.93 -0.85Q-150.7 -1.38 -150.56 -2.17Q-150.38 -3.34 -150.16 -4.79Q-149.93 -6.24 -149.69 -7.84Q-149.45 -9.43 -149.21 -11.1Q-148.97 -12.77 -148.75 -14.39Q-148.52 -16 -148.32 -17.51Q-148.11 -19.01 -147.94 -20.25Q-147.78 -21.5 -147.67 -22.42Q-147.56 -23.34 -147.51 -23.81H-145.4L-134.96 -4.28L-124.6 -23.81H-123.02L-120.3 -4.08Q-120.18 -3.15 -120.05 -2.49Q-119.92 -1.83 -119.79 -1.35Q-119.65 -0.88 -119.53 -0.57Q-119.4 -0.27 -119.29 -0.07V0H-123.47V-0.07Q-123.39 -0.25 -123.31 -0.66Q-123.24 -1.08 -123.24 -1.66Q-123.24 -1.88 -123.26 -2.1Q-123.27 -2.32 -123.31 -2.59L-125.41 -18.49L-135.21 -0.07L-136.35 -0.2L-146.22 -18.66Q-146.8 -14.73 -147.23 -11.39Q-147.41 -9.96 -147.59 -8.54Q-147.78 -7.12 -147.92 -5.89Q-148.06 -4.67 -148.14 -3.73Q-148.22 -2.79 -148.22 -2.34Q-148.22 -1.78 -148.19 -1.34Q-148.16 -0.91 -148.12 -0.61Q-148.07 -0.27 -148.02 0H-151.35ZM-110.79 -23.81Q-108.72 -23.81 -106.67 -23.82Q-104.62 -23.84 -102.91 -23.86Q-101.2 -23.89 -99.98 -23.94Q-98.77 -23.99 -98.34 -24.07L-99.15 -21.86Q-99.7 -22.01 -100.43 -22.13Q-101.06 -22.23 -101.97 -22.32Q-102.87 -22.41 -104.05 -22.41Q-104.45 -22.41 -105.01 -22.39Q-105.56 -22.36 -106.08 -22.33Q-106.67 -22.3 -107.29 -22.26V-13.2Q-105.58 -13.21 -104.2 -13.3Q-102.82 -13.38 -101.86 -13.46Q-100.73 -13.56 -99.87 -13.7L-100.38 -11.29Q-101.53 -11.44 -102.72 -11.57Q-103.75 -11.69 -104.97 -11.78Q-106.18 -11.87 -107.29 -11.87V-1.46Q-105.33 -1.46 -103.69 -1.63Q-102.04 -1.79 -100.81 -2.01Q-99.39 -2.24 -98.21 -2.56L-98.69 0.13Q-98.89 0.12 -99.29 0.1Q-99.69 0.08 -100.18 0.07Q-100.67 0.05 -101.2 0.04Q-101.74 0.03 -102.23 0.02Q-102.71 0.02 -103.08 0.01Q-103.45 0 -103.62 0H-110.79V-0.07Q-110.69 -0.42 -110.6 -0.93Q-110.51 -1.44 -110.44 -2.21Q-110.38 -2.97 -110.34 -4.03Q-110.31 -5.08 -110.31 -6.49V-17.3Q-110.31 -18.71 -110.34 -19.76Q-110.38 -20.82 -110.44 -21.59Q-110.51 -22.36 -110.6 -22.88Q-110.69 -23.39 -110.79 -23.74V-23.81ZM-85.86 -6.49Q-85.86 -5.08 -85.82 -4.03Q-85.78 -2.97 -85.72 -2.21Q-85.66 -1.44 -85.57 -0.93Q-85.48 -0.42 -85.38 -0.07V0H-89.36V-0.07Q-89.26 -0.42 -89.17 -0.93Q-89.08 -1.44 -89.02 -2.21Q-88.97 -2.97 -88.92 -4.02Q-88.88 -5.06 -88.88 -6.49V-17.3Q-88.88 -18.71 -88.92 -19.76Q-88.97 -20.82 -89.02 -21.58Q-89.08 -22.35 -89.17 -22.87Q-89.26 -23.39 -89.36 -23.74V-23.81L-88.67 -23.74Q-88.35 -23.71 -87.96 -23.7Q-87.57 -23.69 -87.16 -23.69Q-86.51 -23.69 -85.4 -23.85Q-84.3 -24.01 -82.59 -24.01Q-81 -24.01 -79.64 -23.57Q-78.29 -23.14 -77.29 -22.31Q-76.3 -21.48 -75.74 -20.28Q-75.19 -19.08 -75.19 -17.55Q-75.19 -16.35 -75.49 -15.33Q-75.8 -14.31 -76.36 -13.48Q-76.91 -12.65 -77.69 -12.01Q-78.47 -11.37 -79.44 -10.94L-73.61 -2.76Q-73.18 -2.14 -72.8 -1.69Q-72.43 -1.25 -72.09 -0.92Q-71.75 -0.6 -71.43 -0.39Q-71.12 -0.18 -70.79 -0.07V0H-75.58Q-75.63 -0.32 -75.91 -0.84Q-76.18 -1.36 -76.55 -1.88L-82.42 -10.16Q-82.81 -10.13 -83.19 -10.1Q-83.57 -10.08 -83.97 -10.08Q-84.43 -10.08 -84.91 -10.11Q-85.38 -10.14 -85.86 -10.23ZM-85.86 -11.52Q-85.41 -11.42 -84.95 -11.38Q-84.48 -11.34 -84.05 -11.34Q-82.81 -11.34 -81.78 -11.71Q-80.75 -12.09 -80.03 -12.85Q-79.3 -13.61 -78.91 -14.75Q-78.51 -15.89 -78.51 -17.42Q-78.51 -18.66 -78.79 -19.67Q-79.07 -20.69 -79.63 -21.39Q-80.18 -22.1 -81.03 -22.49Q-81.88 -22.88 -83.01 -22.88Q-84.15 -22.88 -84.83 -22.76Q-85.51 -22.64 -85.86 -22.51ZM-64.37 -0.07Q-64.27 -0.42 -64.18 -0.93Q-64.1 -1.44 -64.03 -2.21Q-63.97 -2.97 -63.94 -4.03Q-63.9 -5.08 -63.9 -6.49V-17.3Q-63.9 -18.71 -63.94 -19.76Q-63.97 -20.82 -64.03 -21.59Q-64.1 -22.36 -64.18 -22.88Q-64.27 -23.39 -64.37 -23.74V-23.81H-60.4V-23.74Q-60.5 -23.39 -60.59 -22.88Q-60.68 -22.36 -60.74 -21.59Q-60.8 -20.82 -60.84 -19.76Q-60.88 -18.71 -60.88 -17.3V-6.49Q-60.88 -5.08 -60.84 -4.03Q-60.8 -2.97 -60.74 -2.21Q-60.68 -1.44 -60.59 -0.93Q-60.5 -0.42 -60.4 -0.07V0H-64.37ZM-47.11 -22.38Q-47.14 -20.52 -47.17 -18.78Q-47.19 -18.03 -47.2 -17.25Q-47.21 -16.47 -47.21 -15.71Q-47.22 -14.96 -47.23 -14.27Q-47.24 -13.58 -47.24 -13.05Q-47.24 -11.94 -47.22 -10.36Q-47.21 -8.78 -47.18 -7.12Q-47.16 -5.46 -47.11 -3.93Q-47.06 -2.41 -46.99 -1.39Q-46.76 -1.36 -46.37 -1.32Q-45.98 -1.28 -45.55 -1.25Q-45.11 -1.23 -44.7 -1.21Q-44.28 -1.2 -44 -1.2Q-42.84 -1.2 -41.62 -1.35Q-40.4 -1.51 -39.26 -1.94Q-38.12 -2.37 -37.12 -3.13Q-36.12 -3.88 -35.36 -5.08Q-34.6 -6.28 -34.17 -7.96Q-33.74 -9.65 -33.74 -11.94Q-33.74 -14.48 -34.36 -16.46Q-34.97 -18.44 -36.16 -19.81Q-37.34 -21.17 -39.1 -21.87Q-40.85 -22.58 -43.12 -22.58Q-43.57 -22.58 -44.13 -22.55Q-44.7 -22.53 -45.25 -22.5Q-45.81 -22.48 -46.3 -22.44Q-46.79 -22.4 -47.11 -22.38ZM-50.74 -23.87Q-50.36 -23.86 -50.03 -23.84Q-49.75 -23.82 -49.45 -23.81Q-49.15 -23.81 -48.97 -23.81Q-48.65 -23.81 -47.91 -23.84Q-47.17 -23.87 -46.23 -23.91Q-45.28 -23.94 -44.26 -23.97Q-43.24 -24.01 -42.34 -24.01Q-39.93 -24.01 -37.76 -23.41Q-35.58 -22.81 -33.94 -21.45Q-32.3 -20.09 -31.33 -17.88Q-30.37 -15.67 -30.37 -12.45Q-30.37 -10.14 -30.88 -8.3Q-31.38 -6.46 -32.3 -5.05Q-33.21 -3.64 -34.48 -2.63Q-35.75 -1.63 -37.29 -0.98Q-38.82 -0.33 -40.56 -0.03Q-42.31 0.27 -44.17 0.27Q-44.83 0.27 -45.77 0.22Q-46.71 0.18 -47.65 0.13Q-48.6 0.08 -49.44 0.04Q-50.28 0 -50.74 0V-0.07Q-50.64 -0.42 -50.55 -0.93Q-50.46 -1.44 -50.39 -2.21Q-50.33 -2.97 -50.29 -4.03Q-50.26 -5.08 -50.26 -6.49V-17.3Q-50.26 -18.71 -50.29 -19.78Q-50.33 -20.85 -50.39 -21.62Q-50.46 -22.4 -50.55 -22.93Q-50.64 -23.46 -50.74 -23.81ZM-21.56 -0.07Q-21.46 -0.42 -21.38 -0.93Q-21.3 -1.44 -21.23 -2.21Q-21.16 -2.97 -21.13 -4.03Q-21.1 -5.08 -21.1 -6.49V-17.3Q-21.1 -18.71 -21.13 -19.76Q-21.16 -20.82 -21.23 -21.59Q-21.3 -22.36 -21.38 -22.88Q-21.46 -23.39 -21.56 -23.74V-23.81H-17.59V-23.74Q-17.69 -23.39 -17.78 -22.88Q-17.88 -22.36 -17.93 -21.59Q-17.99 -20.82 -18.03 -19.76Q-18.07 -18.71 -18.07 -17.3V-6.49Q-18.07 -5.08 -18.03 -4.03Q-17.99 -2.97 -17.93 -2.21Q-17.88 -1.44 -17.78 -0.93Q-17.69 -0.42 -17.59 -0.07V0H-21.56ZM8.53 0V-0.07Q8.57 -0.15 8.58 -0.32Q8.6 -0.48 8.6 -0.61Q8.6 -1.13 8.46 -1.75Q8.32 -2.37 7.92 -3.3L5.91 -7.82Q4.98 -7.85 3.44 -7.85Q1.89 -7.85 0.1 -7.85Q-1.21 -7.85 -2.43 -7.85Q-3.65 -7.85 -4.63 -7.82L-6.54 -3.44Q-6.79 -2.82 -7.07 -2.09Q-7.35 -1.36 -7.35 -0.61Q-7.35 -0.4 -7.32 -0.26Q-7.29 -0.12 -7.25 -0.07V0H-10.64V-0.07Q-10.34 -0.38 -9.89 -1.19Q-9.45 -1.99 -8.92 -3.2L0.6 -24.3H1.93L10.94 -4.02Q11.26 -3.3 11.6 -2.63Q11.94 -1.96 12.24 -1.43Q12.53 -0.9 12.77 -0.53Q13 -0.17 13.08 -0.07V0ZM-2.22 -9.28Q-1.26 -9.28 -0.25 -9.29Q0.76 -9.3 1.73 -9.31Q2.71 -9.31 3.6 -9.32Q4.5 -9.33 5.23 -9.35L0.56 -19.89L-4.02 -9.28ZM20.81 -23.81 37.91 -5.61V-17.3Q37.91 -18.71 37.88 -19.76Q37.85 -20.82 37.78 -21.59Q37.71 -22.36 37.62 -22.88Q37.53 -23.39 37.43 -23.74V-23.81H40.39V-23.74Q40.29 -23.39 40.2 -22.88Q40.12 -22.36 40.05 -21.59Q39.99 -20.82 39.96 -19.76Q39.92 -18.71 39.92 -17.3V0.33H39.34L22.24 -17.85V-6.49Q22.24 -5.08 22.27 -4.03Q22.31 -2.97 22.37 -2.21Q22.44 -1.44 22.52 -0.93Q22.61 -0.42 22.71 -0.07V0H19.75V-0.07Q19.85 -0.42 19.94 -0.93Q20.03 -1.44 20.1 -2.21Q20.17 -2.97 20.2 -4.03Q20.23 -5.08 20.23 -6.49V-17.3Q20.23 -18.71 20.2 -19.76Q20.17 -20.82 20.1 -21.59Q20.03 -22.36 19.94 -22.88Q19.85 -23.39 19.75 -23.74V-23.81ZM65.65 -23.81 82.74 -5.61V-17.3Q82.74 -18.71 82.71 -19.76Q82.68 -20.82 82.61 -21.59Q82.55 -22.36 82.45 -22.88Q82.36 -23.39 82.26 -23.74V-23.81H85.22V-23.74Q85.12 -23.39 85.04 -22.88Q84.95 -22.36 84.89 -21.59Q84.82 -20.82 84.79 -19.76Q84.75 -18.71 84.75 -17.3V0.33H84.17L67.07 -17.85V-6.49Q67.07 -5.08 67.11 -4.03Q67.14 -2.97 67.21 -2.21Q67.27 -1.44 67.36 -0.93Q67.44 -0.42 67.54 -0.07V0H64.58V-0.07Q64.68 -0.42 64.77 -0.93Q64.86 -1.44 64.93 -2.21Q65 -2.97 65.03 -4.03Q65.06 -5.08 65.06 -6.49V-17.3Q65.06 -18.71 65.03 -19.76Q65 -20.82 64.93 -21.59Q64.86 -22.36 64.77 -22.88Q64.68 -23.39 64.58 -23.74V-23.81ZM94.74 -0.07Q94.84 -0.42 94.93 -0.93Q95.01 -1.44 95.08 -2.21Q95.14 -2.97 95.17 -4.03Q95.21 -5.08 95.21 -6.49V-17.3Q95.21 -18.71 95.17 -19.76Q95.14 -20.82 95.08 -21.59Q95.01 -22.36 94.93 -22.88Q94.84 -23.39 94.74 -23.74V-23.81H98.71V-23.74Q98.61 -23.39 98.52 -22.88Q98.43 -22.36 98.37 -21.59Q98.31 -20.82 98.27 -19.76Q98.23 -18.71 98.23 -17.3V-6.49Q98.23 -5.08 98.27 -4.03Q98.31 -2.97 98.37 -2.21Q98.43 -1.44 98.52 -0.93Q98.61 -0.42 98.71 -0.07V0H94.74ZM109.3 -23.81 126.4 -5.61V-17.3Q126.4 -18.71 126.36 -19.76Q126.33 -20.82 126.26 -21.59Q126.2 -22.36 126.11 -22.88Q126.02 -23.39 125.92 -23.74V-23.81H128.87V-23.74Q128.77 -23.39 128.69 -22.88Q128.61 -22.36 128.54 -21.59Q128.47 -20.82 128.44 -19.76Q128.41 -18.71 128.41 -17.3V0.33H127.83L110.73 -17.85V-6.49Q110.73 -5.08 110.76 -4.03Q110.79 -2.97 110.86 -2.21Q110.92 -1.44 111.01 -0.93Q111.09 -0.42 111.19 -0.07V0H108.24V-0.07Q108.34 -0.42 108.43 -0.93Q108.52 -1.44 108.58 -2.21Q108.65 -2.97 108.68 -4.03Q108.72 -5.08 108.72 -6.49V-17.3Q108.72 -18.71 108.68 -19.76Q108.65 -20.82 108.58 -21.59Q108.52 -22.36 108.43 -22.88Q108.34 -23.39 108.24 -23.74V-23.81ZM138.25 -23.81Q140.32 -23.81 142.37 -23.82Q144.42 -23.84 146.13 -23.86Q147.84 -23.89 149.05 -23.94Q150.27 -23.99 150.7 -24.07L149.88 -21.86Q149.34 -22.01 148.61 -22.13Q147.98 -22.23 147.07 -22.32Q146.17 -22.41 144.99 -22.41Q144.59 -22.41 144.03 -22.39Q143.48 -22.36 142.96 -22.33Q142.36 -22.3 141.75 -22.26V-13.2Q143.46 -13.21 144.84 -13.3Q146.22 -13.38 147.18 -13.46Q148.31 -13.56 149.17 -13.7L148.66 -11.29Q147.51 -11.44 146.31 -11.57Q145.29 -11.69 144.07 -11.78Q142.86 -11.87 141.75 -11.87V-1.46Q143.71 -1.46 145.35 -1.63Q147 -1.79 148.22 -2.01Q149.65 -2.24 150.83 -2.56L150.35 0.13Q150.15 0.12 149.75 0.1Q149.35 0.08 148.86 0.07Q148.37 0.05 147.83 0.04Q147.29 0.03 146.81 0.02Q146.33 0.02 145.96 0.01Q145.58 0 145.42 0H138.25V-0.07Q138.35 -0.42 138.44 -0.93Q138.53 -1.44 138.6 -2.21Q138.66 -2.97 138.69 -4.03Q138.73 -5.08 138.73 -6.49V-17.3Q138.73 -18.71 138.69 -19.76Q138.66 -20.82 138.6 -21.59Q138.53 -22.36 138.44 -22.88Q138.35 -23.39 138.25 -23.74V-23.81ZM-71.5 27.97Q-71.42 27.86 -71.32 27.64Q-71.22 27.41 -71.17 27.07Q-71.09 26.58 -70.99 25.96Q-70.9 25.34 -70.8 24.66Q-70.69 23.98 -70.59 23.27Q-70.49 22.56 -70.39 21.87Q-70.3 21.17 -70.21 20.53Q-70.12 19.89 -70.05 19.36Q-69.98 18.83 -69.93 18.44Q-69.89 18.05 -69.86 17.85H-68.97L-64.51 26.17L-60.09 17.85H-59.42L-58.26 26.26Q-58.21 26.65 -58.15 26.94Q-58.1 27.22 -58.04 27.42Q-57.98 27.62 -57.93 27.76Q-57.88 27.89 -57.83 27.97V28H-59.61V27.97Q-59.58 27.89 -59.55 27.72Q-59.51 27.54 -59.51 27.29Q-59.51 27.2 -59.52 27.1Q-59.53 27.01 -59.54 26.9L-60.44 20.11L-64.62 27.97L-65.11 27.92L-69.31 20.04Q-69.56 21.72 -69.74 23.14Q-69.82 23.75 -69.9 24.36Q-69.98 24.96 -70.04 25.49Q-70.1 26.01 -70.13 26.41Q-70.17 26.81 -70.17 27Q-70.17 27.24 -70.15 27.43Q-70.14 27.61 -70.13 27.74Q-70.1 27.89 -70.08 28H-71.5ZM-50.08 27.97Q-50.04 27.82 -50 27.6Q-49.97 27.38 -49.94 27.06Q-49.91 26.73 -49.9 26.28Q-49.88 25.83 -49.88 25.23V20.62Q-49.88 20.02 -49.9 19.57Q-49.91 19.12 -49.94 18.79Q-49.97 18.46 -50 18.24Q-50.04 18.02 -50.08 17.88V17.85H-48.39V17.88Q-48.43 18.02 -48.47 18.24Q-48.51 18.46 -48.53 18.79Q-48.56 19.12 -48.58 19.57Q-48.59 20.02 -48.59 20.62V25.23Q-48.59 25.83 -48.58 26.28Q-48.56 26.73 -48.53 27.06Q-48.51 27.38 -48.47 27.6Q-48.43 27.82 -48.39 27.97V28H-50.08ZM-39.81 17.85 -32.52 25.61V20.62Q-32.52 20.02 -32.54 19.57Q-32.55 19.12 -32.58 18.79Q-32.61 18.46 -32.65 18.24Q-32.68 18.02 -32.73 17.88V17.85H-31.47V17.88Q-31.51 18.02 -31.54 18.24Q-31.58 18.46 -31.61 18.79Q-31.64 19.12 -31.65 19.57Q-31.66 20.02 -31.66 20.62V28.14H-31.91L-39.21 20.39V25.23Q-39.21 25.83 -39.19 26.28Q-39.18 26.73 -39.15 27.06Q-39.12 27.38 -39.08 27.6Q-39.05 27.82 -39.01 27.97V28H-40.27V27.97Q-40.22 27.82 -40.19 27.6Q-40.15 27.38 -40.12 27.06Q-40.09 26.73 -40.08 26.28Q-40.06 25.83 -40.06 25.23V20.62Q-40.06 20.02 -40.08 19.57Q-40.09 19.12 -40.12 18.79Q-40.15 18.46 -40.19 18.24Q-40.22 18.02 -40.27 17.88V17.85ZM-21.86 18.46Q-21.87 19.25 -21.89 19.99Q-21.89 20.31 -21.9 20.64Q-21.9 20.98 -21.9 21.3Q-21.91 21.62 -21.91 21.91Q-21.91 22.21 -21.91 22.44Q-21.91 22.91 -21.91 23.58Q-21.9 24.25 -21.89 24.96Q-21.88 25.67 -21.86 26.32Q-21.84 26.97 -21.81 27.41Q-21.71 27.42 -21.54 27.44Q-21.38 27.45 -21.19 27.47Q-21.01 27.48 -20.83 27.48Q-20.65 27.49 -20.53 27.49Q-20.04 27.49 -19.52 27.42Q-19 27.36 -18.51 27.17Q-18.03 26.99 -17.6 26.67Q-17.17 26.34 -16.85 25.83Q-16.53 25.32 -16.34 24.61Q-16.16 23.89 -16.16 22.91Q-16.16 21.83 -16.42 20.98Q-16.68 20.13 -17.19 19.55Q-17.69 18.97 -18.44 18.67Q-19.19 18.37 -20.16 18.37Q-20.35 18.37 -20.59 18.38Q-20.83 18.39 -21.07 18.4Q-21.31 18.41 -21.51 18.43Q-21.72 18.45 -21.86 18.46ZM-23.41 17.82Q-23.25 17.83 -23.1 17.83Q-22.98 17.84 -22.86 17.84Q-22.73 17.85 -22.65 17.85Q-22.52 17.85 -22.2 17.83Q-21.89 17.82 -21.48 17.8Q-21.08 17.79 -20.64 17.78Q-20.21 17.76 -19.83 17.76Q-18.8 17.76 -17.87 18.02Q-16.94 18.27 -16.24 18.85Q-15.54 19.43 -15.13 20.37Q-14.72 21.32 -14.72 22.69Q-14.72 23.67 -14.94 24.46Q-15.15 25.25 -15.54 25.85Q-15.93 26.45 -16.47 26.88Q-17.02 27.31 -17.67 27.58Q-18.32 27.86 -19.07 27.99Q-19.81 28.11 -20.6 28.11Q-20.89 28.11 -21.29 28.1Q-21.69 28.08 -22.09 28.06Q-22.5 28.04 -22.85 28.02Q-23.21 28 -23.41 28V27.97Q-23.37 27.82 -23.33 27.6Q-23.29 27.38 -23.26 27.06Q-23.23 26.73 -23.22 26.28Q-23.2 25.83 -23.2 25.23V20.62Q-23.2 20.02 -23.22 19.56Q-23.23 19.11 -23.26 18.78Q-23.29 18.45 -23.33 18.22Q-23.37 18 -23.41 17.85ZM-2.73 19.46H-2.89Q-2.95 19.3 -3.07 19.09Q-3.19 18.89 -3.4 18.71Q-3.6 18.53 -3.88 18.41Q-4.17 18.29 -4.56 18.29Q-4.91 18.29 -5.18 18.39Q-5.45 18.5 -5.63 18.69Q-5.81 18.88 -5.9 19.14Q-5.99 19.4 -5.99 19.72Q-5.99 20.23 -5.7 20.7Q-5.42 21.16 -4.98 21.61Q-4.55 22.07 -4.05 22.52Q-3.55 22.97 -3.12 23.46Q-2.68 23.95 -2.4 24.48Q-2.11 25.02 -2.11 25.64Q-2.11 26.1 -2.27 26.56Q-2.43 27.02 -2.76 27.39Q-3.09 27.76 -3.62 27.99Q-4.14 28.22 -4.86 28.22Q-5.27 28.22 -5.63 28.15Q-6 28.07 -6.31 27.96Q-6.61 27.85 -6.86 27.72Q-7.1 27.6 -7.26 27.49L-7.09 25.93H-6.92Q-6.84 26.26 -6.66 26.56Q-6.49 26.86 -6.23 27.09Q-5.97 27.32 -5.64 27.46Q-5.3 27.6 -4.91 27.6Q-4.55 27.6 -4.26 27.49Q-3.97 27.38 -3.77 27.18Q-3.56 26.99 -3.45 26.72Q-3.34 26.45 -3.34 26.13Q-3.34 25.68 -3.51 25.31Q-3.67 24.93 -3.93 24.59Q-4.2 24.25 -4.54 23.93Q-4.87 23.61 -5.23 23.29Q-5.58 22.97 -5.92 22.63Q-6.25 22.29 -6.52 21.9Q-6.78 21.51 -6.95 21.07Q-7.11 20.63 -7.11 20.1Q-7.11 19.54 -6.89 19.09Q-6.68 18.64 -6.32 18.32Q-5.96 18 -5.51 17.83Q-5.06 17.66 -4.57 17.66Q-4.22 17.66 -3.92 17.72Q-3.63 17.78 -3.39 17.85Q-3.15 17.93 -2.97 18.01Q-2.8 18.09 -2.68 18.14ZM7.22 23.5Q7.91 23.63 8.49 23.53Q9.06 23.43 9.48 23.09Q9.89 22.75 10.12 22.18Q10.35 21.61 10.35 20.78Q10.35 20.2 10.23 19.73Q10.11 19.26 9.87 18.93Q9.64 18.6 9.28 18.42Q8.91 18.24 8.43 18.24Q8.13 18.24 7.9 18.27Q7.68 18.29 7.52 18.32Q7.34 18.36 7.22 18.4ZM5.72 17.85Q5.86 17.86 6.02 17.88Q6.15 17.89 6.32 17.89Q6.49 17.9 6.66 17.9Q6.94 17.9 7.41 17.83Q7.88 17.76 8.61 17.76Q9.29 17.76 9.87 17.96Q10.44 18.16 10.87 18.54Q11.29 18.92 11.53 19.47Q11.77 20.02 11.77 20.72Q11.77 21.66 11.39 22.35Q11.02 23.04 10.39 23.46Q9.76 23.89 8.94 24.04Q8.11 24.19 7.22 24.06V25.23Q7.22 25.83 7.23 26.28Q7.25 26.73 7.28 27.06Q7.3 27.38 7.34 27.6Q7.38 27.82 7.42 27.97V28H5.72V27.97Q5.76 27.82 5.8 27.6Q5.84 27.38 5.87 27.06Q5.9 26.73 5.91 26.28Q5.93 25.83 5.93 25.23V20.62Q5.93 20.02 5.91 19.57Q5.9 19.12 5.87 18.79Q5.84 18.46 5.8 18.24Q5.76 18.02 5.72 17.88ZM23.87 17.68Q25.05 17.68 26.05 18.06Q27.05 18.45 27.78 19.15Q28.51 19.84 28.92 20.82Q29.33 21.8 29.33 22.98Q29.33 23.65 29.18 24.3Q29.02 24.96 28.72 25.54Q28.42 26.12 27.98 26.61Q27.54 27.1 26.98 27.46Q26.42 27.82 25.74 28.02Q25.06 28.22 24.27 28.22Q23.09 28.22 22.09 27.84Q21.09 27.46 20.36 26.77Q19.63 26.07 19.22 25.1Q18.81 24.13 18.81 22.94Q18.81 22.27 18.96 21.61Q19.12 20.96 19.42 20.37Q19.72 19.79 20.16 19.3Q20.59 18.8 21.15 18.44Q21.72 18.08 22.4 17.88Q23.08 17.68 23.87 17.68ZM24.27 27.58Q25.06 27.58 25.71 27.3Q26.36 27.02 26.83 26.48Q27.3 25.94 27.56 25.16Q27.83 24.39 27.83 23.41Q27.83 22.31 27.58 21.38Q27.32 20.45 26.83 19.77Q26.33 19.09 25.59 18.7Q24.85 18.31 23.87 18.31Q23.08 18.31 22.43 18.59Q21.78 18.87 21.31 19.4Q20.84 19.94 20.58 20.71Q20.31 21.48 20.31 22.46Q20.31 23.55 20.56 24.48Q20.81 25.42 21.31 26.11Q21.8 26.8 22.54 27.19Q23.29 27.58 24.27 27.58ZM38.51 25.23Q38.51 25.83 38.53 26.28Q38.55 26.73 38.57 27.06Q38.6 27.38 38.64 27.6Q38.67 27.82 38.72 27.97V28H37.02V27.97Q37.06 27.82 37.1 27.6Q37.14 27.38 37.16 27.06Q37.19 26.73 37.21 26.29Q37.22 25.84 37.22 25.23V20.62Q37.22 20.02 37.21 19.57Q37.19 19.12 37.16 18.8Q37.14 18.47 37.1 18.25Q37.06 18.02 37.02 17.88V17.85L37.31 17.88Q37.45 17.89 37.62 17.89Q37.78 17.9 37.96 17.9Q38.24 17.9 38.71 17.83Q39.18 17.76 39.91 17.76Q40.59 17.76 41.16 17.95Q41.74 18.13 42.16 18.48Q42.59 18.84 42.83 19.35Q43.06 19.86 43.06 20.52Q43.06 21.03 42.93 21.46Q42.8 21.9 42.56 22.25Q42.33 22.6 41.99 22.88Q41.66 23.15 41.25 23.33L43.74 26.82Q43.92 27.09 44.08 27.28Q44.24 27.47 44.38 27.61Q44.53 27.75 44.66 27.83Q44.8 27.92 44.94 27.97V28H42.89Q42.87 27.87 42.76 27.64Q42.64 27.42 42.48 27.2L39.98 23.67Q39.81 23.68 39.65 23.69Q39.49 23.7 39.32 23.7Q39.12 23.7 38.92 23.69Q38.72 23.67 38.51 23.64ZM38.51 23.09Q38.7 23.13 38.9 23.15Q39.1 23.16 39.28 23.16Q39.81 23.16 40.25 23.01Q40.69 22.85 41 22.52Q41.31 22.19 41.48 21.71Q41.65 21.22 41.65 20.57Q41.65 20.04 41.53 19.61Q41.41 19.18 41.17 18.88Q40.93 18.58 40.57 18.41Q40.21 18.24 39.73 18.24Q39.24 18.24 38.95 18.29Q38.66 18.34 38.51 18.4ZM54.34 18.47Q53.51 18.47 52.84 18.54Q52.16 18.62 51.67 18.7Q51.11 18.81 50.66 18.94L50.87 17.79Q50.95 17.8 51.12 17.8Q51.29 17.81 51.5 17.82Q51.71 17.83 51.94 17.83Q52.17 17.83 52.38 17.84Q52.58 17.84 52.74 17.84Q52.9 17.85 52.97 17.85H57.01Q57.08 17.85 57.24 17.84Q57.4 17.84 57.61 17.84Q57.81 17.83 58.04 17.83Q58.27 17.83 58.48 17.82Q58.69 17.81 58.86 17.8Q59.03 17.8 59.12 17.79L59.32 18.94Q58.87 18.81 58.3 18.7Q57.81 18.62 57.14 18.54Q56.47 18.47 55.63 18.47V25.23Q55.63 25.83 55.65 26.28Q55.67 26.73 55.69 27.06Q55.72 27.38 55.76 27.6Q55.79 27.82 55.84 27.97V28H54.15V27.97Q54.19 27.82 54.22 27.6Q54.26 27.38 54.29 27.06Q54.32 26.73 54.33 26.28Q54.34 25.83 54.34 25.23ZM70.66 19.46H70.5Q70.44 19.3 70.32 19.09Q70.2 18.89 70 18.71Q69.79 18.53 69.51 18.41Q69.22 18.29 68.83 18.29Q68.48 18.29 68.21 18.39Q67.95 18.5 67.76 18.69Q67.58 18.88 67.49 19.14Q67.4 19.4 67.4 19.72Q67.4 20.23 67.69 20.7Q67.97 21.16 68.41 21.61Q68.84 22.07 69.34 22.52Q69.84 22.97 70.27 23.46Q70.71 23.95 70.99 24.48Q71.28 25.02 71.28 25.64Q71.28 26.1 71.12 26.56Q70.96 27.02 70.63 27.39Q70.3 27.76 69.77 27.99Q69.25 28.22 68.53 28.22Q68.12 28.22 67.76 28.15Q67.39 28.07 67.09 27.96Q66.78 27.85 66.53 27.72Q66.29 27.6 66.13 27.49L66.3 25.93H66.47Q66.55 26.26 66.73 26.56Q66.9 26.86 67.16 27.09Q67.42 27.32 67.75 27.46Q68.09 27.6 68.48 27.6Q68.84 27.6 69.13 27.49Q69.42 27.38 69.62 27.18Q69.83 26.99 69.94 26.72Q70.05 26.45 70.05 26.13Q70.05 25.68 69.89 25.31Q69.72 24.93 69.46 24.59Q69.19 24.25 68.86 23.93Q68.52 23.61 68.17 23.29Q67.81 22.97 67.47 22.63Q67.14 22.29 66.87 21.9Q66.61 21.51 66.44 21.07Q66.28 20.63 66.28 20.1Q66.28 19.54 66.5 19.09Q66.71 18.64 67.07 18.32Q67.43 18 67.88 17.83Q68.33 17.66 68.82 17.66Q69.17 17.66 69.47 17.72Q69.77 17.78 70 17.85Q70.24 17.93 70.42 18.01Q70.59 18.09 70.71 18.14Z" fill="currentColor"/></g></defs>
+<symbol id="play" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26.500" fill="#0b0907b3" stroke="currentColor" stroke-width="1.800"/><path d="M22.500 17.500v21L40 28z" fill="currentColor"/></symbol>
+</svg>
+
+<main>
+<header class="intro wrap">
+  <h1 class="h">Your new home page</h1>
+  <p>It has the spade logo, the brass and green look, people drawn in outline, and places for your two videos. Open it and scroll through.</p>
+</header>
+
+<section class="wrap" aria-label="The new home page">
+  <div class="seg" role="radiogroup" aria-label="Screen size">
+    <label><input type="radio" name="view" id="view-computer" value="computer" checked>Computer</label>
+    <label><input type="radio" name="view" id="view-phone" value="phone">Phone</label>
+  </div>
+  <div class="frame" id="frame" data-view="computer">
+    <div class="site" id="site" inert>
+      <div class="top">
+        <div class="brand"><svg aria-hidden="true"><use href="#m"/></svg><span>Meridian Nine</span></div>
+        <nav aria-label="Sketch menu"><button type="button" data-go="s-fee">Seat fee</button><button type="button" data-go="s-club">The club</button><button type="button" data-go="s-join">Membership</button><button type="button" data-go="s-faq">Questions</button><button type="button" data-go="s-foot">Contact</button></nav>
+        <button type="button" class="btn" data-go="s-form"><span class="short">Join</span><span class="long">Join the waitlist</span></button>
+        <details class="menu"><summary aria-label="Menu"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h20M3 13h20M3 19h20"/></svg></summary><div><button type="button" data-go="s-fee">Seat fee</button><button type="button" data-go="s-club">The club</button><button type="button" data-go="s-join">Membership</button><button type="button" data-go="s-faq">Questions</button><button type="button" data-go="s-foot">Contact</button></div></details>
+      </div>
+
+      <section class="hero">
+        <div class="pic"><img class="tall" src="i/hero-tall.webp" width="800" height="1180" alt="A computer-made picture of a card room. A dealer and members, drawn only in brass outline, sit at a green table under a lamp of nine glowing tubes."><img class="wide" src="i/hero-wide.webp" width="1600" height="1030" alt="A computer-made picture of a card room. A dealer and members, drawn only in brass outline, sit at a green table under a lamp of nine glowing tubes."><small class="chip">Concept image</small></div>
+        <div class="say">
+          <h2 class="h">A private club for poker and mind sports</h2>
+          <p>Six tables, no alcohol, on Golf Course Extension Road, Gurugram. Opening <span style="white-space:nowrap">April–May 2027.</span></p>
+          <button type="button" class="btn" data-go="s-form">Join the waitlist</button>
+          <p class="ages">Members only. 18 and over.</p>
+        </div>
+      </section>
+
+      <div class="nums"><div><b>6</b><span>tables</span></div><div><b>₹650</b><span>for 45 minutes</span></div><div><b>₹0</b><span>from any pot</span></div><div><b>18+</b><span>members only</span></div></div>
+
+      <section class="fee pad" id="s-fee">
+        <div class="one">
+          <h2 class="h h2">You pay for time at the table, never from the pot</h2>
+          <div class="price"><b>₹650</b><span>for 45 minutes<br>in your seat</span></div>
+        </div>
+        <div class="two">
+          <div class="rows" id="rows"></div>
+          <p class="same">The fee is the same whether you win or lose. The club takes no rake, whatever the size of the pot. (Rake is a share that some rooms take from each pot.)</p>
+        </div>
+        <figure class="vid" id="s-video-1"><img src="i/video-fee.webp" width="800" height="1000" alt="A dealer in a waistcoat, drawn in outline, at a card table. A clock on the wall marks 45 minutes."><small class="chip">Concept image</small><figcaption><svg aria-hidden="true"><use href="#play"/></svg><b>How the seat fee works</b><span>Video coming soon</span></figcaption></figure>
+        <div class="pot">
+          <h3 class="h">What comes out of a ₹50,000 pot</h3>
+          <div><div><b>₹0</b><span>Here</span></div><div><b>₹2,500</b><span>In a room that takes 5%, capped at ₹5,000</span></div></div>
+        </div>
+      </section>
+
+      <section class="club" id="s-club">
+        <div class="pic"><img src="i/club.webp" width="1200" height="900" alt="A computer-made picture of a green poker table. A dealer and members, drawn only in brass outline, sit around it in leather armchairs."><small class="chip">Concept image</small></div>
+        <div class="txt">
+          <h2 class="h h2">Small on purpose</h2>
+          <p>About 3,000 sq. ft. and six tables. No alcohol is served, so the room stays quiet and the play stays sharp.</p>
+          <dl class="facts"><div><dt>Game</dt><dd>No-limit hold’em</dd></div><div><dt>Blinds</dt><dd>₹100/₹200, the forced opening stakes in each hand</dd></div><div><dt>Buy-in</dt><dd>₹10,000, the chips you sit down with</dd></div></dl>
+        </div>
+      </section>
+
+      <section class="join pad" id="s-joining">
+        <div class="form" id="s-form">
+          <h2 class="h">Join the waitlist</h2>
+          <p>It costs nothing and takes less than a minute.</p>
+          <div class="in"><span>Full name<i></i></span><span>WhatsApp or mobile number<i></i></span><span>Email<i></i></span><span>Sector or area<i></i></span></div>
+          <div class="tick">I am 18 or over.</div>
+          <div class="tick">Meridian Nine may use these details to contact me about membership. I have read the privacy notice.</div>
+          <button type="button" class="btn">Join the waitlist</button>
+        </div>
+        <div class="how" id="s-join">
+          <h2 class="h h2">How to join</h2>
+          <ol class="steps">
+            <li><i>1</i><b>Join the waitlist</b><span>Leave your name, number, email and area.</span></li>
+            <li><i>2</i><b>We contact you before opening</b><span>Joining the list doesn’t guarantee membership.</span></li>
+            <li><i>3</i><b>Bring your ID to the club</b><span>We verify every member in person with Aadhaar and PAN. Never send ID documents to us on WhatsApp, by email or through this site.</span></li>
+            <li><i>4</i><b>Take your seat</b></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="visit pad">
+        <h2 class="h h2">Your first visit</h2>
+        <figure class="vid" id="s-video-2"><img src="i/video-visit.webp" width="800" height="1000" alt="A host, drawn in outline, greets a guest with folded hands at the front desk. The spade logo is on the wall."><small class="chip">Concept image</small><figcaption><svg aria-hidden="true"><use href="#play"/></svg><b>Your first visit</b><span>Video coming soon</span></figcaption></figure>
+        <div class="cards">
+          <div><svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="32" height="24" rx="3"/><circle cx="13" cy="17" r="3.6"/><path d="M7 26c1-3.6 3.200-5 6-5s5 1.400 6 5M23 15h8M23 20h8M23 25h5"/></svg><b>What to bring</b><span>Your Aadhaar and PAN, checked in person at the club. Please don’t send them to us any other way.</span></div>
+          <div><svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="19" cy="19" r="15"/><path d="M19 9v10H10"/></svg><b>What you pay</b><span>₹650 for each 45 minutes at the table. You also need a ₹10,000 buy-in, which is the chips you play with.</span></div>
+          <div><svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6h16l-1.500 9a6.600 6.600 0 0 1-13 0zM19 21v10M13 32h12M5 5l28 28"/></svg><b>What you won’t find</b><span>Alcohol, a rake or online play. We have no online games, app or wallet.</span></div>
+        </div>
+      </section>
+
+      <section class="faq pad" id="s-faq">
+        <h2 class="h h2">Questions</h2>
+        <div class="qa">
+          <details><summary>Where is the club?</summary><p>On Golf Course Extension Road, Gurugram. We’ll publish the exact address here before we open.</p></details>
+          <details><summary>Is a seat fee always cheaper than a rake?</summary><p>Not always. A seat fee is fixed, so it depends on how long you play and how big the pots are. You always know the rate before you sit down.</p></details>
+          <details><summary>Who can join?</summary><p>Anyone 18 or over who passes our ID check.</p></details>
+          <details><summary>Can I play online?</summary><p>No. We have no online games, app or wallet. Anyone offering online play in our name isn’t us.</p></details>
+          <details><summary>What happens to my details?</summary><p>We use them only to contact you about membership. Ask us to delete them at any time.</p></details>
+          <span class="a all">All questions</span>
+        </div>
+      </section>
+
+      <div class="law"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 4v25M9 29h16M6 9h22M6 9l-4 10a5 5 0 0 0 8 0zM28 9l-4 10a5 5 0 0 0 8 0z"/></svg><p>Haryana notified poker and rummy as games of skill on 10 September 2026, with conditions for clubs. <span class="a">Our legal page explains them</span></p></div>
+
+      <section class="last">
+        <div class="sign"><img src="i/sign.webp" width="800" height="800" alt="A computer-made picture of the spade logo and the club’s name as a lit brass sign on a dark wall"><small class="chip">Concept image</small></div>
+        <div class="txt">
+          <h2 class="h h2">Opening <span style="white-space:nowrap">April–May 2027</span></h2>
+          <button type="button" class="btn" data-go="s-form">Join the waitlist</button>
+          <p>Joining the list doesn’t guarantee membership.</p>
+        </div>
+      </section>
+
+      <footer class="foot" id="s-foot">
+        <div><div class="brand"><svg aria-hidden="true"><use href="#m"/></svg><span>Meridian Nine</span></div><p>Meridian Nine Mindsports LLP<br>Golf Course Extension Road, Gurugram</p><p>Members only. 18 and over. No online play.</p></div>
+        <div class="two"><div><b>The club</b><button type="button" class="a" data-go="s-fee">Seat fee</button><button type="button" class="a" data-go="s-join">Membership</button><button type="button" class="a" data-go="s-faq">Questions</button><span class="a">Ask a question</span></div><div><b>Rules</b><span class="a">Legal</span><span class="a">Responsible play</span><span class="a">Privacy</span><span class="a">Terms</span></div></div>
+      </footer>
+    </div>
+    <button type="button" class="cover" data-open tabindex="-1" aria-hidden="true"></button>
+  </div>
+  <button type="button" class="btn open" id="open" data-open>Open the whole page</button>
+</section>
+
+<section class="note wrap">
+  <h2 class="h">Your logo</h2>
+  <p>Nine lines run from the tip of a spade to its stem, like the meridians on a globe.</p>
+  <div class="logos">
+    <figure><div class="tile"><svg viewBox="-160.54 -172 321.08 210" role="img" aria-label="The spade logo above the words Meridian Nine Mindsports, in brass"><use href="#tall"/></svg></div><figcaption>On the website and on signs</figcaption></figure>
+    <figure><div class="tile paper"><svg viewBox="-160.54 -172 321.08 210" role="img" aria-label="The same logo in dark green on white"><use href="#tall"/></svg></div><figcaption>On cards and letters</figcaption></figure>
+    <figure><div class="tile phone"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-32.97 -32.97 193.94 193.94"><rect x="-32.97" y="-32.97" width="193.94" height="193.94" rx="0" fill="#14110e"/><path d="M64 4C64 43.8 64 83.6 64 123.4M63.7 5C62 34 39.75 106.75 62.83 93M63.4 6C60 34 15.5 113.5 62.45 92.5M63.1 7C58 34 -8.75 120.25 62.08 92M62.8 8C56 34 -33 127 61.7 91.5M61.7 95C61.2 111 56 120.5 46 123.4M64.3 5C66 34 88.25 106.75 65.17 93M64.6 6C68 34 112.5 113.5 65.55 92.5M64.9 7C70 34 136.75 120.25 65.92 92M65.2 8C72 34 161 127 66.3 91.5M66.3 95C66.8 111 72 120.5 82 123.4M46 123.4C58 123.4 70 123.4 82 123.4" fill="none" stroke="#d6af72" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Meridian Nine</span></div><figcaption>On a phone’s home screen</figcaption></figure>
+    <figure><div class="tile bar"><span><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-22.49 -22.49 172.97 172.97"><rect x="-22.49" y="-22.49" width="172.97" height="172.97" rx="32.86" fill="#14110e"/><path d="M62.8 8C56 34 -33 127 61.7 91.5L66.3 91.5C161 127 72 34 65.2 8ZM60 90C60 108 56 120 44 124.5L84 124.5C72 120 68 108 68 90Z" fill="#d6af72" stroke="#d6af72" stroke-width="3" stroke-linejoin="round"/></svg>Meridian Nine</span></div><figcaption>In a browser tab</figcaption></figure>
+  </div>
+  <p>You also get it as files for a printer. Before you print anything, ask the lawyer to check that no one has registered a similar logo.</p>
+</section>
+
+<section class="note wrap">
+  <h2 class="h">What you asked for</h2>
+  <dl class="list">
+    <div><dt>Two videos</dt><dd>One place is with the price, and one is with “Your first visit”. Each shows a picture until your film is ready.</dd></div>
+    <div><dt>People in outline</dt><dd>A dealer and members in the first picture, a full table in the club picture, and people in both videos. They have no faces, so nobody takes them for real members.</dd></div>
+    <div><dt>Spade logo</dt><dd>At the top and the foot of the page, and in brass on the wall behind the front desk.</dd></div>
+    <div><dt>Brass and green</dt><dd>Dark wood, green tables and brass, from top to bottom.</dd></div>
+    <div><dt>The form, lower down</dt><dd>It comes after the price and the club. The Join button at the top always takes people to it.</dd></div>
+    <div><dt>“Join the waitlist”</dt><dd>These words stay. Nothing is promised to founding members.</dd></div>
+    <div><dt>Concept pictures</dt><dd>They’re made by computer, and each one says “Concept image”.</dd></div>
+    <div><dt>M9 promotion</dt><dd>Hidden. It can appear only after the lawyer and the CA approve it in writing.</dd></div>
+  </dl>
+</section>
+
+<section class="note wrap">
+  <h2 class="h">What comes from each site you like</h2>
+  <dl class="list">
+    <div><dt>Deltin</dt><dd>A dealer in the first picture, upright videos, and a logo, one button and a menu always at the top.</dd></div>
+    <div><dt>TILT</dt><dd>Players around a table, and a row of plain numbers.</dd></div>
+    <div><dt>Texas Card House</dt><dd>The price takes ten seconds to understand. New members get a “Your first visit” part.</dd></div>
+    <div><dt>The Lodge</dt><dd>A room with people in it, a clear order from top to bottom, and a full footer.</dd></div>
+    <div><dt>REXO9</dt><dd>Pictures marked as concepts, and one calm line about the law instead of a warning.</dd></div>
+    <div><dt>Left out</dt><dd>Flashing banners, slot machines, clutter and anything like a betting site.</dd></div>
+  </dl>
+</section>
+
+<section class="note wrap">
+  <h2 class="h">Please check these choices</h2>
+  <p>You didn’t say how you wanted these, so they were chosen for you.</p>
+  <ul class="plan">
+    <li><b>The videos’ names.</b> “How the seat fee works” and “Your first visit”, as in your project notes.</li>
+    <li><b>The videos’ shape.</b> Upright, 45 to 60 seconds, with words on the screen for people who watch without sound.</li>
+    <li><b>Empty video places.</b> They stay visible, as you asked. If a film isn’t ready on the day the site goes public, it’s better to hide its place, because an empty video makes a new club look unfinished. You decide that day.</li>
+    <li><b>Real people later.</b> Photos can replace the outlines, but only of people who agree in writing.</li>
+    <li><b>The ₹0 and ₹2,500 comparison.</b> The public sees it only after the lawyer approves it.</li>
+    <li><b>No spade on the “Opening” screen.</b> Until the lawyer approves the site, visitors see only one screen with the club’s name and “Opening in Gurugram”. It must not hint at cards, so it gets the new colours and lettering but no spade.</li>
+  </ul>
+</section>
+
+<section class="note wrap">
+  <h2 class="h">What happens after you say yes</h2>
+  <ul class="plan">
+    <li><b>The home page is rebuilt</b> as you see it here, first for phones and then for computers.</li>
+    <li><b>Every other page gets the same logo and look,</b> and so do the phone icon and the picture people see when a link is shared.</li>
+    <li><b>What already works stays:</b> the form, the waitlist, your private list and the safety checks.</li>
+    <li><b>You see it before anyone else.</b> You get a new copy to open on your computer. Nothing goes public before the lawyer and the CA approve it.</li>
+  </ul>
+</section>
+
+<section class="ask"><div class="wrap">
+  <fieldset>
+    <legend>Shall we build it?</legend>
+    <label class="ans"><input type="radio" name="answer" id="answer-yes"><span>Yes, build it like this</span></label>
+    <label class="ans"><input type="radio" name="answer" id="answer-change"><span>Change these things first:</span></label>
+    <textarea id="changes" aria-label="What to change first"></textarea>
+  </fieldset>
+  <button type="button" class="btn" id="copy">Copy my answer</button>
+  <p class="soft" id="said" role="status">Then paste it into WhatsApp, or into the chat with Claude.</p>
+  <pre id="out"></pre>
+</div></section>
+
+<div class="keep wrap"><p>This is a sketch, and the real website hasn’t changed. The lawyer hasn’t approved the words yet.</p></div>
+</main>
+
+<dialog id="whole" aria-label="The whole home page">
+  <div class="roll" id="roll" tabindex="-1"></div>
+  <div class="tray"><button type="button" id="shut">Close</button></div>
+</dialog>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id), all = (css, from = document) => [...from.querySelectorAll(css)];
+  const site = $('site'), frame = $('frame'), whole = $('whole'), roll = $('roll');
+
+  // One solid block for each 45 minutes. The prices are the ones on the current site.
+  $('rows').innerHTML = [['45 min', 1, '₹650'], ['1 hour 30 min', 2, '₹1,300'], ['3 hours', 4, '₹2,600'], ['4 hours 30 min', 6, '₹3,900']]
+    .map(([time, blocks, fee]) => `<div><span>${time}</span><i>${'<u></u>'.repeat(blocks)}</i><b>${fee}</b></div>`).join('');
+
+  function answer() {
+    if ($('answer-yes').checked) return 'Meridian Nine website: yes, build it like this.';
+    const changes = $('changes').value.trim();
+    return $('answer-change').checked && changes ? `Meridian Nine website: change these things first.\n${changes}` : '';
+  }
+  function show() {
+    frame.dataset.view = document.querySelector('input[name=view]:checked').value;
+    $('out').textContent = answer();
+  }
+
+  // Remember the answer on this phone until it is sent.
+  const KEY = 'm9-answer', fields = ['answer-yes', 'answer-change', 'changes'].map($);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(fields.map((f) => (f.type === 'radio' ? f.checked : f.value)))); } catch {} };
+  try { const was = JSON.parse(localStorage.getItem(KEY) || '[]'); fields.forEach((f, i) => { if (i in was) { if (f.type === 'radio') f.checked = was[i]; else f.value = was[i]; } }); } catch {}
+
+  addEventListener('input', (e) => { if (e.target.id === 'changes' && e.target.value.trim()) $('answer-change').checked = true; show(); save(); });
+  addEventListener('click', (e) => {
+    const go = e.target.closest('[data-go]');
+    if (go) { for (const d of all('details.menu', site)) d.open = false; const to = $(go.dataset.go); roll.scrollTop += to.getBoundingClientRect().top - (site.offsetWidth >= 1000 ? 90 : 78); }
+  });
+  for (const b of all('[data-open]')) b.addEventListener('click', () => { roll.append(site); site.inert = false; whole.showModal(); roll.scrollTop = 0; roll.focus({ preventScroll: true }); });
+  $('shut').addEventListener('click', () => whole.close());
+  whole.addEventListener('close', () => { frame.prepend(site); site.inert = true; $('open').focus({ preventScroll: true }); });
+  $('copy').addEventListener('click', async () => {
+    if (!answer()) { const change = $('answer-change').checked; $('said').textContent = change ? 'Write what to change first.' : 'Choose an answer first.'; $(change ? 'changes' : 'answer-yes').focus(); return; }
+    try { await navigator.clipboard.writeText(answer()); $('said').textContent = 'Copied. Now paste it into WhatsApp, or into the chat with Claude.'; }
+    catch { const range = document.createRange(); range.selectNodeContents($('out')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); $('said').textContent = 'Your answer is selected. Press and hold it, then tap Copy.'; }
+  });
+  show();
+}
+</script>
+</body>
+</html>
