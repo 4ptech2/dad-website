@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { request } from 'node:http';
+import { type IncomingMessage, request } from 'node:http';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -172,17 +173,15 @@ describe.each([
     const { folder } = unpacked(copy);
     await withServer(folder, server, copy, async (address) => {
       // Browsers open connections before they need them. One of those must not hold up the page.
-      const silent = connect(copy.port, '127.0.0.1');
-      await new Promise((done) => silent.on('connect', done));
+      const silent = connect(copy.port, 'localhost');
+      await once(silent, 'connect');
       expect(await checkServer(address, folder)).toEqual([]);
       silent.destroy();
 
       // fetch() would tidy these addresses up before asking.
       for (const path of ['/../server/serve.mjs', '/..%2fserver%2fserve.mjs']) {
-        const status = await new Promise((done) =>
-          request({ host: 'localhost', port: copy.port, path }, (answer) => done(answer.resume().statusCode)).end(),
-        );
-        expect(status, path).toBe(404);
+        const [answer] = (await once(request({ host: 'localhost', port: copy.port, path }).end(), 'response')) as [IncomingMessage];
+        expect(answer.resume().statusCode, path).toBe(404);
       }
     });
   });
