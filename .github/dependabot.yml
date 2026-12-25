@@ -1,0 +1,18 @@
+# Once a month GitHub offers the newest packages and actions, in one pull request each. The checks try them out.
+# Security fixes don't wait for the month to end, once they are switched on (docs/SETUP.md).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      packages:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

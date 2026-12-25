@@ -88,10 +88,15 @@ describe.concurrent('getting the database ready', () => {
     await run('public');
     cloudflare.named('meridian-nine')!.exec(join1);
     addMigration('ALTER TABLE applications ADD COLUMN made_up TEXT;');
-    const { status, log } = await run('public');
+    const { status, log, id } = await run('public');
     expect(status).toBe(0);
-    expect(log).toContain('To go back to before this change, use the bookmark 00000001-00000002-made-up-bookmark.');
-    expect(cloudflare.named('meridian-nine')!.prepare('SELECT full_name, made_up FROM applications').all()).toEqual([{ full_name: 'Asha Example', made_up: null }]);
+    const list = (columns: string) => cloudflare.named('meridian-nine')!.prepare(`SELECT ${columns} FROM applications`).all();
+    expect(list('full_name, made_up')).toEqual([{ full_name: 'Asha Example', made_up: null }]);
+
+    const [, bookmark] = log.match(/To go back to before this change, use the bookmark (\S+)\. /)!;
+    await fetch(`${cloudflare.url}/accounts/x/d1/database/${id}/time_travel/restore?bookmark=${bookmark}`, { method: 'POST' });
+    expect(list('full_name')).toEqual([{ full_name: 'Asha Example' }]);
+    expect(() => list('made_up')).toThrow('no such column');
   });
 });
 

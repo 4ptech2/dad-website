@@ -21,6 +21,16 @@ export const quietly = {
   CLOUDFLARE_CF_FETCH_ENABLED: 'false',
 };
 
+/** Makes a fresh copy of the project, with some of its files replaced, and returns its folder. */
+export async function copyProject(name: string, changes: Record<string, string>): Promise<string> {
+  const folder = copyOf(name);
+  await rm(folder, { recursive: true, force: true });
+  await mkdir(folder, { recursive: true });
+  for (const item of needed) await cp(join(project, item), join(folder, item), { recursive: true });
+  for (const [path, text] of Object.entries(changes)) await writeFile(join(folder, path), text);
+  return folder;
+}
+
 export type Build = { ok: boolean; log: string; files: Record<string, string> };
 
 /**
@@ -35,14 +45,7 @@ export async function buildSite(
   changes: Record<string, string> = {},
   env: Record<string, string> = {},
 ): Promise<Build> {
-  const folder = copyOf(name);
-  await rm(folder, { recursive: true, force: true });
-  await mkdir(folder, { recursive: true });
-  for (const item of needed) await cp(join(project, item), join(folder, item), { recursive: true });
-  for (const [path, text] of Object.entries({ 'src/content/site.yaml': siteYaml, ...changes })) {
-    await writeFile(join(folder, path), text);
-  }
-
+  const folder = await copyProject(name, { 'src/content/site.yaml': siteYaml, ...changes });
   const { ok, log } = await new Promise<{ ok: boolean; log: string }>((done) => {
     execFile('npm', ['run', 'build'], { cwd: folder, env: { ...quietly, ...env, SITE_BUILD: kind } }, (error, stdout, stderr) =>
       done({ ok: !error, log: stdout + stderr }),
