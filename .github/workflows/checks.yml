@@ -54,8 +54,10 @@ jobs:
           ACCESS_AUD: ${{ secrets.ACCESS_AUD }}
           OWNER_NOTIFY_EMAIL: ${{ secrets.OWNER_NOTIFY_EMAIL }}
         run: node scripts/check-settings.mjs
-      - name: Types and lint
+      - name: Settings, words, types and lint
         run: npm run check
+      - name: Videos in Cloudflare
+        run: node scripts/check-media.mjs
       - name: Unit tests, and a build in every mode
         run: npm test
       - name: Build the draft of the whole site, and check its words

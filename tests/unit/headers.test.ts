@@ -4,6 +4,7 @@ import { readSite } from '../../src/lib/read-site.ts';
 import type { Build as Kind } from '../../src/lib/which-pages.ts';
 import { type Build, buildSite } from '../support/build.ts';
 import { readyForWaitlist, settings, withCounts, withPixel } from '../support/settings.ts';
+import { mediaAddress } from '../support/videos.ts';
 
 const headers = (changes: Record<string, unknown>, build: Kind = 'public') => securityHeaders(readSite(settings(changes)).site!, build);
 
@@ -67,6 +68,15 @@ describe('the security policy', () => {
     });
     expect(others(withCounts, 'preview')).toEqual(['https://challenges.cloudflare.com']);
     expect(others({ ...withCounts, mode: 'paused' })).toEqual([]);
+  });
+
+  test('adds the address of the videos only once there is one, and captions only from this site', () => {
+    const withVideos = { ...readyForWaitlist, media: mediaAddress };
+    expect(policy(withVideos)['media-src']).toEqual(["'self'", mediaAddress]);
+    expect(policy({ media: mediaAddress }, 'preview')['media-src']).toEqual(["'self'", mediaAddress]);
+    for (const without of [readyForWaitlist, { ...withVideos, 'features.videos': false }, { ...withVideos, mode: 'locked' }, { ...withVideos, mode: 'paused' }]) {
+      expect(policy(without)).not.toHaveProperty('media-src');
+    }
   });
 
   test('never allows code or styles written into a page', () => {

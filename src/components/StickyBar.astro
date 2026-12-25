@@ -49,8 +49,9 @@ const whatsapp = whatsappLink(site);
       --covered: 5.5rem; /* see base.css */
     }
 
-    /* One thing at a time: the bar waits until the cookie question is answered. */
-    :global(.asking) .bar:not([hidden]) {
+    /* One thing at a time: the bar waits until the cookie question is answered, or the video has stopped. */
+    :global(.asking) .bar:not([hidden]),
+    :global(.watching) .bar:not([hidden]) {
       display: none;
     }
   }

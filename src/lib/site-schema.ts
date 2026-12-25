@@ -9,13 +9,16 @@ const approval = z
 /** How many days or months. */
 const length = z.number().int().positive();
 
+const webAddress = z.string().regex(/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/, 'Write the address like https://example.com, with nothing after it.');
+
 export const siteSchema = z
   .object({
     mode: z.enum(['locked', 'waitlist', 'open', 'paused']),
     name: z.string(),
     legalName: z.string(),
     openingText: z.string(),
-    website: z.string().regex(/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/, 'Write the address like https://example.com, with nothing after it.').nullable(),
+    website: webAddress.nullable(),
+    media: webAddress.nullable(),
     venue: z.object({
       tables: z.number().int(),
       sizeText: z.string(),

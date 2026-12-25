@@ -133,14 +133,17 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('the picture of the room is left for later, keeps its place, and says what it is', async ({ page }) => {
-  await page.goto(address('waitlist'));
-  const picture = page.getByRole('img', { name: 'Six poker tables seen from above, each under its own lamp.' });
-  await expect(picture).toHaveAttribute('loading', 'lazy');
-  const before = await picture.boundingBox();
-  await picture.scrollIntoViewIfNeeded();
-  await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBeGreaterThan(0);
-  const after = await picture.boundingBox();
-  expect(after?.height).toBe(before?.height);
-  await expect(page.locator('#room').getByText('Concept image')).toBeVisible();
-});
+for (const width of [360, 1280]) {
+  test(`the picture of the room is left for later, keeps its place, and says what it is, ${width} px wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto(address('waitlist'));
+    const picture = page.getByRole('img', { name: 'Six poker tables seen from above, each under its own lamp.' });
+    await expect(picture).toHaveAttribute('loading', 'lazy');
+    const before = await picture.boundingBox();
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBeGreaterThan(0);
+    const after = await picture.boundingBox();
+    expect(after?.height).toBe(before?.height);
+    await expect(page.locator('#room').getByText('Concept image')).toBeVisible();
+  });
+}

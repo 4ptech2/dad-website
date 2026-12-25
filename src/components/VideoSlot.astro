@@ -1,0 +1,102 @@
+---
+// One video, as a still picture until someone taps it. Nothing else loads before that.
+import { inline, words } from '../lib/prepare.ts';
+import type { HomeWords } from '../lib/read-words.ts';
+import type { ShownVideo } from '../lib/videos.ts';
+
+interface Props {
+  video: ShownVideo;
+  words: HomeWords['videos'];
+}
+
+const { video, words: { watch, failed } } = Astro.props;
+---
+
+<figure>
+  <div class="screen">
+    <video
+      aria-label={words(video.title)}
+      src={video.file}
+      poster={video.poster}
+      width="720"
+      height="900"
+      controls
+      playsinline
+      preload="none"
+      loading="lazy"
+    >
+      <track kind="captions" srclang="en" label="English" src={video.captions} />
+    </video>
+    <button type="button" hidden>
+      <span class="unseen">{words(watch)}: {words(video.title)}</span>
+      <svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
+        <circle cx="36" cy="36" r="35" />
+        <path d="M29 22.5v27L51.5 36z" />
+      </svg>
+    </button>
+  </div>
+  <p class="error" role="status" data-failed={words(failed)}></p>
+  <figcaption>
+    <h3 set:html={inline(video.title)} />
+    <p class="small quiet">{video.seconds} seconds</p>
+  </figcaption>
+</figure>
+
+<style>
+  .screen {
+    position: relative;
+  }
+
+  /* The box keeps its shape before the picture arrives, and whatever shape the video turns out to have. */
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 4px;
+  }
+
+  /* The picture reaches every edge. Fitted inside, it can leave a thin line of the background beside it. */
+  video:not([controls]) {
+    background: var(--velvet);
+    object-fit: cover;
+  }
+
+  button:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+  }
+
+  circle {
+    fill: var(--plum);
+    fill-opacity: 0.8;
+    stroke: var(--bone);
+    stroke-width: 1.5;
+  }
+
+  path {
+    fill: var(--bone);
+  }
+
+  figcaption {
+    margin-top: 14px;
+  }
+
+  .error:not(:empty) {
+    margin-top: 10px;
+  }
+</style>
+
+<script>
+  import { watchVideos } from '../browser/videos.ts';
+
+  watchVideos();
+</script>

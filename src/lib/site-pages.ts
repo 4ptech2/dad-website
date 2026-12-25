@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { securityHeaders } from './headers.ts';
 import { readSite, siteFile } from './read-site.ts';
@@ -7,7 +8,7 @@ import { readHome } from './read-words.ts';
 import { describeProblems } from './read-yaml.ts';
 import { robots, sharingWords, sitemap } from './search.ts';
 import type { Site } from './site-schema.ts';
-import { type Build, builds, listedPaths, pagesFor, routesFor } from './which-pages.ts';
+import { type Build, builds, hasWholeSite, listedPaths, pagesFor, routesFor } from './which-pages.ts';
 
 /** Cloudflare's own test key, which lets everyone through. Drafts use it, so they need no key of their own. */
 const testKey = '1x00000000000000000000AA';
@@ -37,17 +38,19 @@ export function sitePages(): AstroIntegration {
         }
         const siteKey = build === 'offline' ? '' : process.env.TURNSTILE_SITE_KEY || (build === 'preview' ? testKey : '');
         const sharing = await forSearchAndSharing(site, build, config.root);
+        const { videos, files: videoFiles } = await forVideos(site, build, config.root);
         updateConfig({
           vite: {
             define: {
               SITE_BUILD: JSON.stringify(build),
               TURNSTILE_SITE_KEY: JSON.stringify(siteKey),
               SHARING_PICTURE: JSON.stringify(sharing.picture),
+              VIDEOS: JSON.stringify(videos),
             },
           },
         });
         const headers = Object.entries(securityHeaders(site, build)).map(([name, value]) => `  ${name}: ${value}`);
-        Object.assign(files, sharing.files, { _headers: ['/*', ...headers, ''].join('\n') });
+        Object.assign(files, sharing.files, videoFiles, { _headers: ['/*', ...headers, ''].join('\n') });
       },
       // Next, the adapter adds a rule of its own to _headers, which lets browsers keep styles, scripts and
       // pictures. Written any later, this would replace that rule.
@@ -71,6 +74,14 @@ async function forSearchAndSharing(site: Site, build: Build, root: URL) {
     picture: file,
     files: { 'robots.txt': robots(site.website), 'sitemap.xml': sitemap(site.website, paths), [file]: picture },
   };
+}
+
+/** Not for a locked or paused site, which must give nothing away and can't wait for anyone to fix a video. */
+async function forVideos(site: Site, build: Build, root: URL) {
+  // The offline copy has to work without the internet, where the videos are.
+  if (!hasWholeSite(site.mode, build) || build === 'offline') return { videos: [], files: {} };
+  const { publishVideos } = await import('./videos.ts');
+  return publishVideos(site, fileURLToPath(root));
 }
 
 /** A slip here stops the build. Guessing could put drafts on the public site. */

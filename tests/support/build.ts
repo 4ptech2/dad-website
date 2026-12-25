@@ -21,13 +21,16 @@ export const quietly = {
   CLOUDFLARE_CF_FETCH_ENABLED: 'false',
 };
 
+/** Files to put in the copy, by name. */
+export type Changes = Record<string, string | Buffer>;
+
 /** Makes a fresh copy of the project, with some of its files replaced, and returns its folder. */
-export async function copyProject(name: string, changes: Record<string, string>): Promise<string> {
+export async function copyProject(name: string, changes: Changes): Promise<string> {
   const folder = copyOf(name);
   await rm(folder, { recursive: true, force: true });
   await mkdir(folder, { recursive: true });
   for (const item of needed) await cp(join(project, item), join(folder, item), { recursive: true });
-  for (const [path, text] of Object.entries(changes)) await writeFile(join(folder, path), text);
+  for (const [path, content] of Object.entries(changes)) await writeFile(join(folder, path), content);
   return folder;
 }
 
@@ -42,7 +45,7 @@ export async function buildSite(
   name: string,
   siteYaml: string,
   kind: Kind = 'public',
-  changes: Record<string, string> = {},
+  changes: Changes = {},
   env: Record<string, string> = {},
 ): Promise<Build> {
   const folder = await copyProject(name, { 'src/content/site.yaml': siteYaml, ...changes });
@@ -55,7 +58,7 @@ export async function buildSite(
   const files: Record<string, string> = {};
   const published = publishedFile(name);
   if (ok) {
-    for await (const path of glob('**/{_headers,*.{html,css,js,json,xml,txt,svg}}', { cwd: published })) {
+    for await (const path of glob('**/{_headers,*.{html,css,js,json,xml,txt,svg,vtt}}', { cwd: published })) {
       files[path] = await readFile(join(published, path), 'utf8');
     }
   }

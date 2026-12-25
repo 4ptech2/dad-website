@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "check": "node scripts/check-site.mjs && node scripts/check-words.mjs && astro check && eslint .",
+    "check": "node scripts/check-site.mjs && node scripts/check-words.mjs && node scripts/check-videos.mjs && astro check && eslint .",
     "test": "vitest run",
     "build": "astro build && node scripts/check-content.mjs",
     "preview": "astro preview",

@@ -5,6 +5,7 @@ import Questions from '../components/Questions.astro';
 import Room from '../components/Room.astro';
 import SeatFee from '../components/SeatFee.astro';
 import StickyBar from '../components/StickyBar.astro';
+import VideoSlot from '../components/VideoSlot.astro';
 import faqFile from '../content/faq.yaml?raw';
 import homeFile from '../content/home.yaml?raw';
 import Page from '../layouts/Page.astro';
@@ -25,6 +26,14 @@ const questions = valueOf(readFaq(faqFile), 'src/content/faq.yaml').filter((each
   <SeatFee words={home.seatFee} />
   <Room words={home.room} />
   <Join words={home.join} />
+  {VIDEOS.length > 0 && (
+    <section id="videos" class="band">
+      <h2 set:html={inline(home.videos.heading)} />
+      <div class="slots">
+        {VIDEOS.map((video) => <VideoSlot {video} words={home.videos} />)}
+      </div>
+    </section>
+  )}
   <section id="questions" class="band">
     <h2 set:html={inline(home.questions.heading)} />
     <div class="list">
@@ -36,6 +45,18 @@ const questions = valueOf(readFaq(faqFile), 'src/content/faq.yaml').filter((each
 </Page>
 
 <style>
+  .slots {
+    display: grid;
+    gap: 40px 24px;
+    margin-top: 28px;
+  }
+
+  @media (min-width: 600px) {
+    .slots {
+      grid-template-columns: repeat(2, minmax(0, 340px));
+    }
+  }
+
   .list {
     margin-top: 28px;
   }
@@ -47,6 +68,7 @@ const questions = valueOf(readFaq(faqFile), 'src/content/faq.yaml').filter((each
   }
 
   @media (min-width: 900px) {
+    #videos,
     #questions {
       display: grid;
       grid-template-columns: 5fr 6fr;
@@ -54,6 +76,7 @@ const questions = valueOf(readFaq(faqFile), 'src/content/faq.yaml').filter((each
       align-items: start;
     }
 
+    .slots,
     .list {
       margin-top: 6px;
     }

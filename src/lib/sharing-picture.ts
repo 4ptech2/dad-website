@@ -1,9 +1,9 @@
 // What WhatsApp and other apps show beside a shared link: section 14 of the brief. It is drawn while the
 // site is built, so its words always match site.yaml.
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { dialSegments } from './dial.ts';
+import { fingerprint } from './fingerprint.ts';
 import type { SharingWords } from './search.ts';
 
 const [width, height] = [1200, 630];
@@ -14,7 +14,7 @@ const y = (inDial: number) => height / 2 + (inDial - 150) * scale + 4;
 
 type Style = { size: number; colour: string; atMost?: number };
 
-/** The picture, and a file name that changes with it. Apps keep a picture for as long as its address stays the same. */
+/** The picture, and a name for its file. */
 export async function drawSharingPicture({ name, line }: SharingWords, font = 'src/assets/anek-m9-wide.ttf') {
   const tokens = readFileSync('src/styles/tokens.css', 'utf8');
   const [plum, seam, bone, mist, lamp] = ['plum', 'seam', 'bone', 'mist', 'lamp'].map(
@@ -60,7 +60,7 @@ export async function drawSharingPicture({ name, line }: SharingWords, font = 's
     .removeAlpha()
     .png({ compressionLevel: 9 })
     .toBuffer();
-  return { picture, file: `sharing-${createHash('sha256').update(picture).digest('hex').slice(0, 8)}.png` };
+  return { picture, file: `sharing-${fingerprint(picture)}.png` };
 }
 
 /** Words on two lines of about the same length. */
