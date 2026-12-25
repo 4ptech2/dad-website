@@ -1,4 +1,4 @@
-mode: locked                # locked | waitlist | open | paused
+mode: lockd                 # locked | waitlist | open | paused
 name: Meridian Nine Mindsports
 legalName: Meridian Nine Mindsports LLP
 openingText: April–May 2027
