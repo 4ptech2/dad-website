@@ -60,6 +60,8 @@ The tests run on a copy of the site inside Cloudflare's own software, on one com
 
 Cloudflare's real bot check has already been tried once, on 25 December 2026, with the test keys that Cloudflare publishes and a made-up person. The site's security rules let it load. An entry it passed was saved as usual, an entry it blocked was marked for review, and ticking its box worked at 360 px wide.
 
+GitHub's checks have run for real too. On 25 December 2026 they refused [a pull request](https://github.com/4ptech2/dad-website/pull/6) with a slip in `site.yaml`, and named the line. That is the proof that section 16 of the brief asks for in phase 0.
+
 ## Run them again
 
 GitHub runs all of them, except the ones that are waiting, on every pull request. On a computer with the project:

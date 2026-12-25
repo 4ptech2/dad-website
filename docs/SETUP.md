@@ -52,7 +52,10 @@ Every account belongs to the LLP, not to a person or a builder ([section 18 of t
    - To make it private after all, go to **Settings** > **General**. At the bottom, under **Danger Zone**, select **Change visibility**, choose private, and go on until **Make this repository private**.
 2. **Add the token.** In the repository, go to **Settings** > **Secrets and variables** > **Actions**. On the **Secrets** tab, select **New repository secret**. Name it `CLOUDFLARE_API_TOKEN` and paste the token.
 3. **Add the account ID.** On the **Variables** tab, select **New repository variable**. Name it `CLOUDFLARE_ACCOUNT_ID` and paste the ID. This switches previews and publishing on, so do it last.
-4. **Check that `main` is the default branch**, in **Settings** > **General**.
+4. **Make `main` the default branch.** Until then GitHub doesn't show the buttons for [pausing the site](RUNBOOK.md#pause-the-site-from-your-phone).
+   1. Go to **Settings** > **General**. Under **Default branch**, select the icon with two arrows beside the name of the branch.
+   2. Choose `main`, then select **Update**.
+   3. Select **I understand, update the default branch**.
 5. **Stop merges when a check fails.** This is free while the repository is public, and needs a paid plan for a private one. It is worth having: without it, someone can still press Merge on a failed pull request. The public site is safe either way, because publishing waits for the same checks.
    1. Go to **Settings** > **Rules** > **Rulesets** and select **New ruleset** > **New branch ruleset**.
    2. Name it `main`, set **Enforcement status** to **Active**, and add the **default branch** as the target.

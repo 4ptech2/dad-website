@@ -56,13 +56,15 @@ test.each(guides)('every picture in %s is there, and is described', (guide) => {
 
 test.each(guides)('every link in %s to this project on GitHub opens something that exists', (guide) => {
   for (const { text, target } of links(guide).filter(({ target }) => target.startsWith(onGitHub))) {
-    const [, kind, path = ''] = /^(actions\/workflows|edit\/main)\/(.+)$/.exec(target.slice(onGitHub.length)) ?? [];
+    const [, kind, path = ''] = /^(actions\/workflows|edit\/main|pull)\/(.+)$/.exec(target.slice(onGitHub.length)) ?? [];
     if (kind === 'actions/workflows') {
       const { name, on } = workflow(path);
       expect(text).toBe(name);
       expect(on === 'workflow_dispatch' || Object.keys(on).includes('workflow_dispatch'), `${path} has a Run workflow button`).toBe(true);
     } else if (kind === 'edit/main') {
       expect(existsSync(join(project, path)), path).toBe(true);
+    } else if (kind === 'pull') {
+      expect(path).toMatch(/^\d+$/); // GitHub keeps every pull request, also a closed one
     } else {
       expect(['pulls', 'pulls?q=is%3Apr+is%3Amerged', 'actions']).toContain(target.slice(onGitHub.length));
     }
