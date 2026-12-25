@@ -54,9 +54,11 @@ The tests run on a copy of the site inside Cloudflare's own software, on one com
 
 - a preview, and the sign-in in front of it
 - publishing, pausing and putting the site back up
-- the bot check, the sign-in to the admin and the hourly email
+- the sign-in to the admin, the hourly email, and the bot check with the club's own keys
 - Meta's own script, if the pixel is switched on
 - the first video, from Cloudflare's storage
+
+Cloudflare's real bot check has already been tried once, on 25 December 2026, with the test keys that Cloudflare publishes and a made-up person. The site's security rules let it load. An entry it passed was saved as usual, an entry it blocked was marked for review, and ticking its box worked at 360 px wide.
 
 ## Run them again
 
