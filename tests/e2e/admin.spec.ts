@@ -260,6 +260,28 @@ test('when the sign-in has ended it says so, and what was typed is saved after s
   expect(await saved(id)).toMatchObject({ notes: 'Called on Monday.' });
 });
 
+test('the download says so too, instead of doing nothing', async ({ page }) => {
+  await add(site.db, { full_name: 'Asha Example' });
+  await open(page);
+  await page.route('**/api/admin/**', (route) => route.fulfill({ status: 302, headers: { location: 'https://made-up.cloudflareaccess.com/sign-in' } }));
+  await page.getByRole('button', { name: 'Download for Excel' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Your sign-in has ended.' })).toBeInViewport();
+  await expect(page).toHaveURL(`${site.url}/admin`);
+});
+
+test('the download waits for a note that is still being saved, so that the file has it', async ({ page }) => {
+  await add(site.db, { full_name: 'Asha Example' });
+  await open(page);
+  await tap(page, 'Asha');
+  await page.route('**/api/admin/note', async (route) => {
+    await new Promise((done) => setTimeout(done, 500));
+    await route.continue();
+  });
+  await row(page, 'Asha').getByLabel('Notes').fill('Called on Monday.');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download for Excel' }).click()]);
+  expect(await readFile(await file.path(), 'utf8')).toContain('Called on Monday.');
+});
+
 test('with nobody on it yet, the link to share can be copied', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page);
@@ -294,7 +316,7 @@ for (const width of [360, 320, 768, 1280]) {
     await row(page, 'Venkatanarasimharajuvaripeta').getByText('Delete this person').click();
     await check('open');
     if (width === 320) {
-      await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+      await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'large text').toBe(0);
     }
   });

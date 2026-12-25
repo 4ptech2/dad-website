@@ -12,11 +12,11 @@ class Problem extends Error {
 
 const signInEnded = 'Your sign-in has ended.';
 
-async function post(address: string, body: URLSearchParams): Promise<Response> {
+async function ask(address: string, body?: URLSearchParams): Promise<Response> {
   let answer: Response;
   try {
     // "keepalive" lets a note finish saving after the page is closed.
-    answer = await fetch(address, { method: 'POST', body, redirect: 'manual', keepalive: true });
+    answer = await fetch(address, { method: body ? 'POST' : 'GET', body, redirect: 'manual', keepalive: true });
   } catch {
     throw new Problem('There’s no connection right now. Try again in a moment.');
   }
@@ -31,7 +31,7 @@ async function post(address: string, body: URLSearchParams): Promise<Response> {
 
 /** Asks for one change to one person. */
 async function act(action: string, body: Record<string, string>): Promise<void> {
-  const answer = await post(`/api/admin/${action}`, new URLSearchParams(body));
+  const answer = await ask(`/api/admin/${action}`, new URLSearchParams(body));
   if (answer.ok) return;
   const { message, errors } = (await answer.json().catch(() => ({}))) as { message?: string; errors?: Record<string, string> };
   const problem = new Problem(message ?? (errors ? '' : 'That didn’t work. Try again.'));
@@ -147,7 +147,7 @@ function forget(part: HTMLElement) {
 }
 
 const pageFrom = async (body: URLSearchParams) =>
-  new DOMParser().parseFromString(await (await post('/admin', body)).text(), 'text/html').querySelector<HTMLElement>('[data-results]')!;
+  new DOMParser().parseFromString(await (await ask('/admin', body)).text(), 'text/html').querySelector<HTMLElement>('[data-results]')!;
 
 function currentFilter(extra?: HTMLButtonElement | null): URLSearchParams {
   const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
@@ -218,6 +218,19 @@ async function takeOut(row: HTMLElement) {
   count.textContent = `${left} ${left === 1 ? 'person' : 'people'}`;
 }
 
+let canDownload = false;
+
+/** The browser fetches the file by itself, and can't say here what went wrong. So whatever could go wrong is checked first. */
+async function download(button: HTMLButtonElement) {
+  await attempt(async () => {
+    if (!(await saveAll())) throw new Problem('A note isn’t saved yet, so it would be missing from the file.');
+    await ask('/api/admin/export');
+    canDownload = true;
+    button.click();
+    canDownload = false;
+  });
+}
+
 let typing: ReturnType<typeof setTimeout>;
 form.addEventListener('input', () => {
   clearTimeout(typing);
@@ -225,11 +238,11 @@ form.addEventListener('input', () => {
 });
 form.addEventListener('submit', (event) => {
   const button = event.submitter as HTMLButtonElement | null;
-  // The file is a normal download, which leaves the page as it is.
-  if (button?.dataset.export !== undefined) return;
+  if (canDownload) return;
   event.preventDefault();
   clearTimeout(typing);
-  if (button?.dataset.more !== undefined) void showMore(button);
+  if (button?.dataset.export !== undefined) void download(button);
+  else if (button?.dataset.more !== undefined) void showMore(button);
   else void show(currentFilter(button));
 });
 

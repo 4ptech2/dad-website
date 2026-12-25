@@ -118,3 +118,15 @@ footer:
     District Magistrate registration number: {registration number}.
   rules: |-
     Members only. 18 and over. No online play.
+
+cookies:                    # on every page, and only while Meta's pixel is on in site.yaml
+  question: |-
+    May we use Meta’s pixel to see which ads bring people here?
+    It sets cookies on your phone.
+    The site works the same either way.
+  allow: |-
+    Allow
+  refuse: |-
+    Don’t allow
+  answer: |-
+    Your answer so far:

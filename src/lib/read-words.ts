@@ -18,6 +18,7 @@ const homeSchema = z.strictObject({
   join: z.strictObject({ heading: words, steps: z.array(z.strictObject({ name: words, text: words.optional() })) }),
   questions: z.strictObject({ heading: words, more: words }),
   footer: z.strictObject({ company: words, rules: words }),
+  cookies: z.strictObject({ question: words, allow: words, refuse: words, answer: words }),
 });
 
 const field = z.strictObject({ label: words, error: words });

@@ -30,7 +30,7 @@ for (const { version, path } of pages) {
     test('still fits a 320 px screen with text at twice the size', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(address(version, path));
-      await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+      await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
       expect(await sidewaysScroll(page)).toBe(0);
     });
 
@@ -56,17 +56,22 @@ for (const { version, path } of pages) {
     test('everything to tap is big enough, and shows a clear ring when reached by keyboard', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 640 });
       await page.goto(address(version, path));
-      for (const stop of await page.locator(stops).filter({ visible: true }).all()) {
-        // The whole row of a tick box can be tapped, not only its small square.
-        const size = await stop.evaluate((element) => {
-          const { width, height } = (element.closest('.tick') ?? element).getBoundingClientRect();
-          return { width, height };
-        });
-        expect(size.width).toBeGreaterThanOrEqual(44);
-        expect(size.height).toBeGreaterThanOrEqual(44);
-
+      // Numbered now, because the bottom bar and the cookie question come and go as the page moves.
+      const count = await page.locator(stops).filter({ visible: true }).evaluateAll((all) => {
+        all.forEach((stop, i) => stop.setAttribute('data-stop', String(i)));
+        return all.length;
+      });
+      for (let next = 0; next < count; ) {
         await page.keyboard.press('Tab');
-        await expect(stop).toBeFocused();
+        const stop = page.locator(':focus');
+        // The whole row of a tick box can be tapped, not only its small square.
+        const { width, height, number } = await stop.evaluate((element) => {
+          const { width, height } = (element.closest('.tick') ?? element).getBoundingClientRect();
+          return { width, height, number: element.getAttribute('data-stop') };
+        });
+        if (number !== null) expect(Number(number), 'the order the keyboard goes in').toBe(next++);
+        expect(width).toBeGreaterThanOrEqual(44);
+        expect(height).toBeGreaterThanOrEqual(44);
         await expect(stop).toHaveCSS('outline-width', '3px');
         await expect(stop).toHaveCSS('outline-style', 'solid');
         await expect(stop).toHaveCSS('outline-color', 'rgb(243, 190, 133)');

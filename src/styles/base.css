@@ -19,10 +19,14 @@ html {
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Something can be fixed to the bottom of the screen, as tall as --covered. The page keeps that much
+     room below its last line, and below anything the keyboard moves to. */
+  scroll-padding-bottom: calc(var(--covered, 0px) + 0.5rem);
 }
 
 body {
   margin: 0;
+  padding-bottom: var(--covered, 0);
   font: 400 1.0625rem / 1.5 'Anek M9', system-ui, sans-serif;
   overflow-wrap: break-word;
   /* The form keeps itself still when a message appears. Browsers would move the page a second time. */

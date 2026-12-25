@@ -1,0 +1,75 @@
+---
+// Section 6 of the brief. It needs JavaScript, and so does the pixel: without it there is nothing to ask.
+import file from '../content/home.yaml?raw';
+import { pixelId } from '../lib/pixel.ts';
+import { inline, valueOf, words } from '../lib/prepare.ts';
+import { readHome } from '../lib/read-words.ts';
+import { site } from '../lib/site.ts';
+
+const { cookies } = valueOf(readHome(file), 'src/content/home.yaml');
+---
+
+<section aria-label="Cookie choices" tabindex="-1" data-cookies data-pixel={pixelId(site, SITE_BUILD)} hidden>
+  <p set:html={inline(cookies.question)} />
+  <p class="quiet" data-so-far={words(cookies.answer)} hidden />
+  <div>
+    <button type="button" class="button" data-answer="allow" set:html={inline(cookies.allow)} />
+    <button type="button" class="button" data-answer="refuse" set:html={inline(cookies.refuse)} />
+  </div>
+</section>
+
+<style>
+  section {
+    position: fixed;
+    z-index: 3;
+    inset: auto 0 0;
+    max-height: 100%;
+    padding: 16px clamp(20px, 5vw, 72px) max(16px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    background: var(--velvet);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  section:not([hidden]) {
+    display: grid;
+    gap: 14px;
+  }
+
+  .waiting {
+    visibility: hidden;
+  }
+
+  /* Its edges are the edges of the screen, so the ring goes inside. */
+  section:focus-visible {
+    outline-offset: -3px;
+  }
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Neither answer stands out, and both are the same size even when they don't fit beside each other. */
+  .button {
+    flex: 1 1 9rem;
+    min-height: 48px;
+    border: 1px solid var(--mist);
+    background: none;
+    color: var(--bone);
+  }
+
+  @media (min-width: 900px) {
+    section {
+      inset: auto 24px 24px auto;
+      width: 26rem;
+      padding: 20px 24px 24px;
+      border-radius: 4px;
+    }
+  }
+</style>
+
+<script>
+  import '../browser/cookie-choice.ts';
+</script>

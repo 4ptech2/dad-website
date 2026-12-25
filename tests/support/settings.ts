@@ -27,6 +27,16 @@ export const readyForWaitlist = {
   'seatFee.taxText': 'made-up tax wording',
 };
 
+/** Every way to get in touch, and Meta's pixel. All of it is made up. */
+export const withPixel = {
+  ...readyForWaitlist,
+  'contact.phone': '+91 98765 43210',
+  'contact.whatsapp': '919876543210',
+  'features.whatsapp': true,
+  'features.metaPixel': true,
+  'analytics.metaPixelId': '1234567890123456',
+};
+
 /** Everything "open" needs. All of it is made up. */
 export const readyForOpen = {
   ...readyForWaitlist,

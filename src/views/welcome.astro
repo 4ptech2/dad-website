@@ -14,12 +14,12 @@ const [first = '', second = ''] = site.name.split(' ');
 
 <Page title={`${words(welcome.heading)}: ${site.name}`}>
   <article class="band">
-    <div class="dial"><Dial name={[first, second]} atOnce /></div>
-    <div>
+    <div class="words">
       <h1 set:html={inline(welcome.heading)} />
       <p set:html={inline(welcome.text)} />
       <p set:html={inline(welcome.delete)} />
     </div>
+    <div><Dial name={[first, second]} atOnce /></div>
   </article>
 </Page>
 
@@ -30,7 +30,7 @@ const [first = '', second = ''] = site.name.split(' ');
     gap: 36px;
   }
 
-  .dial {
+  div + div {
     width: min(100%, 17rem);
   }
 
@@ -46,7 +46,12 @@ const [first = '', second = ''] = site.name.split(' ');
       align-items: center;
     }
 
-    .dial {
+    /* Beside each other, the dial leads. On a phone the news comes first. */
+    .words {
+      order: 1;
+    }
+
+    div + div {
       width: min(100%, 24rem);
     }
   }

@@ -49,7 +49,7 @@ export async function buildSite(
   const files: Record<string, string> = {};
   const published = join(folder, '.cloudflare/output/v1/workers/default/assets');
   if (ok) {
-    for await (const path of glob('**/*.{html,css,js,json,xml,txt,svg}', { cwd: published })) {
+    for await (const path of glob('**/{_headers,*.{html,css,js,json,xml,txt,svg}}', { cwd: published })) {
       files[path] = await readFile(join(published, path), 'utf8');
     }
   }

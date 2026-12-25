@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { type HTMLElement, parse } from 'node-html-parser';
 import { add, clear } from '../support/people.ts';
-import { lines } from '../support/read-page.ts';
+import { keepsEmails, lines } from '../support/read-page.ts';
 import { type Running, signIn, startWorker } from '../support/worker.ts';
 
 let site: Running;
@@ -54,6 +54,10 @@ describe('the list', () => {
     expect(links).toEqual(['tel:+919876543210', 'https://wa.me/919876543210', 'mailto:asha@example.com']);
     expect(row!.text).toContain('+91 98765 43210');
     expect(row!.text).toContain('asha@example.com');
+  });
+
+  test('tells Cloudflare to leave email addresses as they are', async () => {
+    expect(keepsEmails(await (await send('/admin')).text())).toBe(true);
   });
 
   test('shows names exactly as they were typed, whatever is in them', async () => {

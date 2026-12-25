@@ -1,7 +1,7 @@
 import { parse } from 'node-html-parser';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { type Build, buildSite } from '../support/build.ts';
-import { lines, page } from '../support/read-page.ts';
+import { keepsEmails, lines, ownNotes, page } from '../support/read-page.ts';
 import { readyForOpen, settings } from '../support/settings.ts';
 
 /** The lines a visitor reads on a built page. */
@@ -97,8 +97,12 @@ describe.each([
     expect(everything).not.toMatch(/poker|rummy|hold.em|blinds|buy-?in|\brake\b|\bfees?\b|₹|<form|<input/i);
   });
 
+  test('tells Cloudflare to leave email addresses as they are', () => {
+    for (const file of wanted) expect(keepsEmails(builds[name]!.files[file]!), file).toBe(true);
+  });
+
   test('keeps our own notes out of the page source', () => {
-    for (const [path, text] of Object.entries(builds[name]?.files ?? {})) expect(text, path).not.toContain('<!--');
+    for (const [path, text] of Object.entries(builds[name]?.files ?? {})) expect(ownNotes(text), path).toEqual([]);
   });
 
   test('gives away nothing that was filled in early', () => {

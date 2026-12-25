@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { type Build, buildSite } from '../support/build.ts';
-import { cells, lines, page } from '../support/read-page.ts';
+import { cells, keepsEmails, lines, ownNotes, page } from '../support/read-page.ts';
 import { readyForOpen, readyForWaitlist, settings } from '../support/settings.ts';
 
 const everyPage = ['404.html', 'faq.html', 'index.html', 'legal.html', 'privacy.html', 'responsible-play.html', 'terms.html', 'welcome.html'];
@@ -123,8 +123,12 @@ describe('the public site before opening', () => {
     expect(everything(builds.waitlist)).not.toMatch(/made-up street|example\.com\/map|made-up hours/i);
   });
 
+  test('every page tells Cloudflare to leave email addresses as they are', () => {
+    for (const file of everyPage) expect(keepsEmails(builds.waitlist!.files[file]!), file).toBe(true);
+  });
+
   test('our own notes and the draft label stay out of it', () => {
-    expect(everything(builds.waitlist)).not.toContain('<!--');
+    expect(ownNotes(everything(builds.waitlist))).toEqual([]);
     expect(everything(builds.waitlist)).not.toContain('Draft for review');
   });
 });

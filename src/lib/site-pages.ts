@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
 import type { AstroIntegration } from 'astro';
+import { securityHeaders } from './headers.ts';
 import { readSite, siteFile } from './read-site.ts';
 import { describeProblems } from './read-yaml.ts';
 import { type Build, builds, pagesFor, routesFor } from './which-pages.ts';
@@ -12,6 +14,7 @@ const testKey = '1x00000000000000000000AA';
  * a draft by guessing its address. SITE_BUILD says who the build is for: see which-pages.ts.
  */
 export function sitePages(): AstroIntegration {
+  let headers: Record<string, string>;
   return {
     name: 'site-pages',
     hooks: {
@@ -32,6 +35,13 @@ export function sitePages(): AstroIntegration {
         updateConfig({
           vite: { define: { SITE_BUILD: JSON.stringify(build), TURNSTILE_SITE_KEY: JSON.stringify(siteKey) } },
         });
+        headers = securityHeaders(site, build);
+      },
+      // Cloudflare sends these with every file. Next the adapter adds a rule of its own to this file, which
+      // lets browsers keep styles, scripts and pictures. Written any later, this would replace that rule.
+      'astro:build:generated': async ({ dir }) => {
+        const lines = Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`);
+        await writeFile(new URL('_headers', dir), ['/*', ...lines, ''].join('\n'));
       },
     },
   };

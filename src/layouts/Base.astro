@@ -35,6 +35,9 @@ const { title, description, listed = false } = Astro.props;
     <slot name="head" />
   </head>
   <body>
+    {/* Cloudflare reads these two. Without them it hides email addresses, and a page shows "[email protected]" until a script has run. */}
+    <!--email_off-->
     <slot />
+    <!--/email_off-->
   </body>
 </html>

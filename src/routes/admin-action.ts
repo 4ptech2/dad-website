@@ -3,6 +3,9 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { actions } from '../server/admin-actions.ts';
 
+/** The list asks this to find out whether the sign-in still works. */
+export const GET: APIRoute = () => new Response(null, { status: 204 });
+
 export const POST: APIRoute = async ({ params, request, locals }) => {
   const name = params.action ?? '';
   if (!Object.hasOwn(actions, name)) return Response.json({ message: 'There is no such action.' }, { status: 404 });

@@ -24,3 +24,11 @@ export const cells = (table: HTMLElement | null | undefined): string[][] =>
   (table?.querySelectorAll('tr') ?? []).map((row) =>
     row.querySelectorAll('th, td').map((cell) => cell.structuredText.replace(/\s+/g, ' ').trim()),
   );
+
+const keepEmails = /<!--\/?email_off-->/g;
+
+/** Notes to ourselves that were left in a page. The two that Cloudflare reads are meant to be there: see Base.astro. */
+export const ownNotes = (html: string) => html.replace(keepEmails, '').match(/<!--.*?-->/gs) ?? [];
+
+/** Whether Cloudflare leaves every email address on the page as it is. */
+export const keepsEmails = (html: string) => /<body>\s*<!--email_off-->.*<!--\/email_off-->\s*<\/body>/s.test(html) && html.match(keepEmails)?.length === 2;

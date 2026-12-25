@@ -14,6 +14,9 @@ export type Stage = 'waitlist' | 'open';
 
 export type Page = { path: string; view: string };
 
+/** Whether a build has the whole site, or only a holding screen and what has to stay up beside it. */
+export const hasWholeSite = (mode: Mode, build: Build) => build !== 'public' || mode === 'waitlist' || mode === 'open';
+
 const holding: Page = { path: '/', view: 'holding' };
 const privacy: Page = { path: '/privacy', view: 'privacy' };
 const wholeSite: Page[] = [
@@ -31,18 +34,15 @@ const wholeSite: Page[] = [
  * so a draft can't be reached by guessing its address.
  */
 export function pagesFor(mode: Mode, build: Build): Page[] {
-  if (build !== 'public') return wholeSite;
-  if (mode === 'locked') return [holding];
-  if (mode === 'paused') return [holding, privacy];
-  return wholeSite;
+  if (hasWholeSite(mode, build)) return wholeSite;
+  return mode === 'paused' ? [holding, privacy] : [holding];
 }
 
 /** What is answered live, by a file in src/routes. Everything else on the site is a finished file. */
 export function routesFor(mode: Mode, build: Build): { path: string; file: string }[] {
   if (build === 'offline') return [];
-  const canJoin = build === 'preview' || mode === 'waitlist' || mode === 'open';
   return [
-    { path: '/api/waitlist', file: canJoin ? 'waitlist.astro' : 'closed.astro' },
+    { path: '/api/waitlist', file: hasWholeSite(mode, build) ? 'waitlist.astro' : 'closed.astro' },
     // In every mode, so that the club can still look people up and delete them while the site is paused.
     { path: '/admin', file: 'admin.astro' },
     { path: '/api/admin/[action]', file: 'admin-action.ts' },
