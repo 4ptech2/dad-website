@@ -119,10 +119,12 @@ test('an entry that wasn’t saved, or a look at the last page, doesn’t count 
   const { events } = await watch(page);
   await open(page, '/faq');
   await allow(page).click();
+  await expect.poll(events).toHaveLength(1);
   await page.route('**/api/waitlist', (route) => route.fulfill({ status: 503, json: { message: 'Not now.' } }));
   await open(page, '/#waitlist');
   await join(page);
   await expect(page.getByText('Not now.')).toBeVisible();
+  await expect.poll(events).toHaveLength(2);
   await open(page, '/welcome');
   await expect.poll(() => events().map(({ event }) => event)).toEqual(['PageView', 'PageView', 'PageView']);
 });
@@ -213,7 +215,9 @@ test('a page that repeats what someone typed never has the pixel on it', async (
   const { events } = await watch(page);
   await open(page, '/faq');
   await allow(page).click();
+  await expect.poll(events).toHaveLength(1);
   await open(page, '/#waitlist');
+  await expect.poll(events).toHaveLength(2);
   await page.locator('#waitlist [name="full_name"]').fill('Asha Example');
   // What the browser does when our own script is missing.
   await page.locator('#waitlist form').evaluate((form: HTMLFormElement) => HTMLFormElement.prototype.submit.call(form));
