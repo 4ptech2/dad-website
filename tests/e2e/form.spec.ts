@@ -126,6 +126,18 @@ test.describe('a message that appears above doesn’t get in the way', () => {
     expect(Math.abs((await area.boundingBox())!.y - before!.y)).toBeLessThan(1.5);
   });
 
+  test('of a link after the form: it stays too, for someone who tabs faster than the message comes', async ({ page }) => {
+    await open(page);
+    const link = page.locator('footer a').first();
+    const before = await link.evaluate((next: HTMLElement) => {
+      document.querySelector<HTMLElement>('[name="phone"]')!.focus();
+      next.focus();
+      return next.getBoundingClientRect().top;
+    });
+    await expect(form(page).getByText('Enter a 10-digit Indian mobile number')).toBeVisible();
+    expect(Math.abs((await link.boundingBox())!.y - before)).toBeLessThan(1.5);
+  });
+
   test('of a tap: what was under the finger is what gets it', async ({ page }) => {
     await open(page);
     await box(page, 'phone').click();
@@ -162,6 +174,31 @@ test('while it is saving, the button says so and a second press does nothing', a
   await expect(page).toHaveURL(`${site.url}/welcome`);
   expect(sent).toHaveLength(1);
   expect(await saved()).toHaveLength(1);
+});
+
+test('the button still says so when a slow page finishes loading in the meantime', async ({ page }) => {
+  let arrive = () => {};
+  const pictures = new Promise<void>((done) => (arrive = done));
+  await page.route('**', async (route) => {
+    if (route.request().resourceType() !== 'image') return route.fallback();
+    await pictures;
+    await route.continue();
+  });
+  await page.route('**/api/waitlist', () => {}); // never answers
+  await page.goto(`${site.url}/#waitlist`, { waitUntil: 'domcontentloaded' });
+  await fill(page);
+  const button = form(page).locator('[type="submit"]');
+  await button.click();
+  await expect(button).toHaveText('Joining…');
+
+  const loaded = page.waitForEvent('load');
+  arrive();
+  await loaded;
+  expect(await button.evaluate((element) => [element.textContent, element.getAttribute('aria-disabled')])).toEqual(['Joining…', 'true']);
+
+  // What a browser says when someone goes back to a page that it kept as it was. This browser never keeps one.
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await expect(join(page), 'then the button is for the next try').toBeEnabled();
 });
 
 test('when the connection drops, it says what to do, keeps what was typed, and a second try works', async ({ page }) => {
@@ -224,7 +261,8 @@ test.describe('the bot check', () => {
 
   test('nor when it never answers', async ({ page }) => {
     await page.route('https://challenges.cloudflare.com/**', () => {});
-    await open(page);
+    // The page may never finish loading then, and nobody waits for that.
+    await page.goto(`${site.url}/#waitlist`, { waitUntil: 'domcontentloaded' });
     await fill(page);
     await join(page).click();
     await expect(page).toHaveURL(`${site.url}/welcome`, { timeout: 10_000 });

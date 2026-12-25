@@ -32,11 +32,11 @@ function improve(form: HTMLFormElement) {
     return checks[name](type === 'checkbox' && !checked ? '' : value);
   }
 
-  /** Shows or hides the message under an answer. The box in use stays where it is on the screen. */
+  /** Shows or hides the message under an answer. What is in use stays where it is on the screen, also after the form. */
   function mark(name: Field, text = '') {
     const line = document.getElementById(`${name}-error`)!;
     if (line.textContent === text) return;
-    const inUse = form.contains(document.activeElement) ? document.activeElement : null;
+    const inUse = document.activeElement;
     const before = inUse?.getBoundingClientRect().top ?? 0;
 
     line.textContent = text;
@@ -171,6 +171,9 @@ function improve(form: HTMLFormElement) {
     }
   }
 
-  // Coming back to this page with the back button.
-  addEventListener('pageshow', () => setSaving(false));
+  // Coming back with the back button to a page that the browser kept as it was. A page that loads slowly
+  // says "pageshow" too, but maybe not until someone has pressed the button.
+  addEventListener('pageshow', ({ persisted }) => {
+    if (persisted) setSaving(false);
+  });
 }
