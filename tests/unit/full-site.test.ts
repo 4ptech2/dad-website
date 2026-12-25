@@ -1,9 +1,10 @@
-import { readFile } from 'node:fs/promises';
+import { glob, readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { type Build, buildSite, publishedFile } from '../support/build.ts';
+import { type Build, buildSite, type Changes, publishedFile } from '../support/build.ts';
 import { cells, keepsEmails, lines, ownNotes, page } from '../support/read-page.ts';
 import { givesItAway, readyForOpen, readyForWaitlist, settings, whereItIs, withCounts } from '../support/settings.ts';
+import { mediaAddress, withVideos } from '../support/videos.ts';
 
 const everyPage = ['404.html', 'faq.html', 'index.html', 'legal.html', 'privacy.html', 'responsible-play.html', 'terms.html', 'welcome.html'];
 const pagesIn = (build: Build | undefined) => Object.keys(build?.files ?? {}).filter((path) => path.endsWith('.html')).sort();
@@ -12,17 +13,17 @@ const everything = (build: Build | undefined) => Object.values(build?.files ?? {
 const builds: Record<string, Build> = {};
 
 beforeAll(async () => {
-  const wanted: [string, string, 'public' | 'preview'][] = [
+  const wanted: [string, string, 'public' | 'preview', Changes?][] = [
     // The address is filled in early here, to prove that it stays private.
-    ['waitlist', settings({ ...readyForWaitlist, ...whereItIs }), 'public'],
+    ['waitlist', settings({ ...readyForWaitlist, ...whereItIs, media: mediaAddress }), 'public', await withVideos([{ show: false }])],
     ['other-prices', settings({ ...readyForWaitlist, 'seatFee.amount': 900, 'seatFee.minutes': 60, 'rakeComparison.percent': 4, 'features.rakeExample': true }), 'public'],
-    ['open', settings(readyForOpen), 'public'],
-    ['draft', settings(), 'preview'],
+    ['open', settings({ ...readyForOpen, media: mediaAddress }), 'public', await withVideos([{}, { show: false }, {}])],
+    ['draft', settings({ media: mediaAddress }), 'preview', await withVideos([{}])],
     ['counted', settings(withCounts), 'public'],
   ];
   await Promise.all(
-    wanted.map(async ([name, siteYaml, kind]) => {
-      builds[name] = await buildSite(`full-${name}`, siteYaml, kind);
+    wanted.map(async ([name, siteYaml, kind, changes]) => {
+      builds[name] = await buildSite(`full-${name}`, siteYaml, kind, changes);
     }),
   );
 }, 180_000);
@@ -207,6 +208,62 @@ describe.each(['waitlist', 'open'])('what search engines and shared links get in
   });
 });
 
+describe('the videos on the home page', () => {
+  /** Every published file with this in its name. */
+  const published = async (build: string, name: string) => {
+    const files: string[] = [];
+    for await (const file of glob(`**/*${name}*`, { cwd: publishedFile(`full-${build}`) })) files.push(file);
+    return files.sort();
+  };
+
+  test('stand between the form and the questions, in the order of videos.yaml', () => {
+    const home = page(builds.open, 'index.html');
+    expect(home.querySelectorAll('main > section').map(({ id }) => id)).toEqual(['hero', 'seat-fee', 'room', 'join', 'videos', 'questions']);
+    const slots = home.querySelectorAll('#videos figure').map((slot) => [slot.querySelector('button')?.text.trim(), ...lines(slot.querySelector('figcaption'))]);
+    expect(slots).toEqual([
+      ['Watch: Made-up video 1', 'Made-up video 1', '2 seconds'],
+      ['Watch: Made-up video 3', 'Made-up video 3', '2 seconds'],
+    ]);
+  });
+
+  test('have a name, normal controls and captions, and wait for a tap', () => {
+    const [video, other] = page(builds.open, 'index.html').querySelectorAll('#videos video');
+    expect(other?.getAttribute('src')).toBe(`${mediaAddress}/made-up-3-v1.mp4`);
+    expect(video?.attributes).toMatchObject({
+      'aria-label': 'Made-up video 1',
+      src: `${mediaAddress}/made-up-1-v1.mp4`,
+      controls: '',
+      playsinline: '',
+      preload: 'none',
+    });
+    const [track, ...rest] = video!.querySelectorAll('track');
+    expect(rest).toEqual([]);
+    expect(track?.attributes).toMatchObject({ kind: 'captions', srclang: 'en', label: 'English' });
+    // It would make browsers fetch the captions before the tap.
+    expect(track?.hasAttribute('default')).toBe(false);
+    expect(builds.open?.files[track!.getAttribute('src')!.slice(1)]).toContain('You pay for time at the table.');
+  });
+
+  test('show a picture made for phones, whatever was put in the folder', async () => {
+    const poster = page(builds.open, 'index.html').querySelector('#videos video')?.getAttribute('poster') ?? '';
+    expect(poster).toMatch(/^\/_astro\/made-up-1-v1\.[0-9a-f]{8}\.avif$/);
+    const picture = await readFile(publishedFile('full-open', poster));
+    expect(picture.byteLength).toBeLessThan(60_000);
+    expect(await sharp(picture).metadata()).toMatchObject({ mediaType: 'image/avif', width: 720, height: 900 });
+  });
+
+  test('leave no trace while they are switched off', async () => {
+    expect(await published('open', 'made-up-1')).toHaveLength(2);
+    expect(await published('open', 'made-up-2')).toEqual([]);
+    expect(everything(builds.open)).not.toContain('Made-up video 2');
+
+    const home = page(builds.waitlist, 'index.html');
+    expect(home.querySelector('#videos, video')).toBeNull();
+    expect(home.text).not.toMatch(/coming soon|video/i);
+    expect(await published('waitlist', 'made-up')).toEqual([]);
+  });
+});
+
 describe('Cloudflare’s visitor counts', () => {
   test('are off until there is a token for them', () => {
     for (const name of ['waitlist', 'open', 'draft']) expect(everything(builds[name]), name).not.toMatch(/insights|counts visits/i);
@@ -262,6 +319,11 @@ describe('the public site once open', () => {
 describe('the draft the club looks at', () => {
   test('has every page, while the public site is still locked', () => {
     expect(pagesIn(builds.draft)).toEqual(everyPage);
+  });
+
+  test('shows a new video, and may load it, so that someone can watch it before it goes online', () => {
+    expect(page(builds.draft, 'index.html').querySelectorAll('#videos video').map((video) => video.getAttribute('src'))).toEqual([`${mediaAddress}/made-up-1-v1.mp4`]);
+    expect(builds.draft?.files._headers).toContain(`media-src 'self' ${mediaAddress};`);
   });
 
   test('says on every page that it is a draft, and keeps search engines away', () => {

@@ -3,6 +3,7 @@ name: Meridian Nine Mindsports
 legalName: Meridian Nine Mindsports LLP
 openingText: April–May 2027
 website: null               # needed for "waitlist", like https://example.com
+media: null                 # where the videos are stored, like https://media.example.com. Needed once one is switched on
 
 venue:
   tables: 6

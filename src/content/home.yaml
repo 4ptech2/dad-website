@@ -107,6 +107,14 @@ join:
     - name: |-
         Take your seat.
 
+videos:                     # shows once a video is switched on in videos.yaml, which has the videos' own names
+  heading: |-
+    Watch how it works
+  watch: |-
+    Watch
+  failed: |-
+    The video didn’t load. Check your connection, then tap it again.
+
 questions:
   heading: |-
     Questions

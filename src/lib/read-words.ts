@@ -16,6 +16,7 @@ const homeSchema = z.strictObject({
   }),
   room: z.strictObject({ heading: words, text: words, facts: z.array(named) }),
   join: z.strictObject({ heading: words, steps: z.array(z.strictObject({ name: words, text: words.optional() })) }),
+  videos: z.strictObject({ heading: words, watch: words, failed: words }),
   questions: z.strictObject({ heading: words, more: words }),
   footer: z.strictObject({ company: words, rules: words }),
   cookies: z.strictObject({ question: words, allow: words, refuse: words, answer: words }),
@@ -37,15 +38,16 @@ const formSchema = z.strictObject({
 
 const faqSchema = z.array(z.strictObject({ question: words, home: z.boolean().default(false), answer: words }));
 
-const fileName = z.string().regex(/^[a-z0-9-]+\.[a-z0-9]+$/, 'Use small letters, digits and dashes, then a dot and the file type.');
+const fileName = (types: string, endings: string) =>
+  z.string().regex(new RegExp(`^[a-z0-9-]+\\.(${types})$`), `Use small letters, digits and dashes, and end the name with ${endings}.`);
 const videosSchema = z.array(
   z.strictObject({
     id: z.string().regex(/^[a-z0-9-]+$/, 'Use small letters, digits and dashes.'),
     title: words,
-    file: fileName,
-    poster: fileName,
-    captions: fileName,
-    seconds: z.number().int().nullable(),
+    file: fileName('mp4', '.mp4'),
+    poster: fileName('jpe?g|png|avif', '.jpg, .png or .avif'),
+    captions: fileName('vtt', '.vtt'),
+    seconds: z.number().int().positive().nullable(),
     show: z.boolean(),
   }),
 );

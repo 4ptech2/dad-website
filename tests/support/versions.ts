@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { type Build, type Mode, pagesFor } from '../../src/lib/which-pages.ts';
 import { readyForOpen, readyForWaitlist, settings, withPixel } from './settings.ts';
+import { mediaAddress, type MadeUpVideo } from './videos.ts';
 import { madeUp } from './worker.ts';
 
 /** One fits on a line, so its link is as small as it gets. The other is long enough to break a weak layout. */
@@ -19,10 +20,15 @@ export const versions = {
   paused: { port: 4324, siteYaml: settings({ mode: 'paused' }), kind: 'public' },
   'paused-email': { port: 4325, siteYaml: settings({ mode: 'paused', 'contact.email': longEmail }), kind: 'public' },
   waitlist: { port: 4326, siteYaml: settings(readyForWaitlist), kind: 'public', env: madeUp },
-  open: { port: 4327, siteYaml: settings({ ...readyForOpen, 'contact.email': longEmail }), kind: 'public' },
+  open: {
+    port: 4327,
+    siteYaml: settings({ ...readyForOpen, 'contact.email': longEmail, media: mediaAddress }),
+    kind: 'public',
+    videos: [{}, { title: 'Another made-up video, with a name that needs two lines' }],
+  },
   // With Meta's pixel on, so every page asks about cookies.
   pixel: { port: 4328, siteYaml: settings(withPixel), kind: 'public', env: madeUp },
-} satisfies Record<string, { port: number; siteYaml: string; kind: Build; env?: Record<string, string> }>;
+} satisfies Record<string, { port: number; siteYaml: string; kind: Build; env?: Record<string, string>; videos?: MadeUpVideo[] }>;
 
 export type Version = keyof typeof versions;
 export const everyVersion = Object.keys(versions) as Version[];

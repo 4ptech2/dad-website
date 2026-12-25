@@ -1,7 +1,8 @@
-// Checks the words on the built pages before they can go public. Run by "npm run build".
+// Checks the words on the built pages, and in the captions of the videos, before they can go public. Run by "npm run build".
 // The rules are in src/lib/content-rules.ts and come from section 11.6 of the brief.
 import { globSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
+import { readCaptions } from '../src/lib/captions.ts';
 import { contentProblems } from '../src/lib/content-rules.ts';
 import { readSite, siteFile } from '../src/lib/read-site.ts';
 import { describeProblems } from '../src/lib/read-yaml.ts';
@@ -21,17 +22,22 @@ if (!site) {
 }
 
 function checkPages({ mode, venue }) {
+  const read = (file) => readFileSync(join(built, file), 'utf8');
   const pages = globSync('**/*.html', { cwd: built })
-    .map((file) => ({ file, path: `/${file.replace(/(^|\/)index\.html$|\.html$/, '')}` }))
+    .map((file) => ({ path: `/${file.replace(/(^|\/)index\.html$|\.html$/, '')}`, words: read(file) }))
     .sort((a, b) => (a.path < b.path ? -1 : 1));
   if (pages.length === 0) return fail(`No built pages were found in ${built}.`);
+  const videos = globSync('**/*.vtt', { cwd: built })
+    .sort()
+    .map((file) => ({ path: `The captions of ${basename(file).split('.')[0]}`, words: readCaptions(read(file)).words }));
 
   const hidden = mode === 'open' ? [] : [venue.address, venue.mapUrl].filter(Boolean);
-  const found = pages.flatMap(({ file, path }) =>
-    contentProblems(path, readFileSync(join(built, file), 'utf8'), hidden, draft).map((problem) => ({ path, problem })),
+  const found = [...pages, ...videos].flatMap(({ path, words }) =>
+    contentProblems(path, words, hidden, draft).map((problem) => ({ path, problem })),
   );
   if (found.length === 0) {
-    const fine = pages.length === 1 ? 'The words on 1 page are fine.' : `The words on ${pages.length} pages are fine.`;
+    const count = (some, name) => `${some.length} ${name}${some.length === 1 ? '' : 's'}`;
+    const fine = `The words on ${count(pages, 'page')}${videos.length > 0 ? ` and in ${count(videos, 'video')}` : ''} are fine.`;
     return console.log(draft ? `${fine} Open questions are allowed in a draft.` : fine);
   }
 

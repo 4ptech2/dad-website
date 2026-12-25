@@ -13,6 +13,7 @@ export function securityHeaders(site: Site, build: Build): Record<string, string
   const whole = hasWholeSite(site.mode, build);
   const botCheck = whole && build !== 'offline' ? ['https://challenges.cloudflare.com'] : [];
   const [metaScript, metaEvents] = pixelId(site, build) ? [['https://connect.facebook.net'], ['https://www.facebook.com']] : [[], []];
+  const media = whole && build !== 'offline' && site.features.videos && site.media ? [self, site.media] : []; // captions, then videos
   const [countScript, counts] = countsToken(site, build) ? [['https://static.cloudflareinsights.com'], ['https://cloudflareinsights.com']] : [[], []];
 
   // What a page may load or send, and where. Anything not listed is refused.
@@ -22,6 +23,7 @@ export function securityHeaders(site: Site, build: Build): Record<string, string
     'style-src': [self],
     'font-src': [self],
     'img-src': [self, ...metaEvents, ...(whole ? [] : ['data:'])], // for the blank icon in Base.astro
+    'media-src': media,
     'connect-src': [self, ...metaEvents, ...counts],
     'frame-src': botCheck,
     'form-action': [self],

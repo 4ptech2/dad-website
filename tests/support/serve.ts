@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { buildSite, copyOf, quietly } from './build.ts';
 import { address, everyVersion, type Version, versions } from './versions.ts';
+import { withVideos } from './videos.ts';
 
 const astro = join(import.meta.dirname, '../../node_modules/.bin/astro');
 const servers: ChildProcess[] = [];
@@ -24,8 +25,8 @@ async function serve(version: Version) {
   if (await answers(version)) throw new Error(`Something is already running on ${address(version)}. Stop it first.`);
 
   const name = `e2e-${version}`;
-  const { port, siteYaml, kind, env } = { env: {}, ...versions[version] };
-  const { ok, log } = await buildSite(name, siteYaml, kind, {}, env);
+  const { port, siteYaml, kind, env, videos } = { env: {}, videos: [], ...versions[version] };
+  const { ok, log } = await buildSite(name, siteYaml, kind, videos.length > 0 ? await withVideos(videos) : {}, env);
   if (!ok) throw new Error(log);
 
   // --ignore-lock keeps the server in the foreground, so that it stops when the tests do.

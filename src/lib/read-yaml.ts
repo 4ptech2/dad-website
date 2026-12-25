@@ -41,13 +41,19 @@ export function readYaml<T>(text: string, { schema, explain, unreadable }: Rules
         // A name nobody knows is reported where it stands, not on the group it is in.
         issue.code === 'unrecognized_keys' ? issue.keys.map((key) => ({ path: [...issue.path, key], message: issue.message })) : [issue],
       )
-      .map(({ path, message }) => ({
-        line: lineAt(findSetting(file, path)),
-        setting: path.map((step) => (typeof step === 'number' ? step + 1 : step)).join('.'),
-        message,
-      })),
+      .map(({ path, message }) => ({ line: lineAt(findSetting(file, path)), setting: nameOf(path), message })),
   };
 }
+
+/** Where a setting is in a file that can be read, for a problem that only shows once other files are looked at too. */
+export function whereIs(text: string, path: PropertyKey[]): { line: number; setting: string } {
+  const lines = new LineCounter();
+  const start = findSetting(parseDocument(text, { lineCounter: lines }), path);
+  return { line: lines.linePos(start).line, setting: nameOf(path) };
+}
+
+/** People count from 1. */
+const nameOf = (path: PropertyKey[]) => path.map((step) => (typeof step === 'number' ? step + 1 : step)).join('.');
 
 export function describeProblems(problems: Problem[], file: string): string {
   return [

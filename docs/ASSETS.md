@@ -28,7 +28,9 @@ The pictures in [RUNBOOK.md](RUNBOOK.md) come from `docs/pictures/runbook.ts`. T
 
 ## Videos
 
-None yet.
+None yet. When the first one comes, write down who made it and when, where its music and pictures come from, and who agreed that the club may use them.
+
+The tests use two seconds of a plain square and a hum. ffmpeg made it, and `tests/support/videos.ts` holds it as text.
 
 ## Font
 

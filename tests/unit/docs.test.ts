@@ -79,6 +79,15 @@ test('every button the runbook names in the admin is there', () => {
   expect(names.filter((name) => !admin.includes(name))).toEqual([]);
 });
 
+test('the runbook asks for videos that the checks accept', () => {
+  const asked = chapter('2.');
+  const check = read('scripts/check-media.mjs') + read('src/lib/videos.ts');
+  for (const limit of ['720 × 900', '1080 × 1350', '10 MB', 'H.264', 'AAC', 'fast start']) {
+    expect(asked).toContain(limit);
+    expect(check, limit).toContain(limit);
+  }
+});
+
 test('the runbook quotes the tick box that brings the site back', () => {
   const { on } = workflow('resume.yml');
   const agreed = typeof on === 'object' && on.workflow_dispatch?.inputs?.agreed?.description;
