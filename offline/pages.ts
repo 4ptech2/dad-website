@@ -80,6 +80,12 @@ async function lookOver(page: Page): Promise<string[]> {
 async function tryForm(page: Page, address: string, asked: string[]): Promise<string[]> {
   const problems: string[] = [];
   await page.goto(`${address}/`, { waitUntil: 'networkidle' });
+  // The pictures further down load as someone gets near them. All of them come first, so that what follows is the form's.
+  await page.evaluate(() => {
+    for (const each of document.images) each.loading = 'eager';
+  });
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => Promise.all([...document.images].map((each) => each.decode().catch(() => {}))));
   const before = asked.length;
   const button = page.locator('form [type="submit"]');
   await button.click();
