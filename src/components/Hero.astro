@@ -1,7 +1,7 @@
 ---
+import { hero as picture } from '../lib/pictures.ts';
 import { inline } from '../lib/prepare.ts';
 import type { HomeWords } from '../lib/read-words.ts';
-import { hero as picture } from '../lib/pictures.ts';
 
 interface Props {
   words: HomeWords['hero'];
@@ -12,35 +12,45 @@ const { words, button } = Astro.props;
 ---
 
 <section id="hero">
-  <picture>
-    <source media={picture.wide.media} type="image/avif" srcset={picture.wide.avif} sizes="60vw" />
-    <source media={picture.wide.media} type="image/webp" srcset={picture.wide.webp} sizes="60vw" />
-    <source type="image/avif" srcset={picture.phone.avif} sizes="100vw" />
-    <img src={picture.phone.webp} alt="The edge of a poker table under a single lamp." width="780" height="860" fetchpriority="high" />
-  </picture>
+  <div class="picture">
+    <picture>
+      <source media={picture.wide.media} type="image/avif" srcset={picture.wide.avif} sizes={picture.wide.sizes} />
+      <source media={picture.wide.media} type="image/webp" srcset={picture.wide.webp} sizes={picture.wide.sizes} />
+      <source type="image/avif" srcset={picture.tall.avif} sizes={picture.tall.sizes} />
+      <img src={picture.tall.webp} alt={picture.alt} width="1170" height="1726" fetchpriority="high" />
+    </picture>
+    <p class="concept">Concept image</p>
+  </div>
   <div class="words sides">
     <h1 set:html={inline(words.heading)} />
     <p class="lead" set:html={inline(words.text)} />
     <a class="button" href="#waitlist" set:html={inline(button)} />
-    <p class="small" set:html={inline(words.small)} />
+    <p class="ages" set:html={inline(words.small)} />
   </div>
-  <p class="concept sides small quiet">Concept image</p>
 </section>
 
 <style>
   /* The picture takes whatever height the words leave, so the button is on the first screen even inside
-     WhatsApp and Instagram, whose own bars take part of it. */
+     WhatsApp and Instagram, whose own bars take part of it. The header hides the strip at the top. */
   #hero {
-    position: relative;
+    --shared: 84px; /* where the words stand on the foot of the picture */
     display: grid;
-    grid-template-rows: minmax(13rem, 1fr) auto;
-    min-height: 100vh;
-    min-height: 100svh;
+    grid-template-rows: minmax(96px, 1fr) auto;
+    min-height: min(100vh, 127vw + 320px);
+    min-height: min(100svh, 127vw + 320px);
+    padding-top: 26px;
   }
 
-  picture {
+  /* A draft has one more line above the header. */
+  :global(.draft) ~ main #hero {
+    min-height: min(100vh - 30px, 127vw + 320px);
+    min-height: min(100svh - 30px, 127vw + 320px);
+  }
+
+  .picture {
     position: relative;
-    margin-bottom: -28px;
+    margin-bottom: calc(-1 * var(--shared));
+    overflow: hidden;
   }
 
   img {
@@ -48,8 +58,21 @@ const { words, button } = Astro.props;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    object-position: right bottom;
+    object-fit: cover;
+    /* The people stay in view on a short screen too. */
+    object-position: 50% calc(60% + 12.3vw);
+  }
+
+  .picture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(20 17 14 / 0%) 68%, rgb(20 17 14 / 66%) 84%, var(--page) 99%);
+  }
+
+  .concept {
+    right: 12px;
+    bottom: calc(var(--shared) + 12px);
   }
 
   .words {
@@ -57,64 +80,97 @@ const { words, button } = Astro.props;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;
-    padding-bottom: 28px;
+    padding-bottom: 36px;
   }
 
   .lead {
-    margin-top: 14px;
+    margin-top: 12px;
+    font-size: 1.125rem;
+    text-wrap: pretty;
   }
 
   .button {
     width: 100%;
-    margin-top: 22px;
+    margin-top: 20px;
   }
 
-  .words .small {
-    margin-top: 12px;
+  .ages {
+    margin-top: 14px;
+    color: var(--soft);
+    font-size: 1rem;
   }
 
-  .concept {
-    position: absolute;
-    right: 0;
-    bottom: 28px;
-    padding-left: 0;
-  }
-
-  @media (min-width: 900px) {
-    #hero {
-      grid-template-rows: 1fr;
-      align-items: center;
-      min-height: 100vh;
+  @media (min-width: 700px) {
+    #hero,
+    :global(.draft) ~ main #hero {
       min-height: min(100svh, 900px);
     }
 
-    picture {
-      position: absolute;
-      inset: 0 0 0 38%;
-      margin: 0;
-    }
-
-    img {
-      object-fit: cover;
-      object-position: left center;
-    }
-
-    .words {
-      padding-block: 96px 40px;
-    }
-
     h1 {
-      max-width: 9.2em;
-    }
-
-    .lead {
-      max-width: 24rem;
-      margin-top: 22px;
+      max-width: 12em;
     }
 
     .button {
       width: auto;
-      margin-top: 32px;
+      min-width: 300px;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    #hero,
+    :global(.draft) ~ main #hero {
+      position: relative;
+      grid-template-rows: 1fr;
+      align-items: center;
+      min-height: clamp(760px, 54vw, 1020px);
+      padding-block: 112px 56px;
+    }
+
+    .picture {
+      position: absolute;
+      inset: 46px 0 0;
+      margin: 0;
+    }
+
+    img {
+      object-position: 100% 0;
+    }
+
+    .picture::after {
+      background:
+        linear-gradient(rgb(20 17 14 / 0%) 72%, var(--page) 99.5%),
+        linear-gradient(90deg, rgb(20 17 14 / 92%) 8%, rgb(20 17 14 / 66%) 30%, rgb(20 17 14 / 0%) 50%);
+    }
+
+    .concept {
+      right: 48px;
+      bottom: 44px;
+    }
+
+    .words {
+      padding-bottom: 0;
+    }
+
+    h1,
+    .lead {
+      max-width: min(41vw, 540px);
+    }
+
+    .lead {
+      margin-top: 18px;
+      font-size: 1.25rem;
+    }
+
+    .button {
+      min-width: 0;
+      min-height: 56px;
+      margin-top: 28px;
+      padding-inline: 34px;
+      font-size: 1.125rem;
+    }
+
+    .ages {
+      margin-top: 18px;
     }
   }
 </style>

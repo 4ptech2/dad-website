@@ -47,7 +47,6 @@ async function watch(page: Page) {
 const question = (page: Page) => page.getByRole('region', { name: 'Cookie choices' });
 const allow = (page: Page) => question(page).getByRole('button', { name: 'Allow', exact: true });
 const refuse = (page: Page) => question(page).getByRole('button', { name: 'Don’t allow' });
-const bar = (page: Page) => page.getByTestId('bar');
 const reopen = (page: Page) => page.getByRole('contentinfo').getByRole('button', { name: 'Cookie choices' });
 const showAtTheTop = (page: Page, part: string) =>
   page.locator(part).evaluate((element) => scrollTo(0, element.getBoundingClientRect().top + scrollY));
@@ -147,7 +146,7 @@ test('getting in touch says only which way', async ({ page }) => {
   const foot = page.getByRole('contentinfo');
   await foot.getByRole('link', { name: 'hello@example.com' }).click();
   await foot.getByRole('link', { name: '+91 98765 43210' }).click();
-  await page.getByRole('banner').getByRole('link', { name: 'Ask a question' }).click();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Ask a question' }).click();
   await expect.poll(() => events().slice(1)).toEqual(['email', 'phone', 'whatsapp'].map((method) => ({ event: 'Contact', page: '/faq', data: `{"method":"${method}"}`, id: null })));
 });
 
@@ -243,18 +242,17 @@ test('both answers get the same size and weight', async ({ page }) => {
 });
 
 test.describe('the question stays out of the way', () => {
-  test('of the main button and the form, and the bar waits until it is answered', async ({ page }) => {
+  test('of the main button and the form', async ({ page }) => {
     await open(page);
     await expect(question(page)).toBeHidden();
     await showAtTheTop(page, '#seat-fee');
     await expect(question(page)).toBeInViewport({ ratio: 1 });
-    await expect(bar(page)).toBeHidden();
 
     await showAtTheTop(page, '#waitlist');
     await expect(question(page)).toBeHidden();
     await showAtTheTop(page, '#seat-fee');
     await refuse(page).click();
-    await expect(bar(page)).toBeVisible();
+    await expect(question(page)).toBeHidden();
   });
 
   for (const path of ['/faq', '/']) {

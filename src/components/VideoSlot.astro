@@ -1,6 +1,8 @@
 ---
-// One video, as a still picture until someone taps it. Nothing else loads before that.
-import { inline, words } from '../lib/prepare.ts';
+// One video, as a still picture until someone taps it: nothing else loads before that. Or the place that waits for
+// a video, which is a drawn picture and can't be pressed.
+import { places } from '../lib/pictures.ts';
+import { inline, words as show } from '../lib/prepare.ts';
 import type { HomeWords } from '../lib/read-words.ts';
 import type { ShownVideo } from '../lib/videos.ts';
 
@@ -9,83 +11,131 @@ interface Props {
   words: HomeWords['videos'];
 }
 
-const { video, words: { watch, failed } } = Astro.props;
+const { video, words } = Astro.props;
+const place = video.show === 'place' ? places[video.id] : null;
+const title = show(video.title);
 ---
 
 <figure>
   <div class="screen">
-    <video
-      aria-label={words(video.title)}
-      src={video.file}
-      poster={video.poster}
-      width="720"
-      height="900"
-      controls
-      playsinline
-      preload="none"
-      loading="lazy"
-    >
-      <track kind="captions" srclang="en" label="English" src={video.captions} />
-    </video>
-    <button type="button" hidden>
-      <span class="unseen">{words(watch)}: {words(video.title)}</span>
-      <svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
-        <rect x="1" y="1" width="70" height="70" rx="4" />
-        <path d="M27.5 22.5v27L50 36z" />
+    {place && (
+      <picture>
+        <source type="image/avif" srcset={place.avif} sizes={place.sizes} />
+        <img src={place.webp} alt={place.alt} width="1080" height="1350" loading="lazy" />
+      </picture>
+      <p class="concept">Concept image</p>
+    )}
+    {video.show === 'video' && (
+      <video aria-label={title} src={video.file} poster={video.poster} width="720" height="900" controls playsinline preload="none" loading="lazy">
+        <track kind="captions" srclang="en" label="English" src={video.captions} />
+      </video>
+      <button type="button" hidden>
+        <span class="unseen">{show(words.watch)}: {title}</span>
+      </button>
+    )}
+    <figcaption class:list={{ over: place }}>
+      <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+        <circle cx="28" cy="28" r="26.8" />
+        <path d="M23 18.5v19L39 28z" />
       </svg>
-    </button>
+      <h3 class="display" set:html={inline(video.title)} />
+      <p>{video.show === 'video' ? `${video.seconds} seconds` : show(words.soon)}</p>
+    </figcaption>
   </div>
-  <p class="error" role="status" data-failed={words(failed)}></p>
-  <figcaption>
-    <h3 set:html={inline(video.title)} />
-    <p class="small quiet">{video.seconds} seconds</p>
-  </figcaption>
+  {video.show === 'video' && <p class="error" role="status" data-failed={show(words.failed)}></p>}
 </figure>
 
 <style>
+  figure {
+    max-width: 560px;
+  }
+
   .screen {
     position: relative;
+    border: 1px solid rgb(214 175 114 / 55%);
+    border-radius: 5px;
+    background: #0b0907;
   }
 
   /* The box keeps its shape before the picture arrives, and whatever shape the video turns out to have. */
+  img,
   video {
     display: block;
     width: 100%;
     height: auto;
+    border-radius: 4px;
     aspect-ratio: 4 / 5;
   }
 
   /* The picture reaches every edge. Fitted inside, it can leave a thin line of the background beside it. */
+  img,
   video:not([controls]) {
-    background: var(--velvet);
     object-fit: cover;
+  }
+
+  .concept {
+    top: 12px;
+    right: 12px;
   }
 
   button:not([hidden]) {
     position: absolute;
+    z-index: 1;
     inset: 0;
-    display: grid;
-    place-items: center;
     width: 100%;
     padding: 0;
     border: 0;
+    border-radius: 4px;
     background: none;
     cursor: pointer;
   }
 
-  rect {
-    fill: var(--plum);
-    fill-opacity: 0.8;
-    stroke: var(--bone);
-    stroke-width: 1.5;
+  /* Without JavaScript, the name stands below the video and leaves the browser's own controls alone. With it, the
+     name lies over the still picture, and is gone while the video plays. */
+  figcaption {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 0 14px;
+    align-items: center;
+    padding: 18px;
+  }
+
+  .over,
+  button:not([hidden]) ~ figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    padding-top: 84px;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(rgb(11 9 7 / 0%), rgb(11 9 7 / 85%) 52%, rgb(11 9 7 / 95%));
+  }
+
+  :global(.ready) button[hidden] ~ figcaption {
+    display: none;
+  }
+
+  svg {
+    grid-row: 1 / span 2;
+    fill: none;
+    stroke: var(--brass);
+    stroke-width: 1.6;
   }
 
   path {
-    fill: var(--bone);
+    fill: var(--brass);
+    stroke: none;
   }
 
-  figcaption {
-    margin-top: 14px;
+  h3 {
+    align-self: end;
+    font-size: min(1.5rem, 8vw);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  figcaption p {
+    align-self: start;
+    font-size: 1rem;
+    line-height: 1.4;
   }
 
   .error:not(:empty) {

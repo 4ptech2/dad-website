@@ -1,60 +1,98 @@
 ---
 import file from '../content/home.yaml?raw';
+import { askLink } from '../lib/contact.ts';
 import { asksAboutCookies, inline, valueOf } from '../lib/prepare.ts';
 import { readHome } from '../lib/read-words.ts';
 import { site } from '../lib/site.ts';
+import Brand from './Brand.astro';
 
-const { footer } = valueOf(readHome(file), 'src/content/home.yaml');
+const { footer, menu } = valueOf(readHome(file), 'src/content/home.yaml');
 const { email, phone } = site.contact;
-const links = [
-  ['/faq', 'Questions'],
-  ['/legal', 'Legal'],
-  ['/responsible-play', 'Responsible play'],
-  ['/privacy', 'Privacy'],
-  ['/terms', 'Terms'],
-];
+const ask = askLink(site); // only a draft can be without one
 ---
 
-<footer class="band">
-  <nav aria-label="Pages">
-    <ul>
-      {links.map(([href, name]) => <li><a href={href}>{name}</a></li>)}
-      {/* cookie-choice.ts shows this where there is something to choose. */}
-      {asksAboutCookies && <li><button type="button" data-cookie-choices hidden>Cookie choices</button></li>}
-    </ul>
-  </nav>
-  <div id="contact" class="contact">
-    {email ? <a href={`mailto:${email}`}>{email}</a> : <p set:html={inline('{email}')} />}
-    {phone && <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>}
-  </div>
-  <div class="company small quiet">
+<footer id="contact" class="sides">
+  <div class="club">
+    <Brand />
+    <p set:html={inline('{area}')} />
     <p set:html={inline(footer.rules)} />
-    <p set:html={inline(footer.company)} />
+    <div class="contact">
+      {email ? <a href={`mailto:${email}`}>{email}</a> : <p set:html={inline('{email}')} />}
+      {phone && <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>}
+    </div>
   </div>
+  <nav aria-label="Pages">
+    <div>
+      <h2 id="foot-club">The club</h2>
+      <ul aria-labelledby="foot-club">
+        <li><a href="/#seat-fee" set:html={inline(menu.seatFee)} /></li>
+        <li><a href="/#join" set:html={inline(menu.join)} /></li>
+        <li><a href="/faq" set:html={inline(menu.questions)} /></li>
+        {ask && <li><a href={ask}>Ask a question</a></li>}
+      </ul>
+    </div>
+    <div>
+      <h2 id="foot-rules">Rules</h2>
+      <ul aria-labelledby="foot-rules">
+        <li><a href="/legal">Legal</a></li>
+        <li><a href="/responsible-play">Responsible play</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+        {/* cookie-choice.ts shows this where there is something to choose. */}
+        {asksAboutCookies && <li><button type="button" data-cookie-choices hidden>Cookie choices</button></li>}
+      </ul>
+    </div>
+  </nav>
+  <p class="company small" set:html={inline(footer.company)} />
 </footer>
 
 <style>
   footer {
     display: grid;
-    gap: 28px;
-    padding-block: 40px 48px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    padding-block: 36px 40px;
+    border-top: 1px solid var(--line);
+    color: var(--soft);
+    font-size: 1rem;
+  }
+
+  .club > p {
+    margin-top: 12px;
+  }
+
+  .contact {
+    display: grid;
+    justify-items: start;
+    margin-top: 8px;
+  }
+
+  nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  h2 {
+    margin-bottom: 4px;
+    color: var(--text);
+    font: 600 1em / 1.5 'Anek M9 Text', system-ui, sans-serif;
   }
 
   ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 28px;
     padding: 0;
     list-style: none;
   }
 
-  a,
+  .contact a,
+  li a,
   button:not([hidden]) {
     display: inline-block;
     min-width: 44px;
     margin: 0;
     padding: 10px 0;
     overflow-wrap: anywhere;
+    text-decoration-color: var(--brass);
   }
 
   /* It looks like the links beside it, because it leads to something too. */
@@ -64,18 +102,19 @@ const links = [
     color: inherit;
     font: inherit;
     text-align: left;
-    text-decoration: underline 1px var(--mist);
+    text-decoration: underline 1px var(--brass);
     text-underline-offset: 0.25em;
     cursor: pointer;
   }
 
-  .contact {
-    display: grid;
-    justify-items: start;
-  }
+  @media (min-width: 1000px) {
+    footer {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      padding-block: 52px 56px;
+    }
 
-  .company {
-    display: grid;
-    gap: 6px;
+    .company {
+      grid-column: 1 / -1;
+    }
   }
 </style>

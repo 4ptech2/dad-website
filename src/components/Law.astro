@@ -1,0 +1,44 @@
+---
+// The answer to "Is this legal?" in faq.yaml, in a calm line of its own. The words are kept only there.
+import { html } from '../lib/html.ts';
+
+interface Props {
+  answer: string;
+}
+
+const { answer } = Astro.props;
+---
+
+<div class="law sides">
+  <svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M17 4v25M9 29h16M6 9h22M6 9l-4 10a5 5 0 0 0 8 0zM28 9l-4 10a5 5 0 0 0 8 0z" />
+  </svg>
+  <div set:html={html(answer)} />
+</div>
+
+<style>
+  .law {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 14px;
+    padding-block: 24px;
+    border-block: 1px solid var(--line);
+  }
+
+  svg {
+    width: 32px;
+    color: var(--brass);
+  }
+
+  .law :global(p) {
+    max-width: 28em;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 1000px) {
+    .law {
+      align-items: center;
+      padding-block: 30px;
+    }
+  }
+</style>

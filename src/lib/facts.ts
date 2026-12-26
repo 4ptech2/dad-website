@@ -30,9 +30,11 @@ export function factsFrom(site: Site, page: { version?: number } = {}): Facts {
     'with the pixel': only(features.metaPixel),
     'without the pixel': only(!features.metaPixel),
     'with visitor counts': only(Boolean(analytics.cloudflareToken)),
+    'with the comparison': only(features.rakeExample),
     'with games': only(game.others.length > 0),
 
     tables: numberWord(venue.tables),
+    'table count': String(venue.tables),
     size: venue.sizeText,
     area: venue.areaText,
     // The exact place stays private until the club opens, even if it is filled in early.
@@ -48,6 +50,7 @@ export function factsFrom(site: Site, page: { version?: number } = {}): Facts {
     'seat fee': inr(seatFee.amount),
     minutes: String(seatFee.minutes),
     'tax wording': seatFee.taxText ?? ask('Q5: whether prices include GST'),
+    'example pot': inr(rakeComparison.pot),
     'rake percent': `${rakeComparison.percent}%`,
     'rake cap': inr(rakeComparison.cap),
 

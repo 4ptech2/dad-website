@@ -2,6 +2,47 @@
 
 Choices that differ from [the brief](BRIEF.md) or fill a gap in it, with the reason. Newest phase first.
 
+## The new look, 26 December 2026
+
+The owner didn't approve the finished site, because it had no logo and didn't look like the sites he likes. He then chose the spade, brass and green, outlines of people, and places for two videos. [The design](superpowers/specs/2026-12-25-new-look-design.md) says everything about it. Nothing here opens the site: the mode is still `locked`, and no approval is filled in.
+
+### What it changes in the brief
+
+| Section | The brief says | Now |
+|---|---|---|
+| 5 | A fixed order, a bar at the bottom of a phone, and "Ask a question" in the header | A new order, a button and a menu in the header, and "Ask a question" in the footer |
+| 7.1, 7.5 | The 45-minute dial is the one memorable element, and it lights up | The spade and the brass sign. A large price and blocks explain the fee. Nothing moves |
+| 7.2 | Plum, because black and gold look like a casino. One bright colour, for no more than two things on a screen | Dark brown and green. Brass for the logo, the buttons, the large numbers, the lines and the people |
+| 7.3 | One typeface, and a table of sizes | Two typefaces, and other sizes |
+| 7.4 | Lines only inside tables, no boxes, corners of 4 px on buttons and none on pictures | Lines between parts, boxes for the form and the comparison, corners of 3 and 5 px |
+| 7.6 | No "playing-card clip art" and no "people as decoration" | A spade drawn for the club, and people in outline. The rest of 7.6 stays |
+| 10 | No people in the first picture. Hide an empty video, and never show "coming soon" | People in outline, and two visible places. Hiding them takes one word |
+| 14 | The dial on plum beside shared links, and no cards | The spade on green. It is a card sign, but the picture shows no cards, chips or prices |
+
+### Choices made while building
+
+**Links jump, and nothing glides.** The design wanted the page to glide when a link leads to a part of it. That also slowed down the moves the page makes to keep a visitor's place in the form, so the box in use slipped away for a moment.
+
+**The locked and paused sites have no icon files at all.** Phones ask for them by themselves, even when no page mentions them, and a spade hints at cards.
+
+**The comparison and its question go together.** Without `approvals.rakeExample`, both "What comes out of a ₹50,000 pot" and "Is a seat fee always cheaper than a rake?" are left out.
+
+**An empty place never stops the site from being published.** The checks only name it.
+
+**The old addresses still work:** `#seat-fee`, `#room`, `#join`, `#waitlist`, `#questions` and `#contact`.
+
+### Words that are not in the brief
+
+The lawyer has to approve these with the rest:
+
+- "Video coming soon"
+- "tables", "for 45 minutes", "from any pot", "members only" and "in your seat"
+- "Your first visit", "What to bring", "What you pay", "What you won't find" and "Alcohol, a rake or online play."
+- "What comes out of a ₹50,000 pot"
+- "Join", "Apply", and the names in the menu
+- "Our legal page explains them" on the home page
+- the description of each picture
+
 ## GitHub, 25 December 2026
 
 **The repository stays public.** The owner decided this. The brief asks for a private one, because it contains legal notes (section 1). What follows from that:
@@ -19,7 +60,7 @@ Choices that differ from [the brief](BRIEF.md) or fill a gap in it, with the rea
 
 **The form has no address to send to.** A script that refuses would not be enough: without JavaScript, the browser would send the form by itself.
 
-**The videos are left out**, once there are any. They are stored in Cloudflare, and the copy has to work without the internet.
+**Finished videos are left out.** They are stored in Cloudflare, and the copy has to work without the internet.
 
 **The draft is built in a folder of its own.** Publishing takes whatever was built last, so a draft must never lie there.
 
@@ -199,11 +240,7 @@ The lawyer should see these with the rest: "We have your application", "We’ll 
 
 ### Look
 
-**The room section has a picture**, which the brief doesn't ask for: six lamplit tables from above, marked "Concept image". It shows how small the club is better than a number does. It has no chairs, because the seats per table are still open (Q3).
-
-**The icon is left off the locked and paused screens.** It is the dial idea, and Q2 has not been answered. Drafts and the public site use it.
-
-**The dial starts lit and only waits unlit when it is further down the page.** Someone without JavaScript, or who asks for less motion, sees it lit from the start.
+These notes were about the plum pages with the dial. [The new look](#the-new-look-26-december-2026) replaced them, except this one:
 
 **Very large text has a ceiling in two places**, the page headings and the price tables, and only on small phones. Without it a long word or a third column would push the page sideways at 200%.
 

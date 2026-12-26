@@ -1,42 +1,76 @@
 ---
-// Questions with their answers open, so nobody has to tap to read them.
+// Questions with their answers: open to read on a page of their own, and closed until a tap on the home page.
 import { html } from '../lib/html.ts';
 import { inline } from '../lib/prepare.ts';
 import type { FaqWords } from '../lib/read-words.ts';
 
 interface Props {
   questions: FaqWords;
-  level: 'h2' | 'h3';
+  closed?: boolean;
 }
 
-const { questions, level: Heading } = Astro.props;
+const { questions, closed = false } = Astro.props;
 ---
 
-<div class="questions">
-  {questions.map(({ question, answer }) => (
-    <div>
-      <Heading class="question" set:html={inline(question)} />
-      <div class="answer" set:html={html(answer)} />
-    </div>
-  ))}
-</div>
+{closed ? (
+  <div class="closed">
+    {questions.map(({ question, answer }) => (
+      <details>
+        <summary class="opens"><h3 set:html={inline(question)} /></summary>
+        <div class="answer" set:html={html(answer)} />
+      </details>
+    ))}
+  </div>
+) : (
+  <div class="open">
+    {questions.map(({ question, answer }) => (
+      <div>
+        <h2 set:html={inline(question)} />
+        <div class="answer" set:html={html(answer)} />
+      </div>
+    ))}
+  </div>
+)}
 
 <style>
-  .questions {
+  .open {
     display: grid;
     gap: 28px;
   }
 
-  /* The H3 style, also where a question is a level-2 heading. */
-  .question {
-    font-size: 1.25rem;
-    font-stretch: 100%;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: 0;
+  .open h2 {
+    font: 600 1.25rem / 1.3 'Anek M9 Text', system-ui, sans-serif;
   }
 
-  .answer {
+  .open .answer {
     margin-top: 6px;
+  }
+
+  .closed {
+    border-top: 1px solid var(--line);
+  }
+
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    gap: 14px;
+    min-height: 60px;
+    padding-block: 10px;
+  }
+
+  summary::after {
+    border-color: var(--brass);
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  .closed .answer {
+    padding: 0 30px 18px 0;
+    color: var(--soft);
   }
 </style>

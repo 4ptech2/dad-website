@@ -2,7 +2,6 @@ import { expect, type Page, test } from '@playwright/test';
 import { address } from '../support/versions.ts';
 
 const phone = { width: 360, height: 740 };
-const bar = (page: Page) => page.getByTestId('bar');
 const showAtTheTop = (page: Page, part: string) =>
   page.locator(part).evaluate((element) => scrollTo(0, element.getBoundingClientRect().top + scrollY));
 
@@ -12,7 +11,7 @@ test.beforeEach(({ page }) => page.route(({ hostname }) => hostname !== 'localho
 
 test.describe('the first screen', () => {
   // 640 px is what a common phone has left inside WhatsApp or Instagram, below and above their bars.
-  for (const { width, height } of [{ width: 360, height: 640 }, { width: 390, height: 664 }, phone]) {
+  for (const { width, height } of [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 390, height: 664 }, phone]) {
     test(`has the name, what the club is, and the button at ${width} × ${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto(address('waitlist'));
@@ -29,107 +28,135 @@ test.describe('the first screen', () => {
   });
 });
 
-test.describe('the dial', () => {
-  /** How long each segment takes to light, when it starts, and how bright it is now. */
-  const lamps = (page: Page) =>
-    page.locator('#seat-fee .lamp').evaluateAll((all) =>
-      all.map((lamp) => ({
-        moving: lamp.getAnimations().map((animation) => {
-          const { delay, duration } = animation.effect!.getTiming();
-          return [delay, duration];
-        }),
-        brightness: Number(Number(getComputedStyle(lamp).opacity).toFixed(2)),
-      })),
-    );
-  const lit = [0.42, 0.49, 0.56, 0.64, 0.71, 0.78, 0.85, 0.93, 1];
+test.describe('the header', () => {
+  const menu = (page: Page) => page.getByRole('banner').locator('details');
 
-  test('lights its nine parts in order over 900 ms, once, when it first comes into view', async ({ page }) => {
+  test('stays at the top of the screen, down to the end of the page', async ({ page }) => {
     await page.goto(address('waitlist'));
-    expect((await lamps(page)).every(({ brightness }) => brightness < 0.1), 'waits unlit').toBe(true);
-
-    await showAtTheTop(page, '#seat-fee');
-    await expect.poll(async () => (await lamps(page))[8]?.moving).toEqual([[600, 300]]);
-    await expect.poll(async () => (await lamps(page)).map(({ brightness }) => brightness)).toEqual(lit);
-
-    await page.evaluate(() => scrollTo(0, 0));
-    await showAtTheTop(page, '#seat-fee');
-    await page.waitForTimeout(100);
-    expect((await lamps(page)).map(({ brightness }) => brightness), 'stays lit').toEqual(lit);
-  });
-
-  test('is simply lit for people who ask for less motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(address('waitlist'));
-    expect((await lamps(page)).map(({ brightness }) => brightness)).toEqual(lit);
-    await showAtTheTop(page, '#seat-fee');
-    await page.waitForTimeout(100);
-    expect((await lamps(page)).flatMap(({ moving }) => moving)).toEqual([]);
-  });
-
-  test('reads as “₹650 for 45 minutes” to a screen reader', async ({ page }) => {
-    await page.goto(address('waitlist'));
-    await expect(page.getByRole('img', { name: '₹650 for 45 minutes', exact: true })).toHaveCount(1);
-  });
-});
-
-test.describe('the bar at the bottom of a phone', () => {
-  test('shows between the hero and the form, and nowhere near either', async ({ page }) => {
-    await page.goto(address('waitlist'));
-    await expect(bar(page)).toBeHidden();
-
-    await showAtTheTop(page, '#seat-fee');
-    await expect(bar(page).getByRole('link', { name: 'Join the waitlist' })).toBeInViewport({ ratio: 1 });
-
-    await bar(page).getByRole('link', { name: 'Join the waitlist' }).click();
+    for (const part of ['#seat-fee', '#questions', 'footer']) {
+      await showAtTheTop(page, part);
+      await expect.poll(async () => (await page.getByRole('banner').boundingBox())?.y, part).toBe(0);
+    }
+    await page.getByRole('banner').getByRole('link', { name: 'Join', exact: true }).click();
     await expect(page.locator('#waitlist')).toBeInViewport();
-    await expect(bar(page)).toBeHidden();
   });
 
-  test('never covers the end of the page', async ({ page }) => {
+  test('has a menu that opens on a phone, and closes after a choice', async ({ page }) => {
     await page.goto(address('waitlist'));
-    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-    await expect(bar(page)).toBeVisible();
-    const gap = await page.evaluate(() => {
-      const last = [...document.querySelectorAll('footer *')].map((part) => part.getBoundingClientRect().bottom);
-      return document.querySelector('[data-testid="bar"]')!.getBoundingClientRect().top - Math.max(...last);
-    });
-    expect(gap).toBeGreaterThanOrEqual(0);
-  });
-
-  test('never hides what the keyboard has reached', async ({ page }) => {
-    await page.goto(address('waitlist'));
-    const stops = 'a[href], button, summary, input:not([type="hidden"], [tabindex="-1"])';
-    const count = await page.locator(stops).filter({ visible: true }).count();
-    for (let i = 0; i < count + 2; i++) {
-      await page.keyboard.press('Tab');
-      const covered = await page.evaluate(() => {
-        const cover = document.querySelector('[data-testid="bar"]')!;
-        const here = document.activeElement!;
-        if (cover.contains(here) || here === document.body || !cover.getClientRects().length) return null;
-        const { top } = cover.getBoundingClientRect();
-        return here.getBoundingClientRect().bottom > top ? here.textContent : null;
-      });
-      expect(covered).toBeNull();
+    await expect(menu(page).getByRole('link')).toHaveCount(0);
+    for (const [name, part] of [['Seat fee', '#seat-fee'], ['The club', '#room'], ['Membership', '#join'], ['Questions', '#questions'], ['Contact', '#contact']] as const) {
+      await menu(page).locator('summary').click();
+      await menu(page).getByRole('link', { name, exact: true }).click();
+      await expect(menu(page)).not.toHaveAttribute('open');
+      await expect(page.locator(part)).toBeInViewport();
     }
   });
 
-  test('is not there on a computer', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto(address('waitlist'));
-    await showAtTheTop(page, '#seat-fee');
-    await page.waitForTimeout(100);
-    await expect(bar(page)).toBeHidden();
+  test('closes the menu on Escape and on a tap beside it, and leads home from another page', async ({ page }) => {
+    await page.goto(address('waitlist', '/legal'));
+    const button = menu(page).locator('summary');
+    await button.click();
+    await page.keyboard.press('Escape');
+    await expect(menu(page)).not.toHaveAttribute('open');
+    await expect(button).toBeFocused();
+    await button.click();
+    await page.mouse.click(180, 700);
+    await expect(menu(page)).not.toHaveAttribute('open');
+    await button.click();
+    await menu(page).getByRole('link', { name: 'The club' }).click();
+    await expect(page).toHaveURL(address('waitlist', '/#room'));
+    await expect(page.locator('#room')).toBeInViewport();
   });
+
+  test('has the whole menu in a row on a computer', async ({ page }) => {
+    for (const width of [1000, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(address('waitlist'));
+      await expect(menu(page)).toBeHidden();
+      const stops = page.getByRole('banner').getByRole('link').filter({ visible: true });
+      await expect(stops).toHaveText([/Meridian Nine/, 'Seat fee', 'The club', 'Membership', 'Questions', 'Contact', /Join the waitlist/]);
+      const middles = await stops.evaluateAll((all) => all.map((each) => { const { top, bottom } = each.getBoundingClientRect(); return Math.round((top + bottom) / 2); }));
+      expect(Math.max(...middles) - Math.min(...middles), `${width} px: all in one row`).toBeLessThan(4);
+    }
+  });
+
+  test('never covers a part that a link leads to, or what the keyboard has reached, in either direction', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const part of ['seat-fee', 'room', 'join', 'waitlist', 'questions', 'contact']) {
+      await page.goto(address('waitlist', `/#${part}`));
+      const [header, box] = await Promise.all([page.getByRole('banner').boundingBox(), page.locator(`#${part}`).boundingBox()]);
+      expect(box!.y, part).toBeGreaterThanOrEqual(header!.height);
+    }
+    await page.goto(address('waitlist'));
+    const count = await page.locator('a[href], button, summary, input:not([type="hidden"], [tabindex="-1"])').filter({ visible: true }).count();
+    for (const key of ['Tab', 'Shift+Tab']) {
+      for (let i = 0; i < count; i++) {
+        await page.keyboard.press(key);
+        const covered = await page.evaluate(() => {
+          const cover = document.querySelector('header')!;
+          const here = document.activeElement!;
+          if (cover.contains(here) || here === document.body) return null;
+          return here.getBoundingClientRect().top < cover.getBoundingClientRect().bottom ? here.outerHTML : null;
+        });
+        expect(covered, key).toBeNull();
+      }
+    }
+  });
+});
+
+test('every amount and big number stays on one line inside its box', async ({ page }) => {
+  await page.goto(address('waitlist'));
+  for (const width of [360, 320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    const wrong = await page.locator('main b').evaluateAll((all) =>
+      all.filter((each) => {
+        const words = document.createRange();
+        words.selectNodeContents(each);
+        const { width, height } = words.getBoundingClientRect();
+        return height > 1.6 * parseFloat(getComputedStyle(each).fontSize) || width > each.parentElement!.clientWidth;
+      }).map((each) => each.textContent),
+    );
+    expect(wrong, `${width} px wide`).toEqual([]);
+  }
+});
+
+test('nothing on the page moves by itself', async ({ page }) => {
+  await page.goto(address('waitlist'));
+  for (const part of ['#seat-fee', '#closing']) {
+    await showAtTheTop(page, part);
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  }
+});
+
+test('on a phone the form comes before the steps, and on a computer it stands on their right', async ({ page }) => {
+  await page.goto(address('waitlist'));
+  const boxes = async () => Promise.all(['#waitlist', '#join ol'].map(async (part) => (await page.locator(part).boundingBox())!));
+  const [form, steps] = await boxes();
+  expect(form!.y + form!.height).toBeLessThan(steps!.y);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const [right, left] = await boxes();
+  expect(left!.x + left!.width).toBeLessThan(right!.x);
+});
+
+test('the questions are closed until a tap', async ({ page }) => {
+  await page.goto(address('waitlist'));
+  const answer = page.locator('#questions').getByText('Anyone 18 or over who passes our ID check.');
+  await expect(answer).toBeHidden();
+  await page.getByText('Who can join?').click();
+  await expect(answer).toBeVisible();
 });
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('the dial is lit and the bar stays away', async ({ page }) => {
+  test('the menu opens, leads to a part of the page, and every question opens', async ({ page }) => {
     await page.goto(address('waitlist'));
-    await expect(bar(page)).toBeHidden();
-    await expect(page.locator('#seat-fee .lamp').last()).toHaveCSS('opacity', '1');
-    await expect(page.locator('#seat-fee .lamp').first()).toHaveCSS('opacity', '0.42');
+    await page.locator('header summary').click();
+    await page.locator('header details').getByRole('link', { name: 'Questions' }).click();
+    await expect(page.locator('#questions h2')).toBeInViewport();
+    await page.locator('header summary').click();
+    await page.getByText('Can I play online?').click();
+    await expect(page.getByText('Anyone offering online play in our name isn’t us.')).toBeVisible();
   });
 });
 
@@ -137,7 +164,7 @@ for (const width of [360, 1280]) {
   test(`the picture of the room is left for later, keeps its place, and says what it is, ${width} px wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
     await page.goto(address('waitlist'));
-    const picture = page.getByRole('img', { name: 'Six poker tables seen from above, each under its own lamp.' });
+    const picture = page.getByRole('img', { name: 'A computer-made picture of a green poker table.' });
     await expect(picture).toHaveAttribute('loading', 'lazy');
     const before = await picture.boundingBox();
     await picture.scrollIntoViewIfNeeded();

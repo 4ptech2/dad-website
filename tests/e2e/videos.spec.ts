@@ -6,7 +6,6 @@ test.use({ viewport: { width: 360, height: 640 } });
 
 const videos = (page: Page) => page.locator('#videos video');
 const watch = (page: Page) => page.getByRole('button', { name: 'Watch: ' });
-const bar = (page: Page) => page.getByTestId('bar');
 
 /** Stands in for the place where the videos are stored, and lists everything the page asks for. */
 async function open(page: Page) {
@@ -55,12 +54,27 @@ test('a tap anywhere on the picture plays it where it is, with sound, captions a
   await expect.poll(words).toEqual(['Nothing comes out of the pot.']);
 });
 
-test('pictures have square corners, and the mark on a video has the corners of our buttons', async ({ page }) => {
+test('the name and the length lie over the still picture, and leave the video alone once it plays', async ({ page }) => {
   await open(page);
-  const pictures = page.locator('img, video');
-  const corners = await pictures.evaluateAll((all) => all.map((picture) => getComputedStyle(picture).borderRadius));
-  expect(corners).toEqual(['0px', '0px', '0px', '0px']); // the hero, the room and two videos
-  await expect(watch(page).first().locator('rect')).toHaveAttribute('rx', '4');
+  const about = page.locator('#videos figcaption').first();
+  await expect(about).toContainText('2 seconds');
+  const [words, picture] = await Promise.all([about.boundingBox(), videos(page).first().boundingBox()]);
+  expect(words!.y + words!.height).toBeLessThanOrEqual(picture!.y + picture!.height + 1);
+  await watch(page).first().click();
+  await expect(about).toBeHidden();
+});
+
+test('a place that waits for its video loads only its picture, and the keyboard passes it by', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (request) => asked.push(request.url()));
+  await page.route(({ hostname }) => hostname !== 'localhost', (route) => route.abort());
+  await page.goto(address('waitlist'), { waitUntil: 'networkidle' });
+  const place = page.locator('#first-visit figure');
+  await expect(place).toContainText('Video coming soon');
+  await place.scrollIntoViewIfNeeded();
+  await expect.poll(() => asked.some((url) => url.includes('video-visit'))).toBe(true);
+  expect(asked.filter((url) => /\.(mp4|vtt)/.test(url))).toEqual([]);
+  expect(await place.locator('a, button, video, [tabindex]').count()).toBe(0);
 });
 
 test('the keyboard starts and stops it', async ({ page }) => {
@@ -74,7 +88,7 @@ test('the keyboard starts and stops it', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect.poll(() => state(page)).toEqual(playing);
   await expect(videos(page).first()).toBeFocused();
-  await expect(videos(page).first()).toHaveCSS('outline-color', 'rgb(243, 190, 133)');
+  await expect(videos(page).first()).toHaveCSS('outline-color', 'rgb(214, 175, 114)');
   await page.keyboard.press('Space');
   await expect.poll(async () => (await state(page)).playing).toBe(false);
 });
@@ -101,16 +115,6 @@ test('only one plays at a time', async ({ page }) => {
   expect((await state(page, 0)).playing).toBe(false);
 });
 
-test('the bar at the bottom of a phone stays off a video that is playing, and comes back after it', async ({ page }) => {
-  await open(page);
-  await videos(page).first().evaluate((video) => scrollTo(0, video.getBoundingClientRect().top + scrollY - 40));
-  await expect(bar(page)).toBeVisible();
-  await watch(page).first().click();
-  await expect(bar(page)).toBeHidden();
-  await expect.poll(async () => (await state(page)).playing, { message: 'the video ends by itself' }).toBe(false);
-  await expect(bar(page)).toBeVisible();
-});
-
 test('one that doesn’t load says so, and another tap tries again', async ({ page }) => {
   const { storage } = await open(page);
   const message = (which: 'first' | 'last') => page.locator('#videos figure')[which]().getByRole('status');
@@ -131,7 +135,7 @@ test('one that doesn’t load says so, and another tap tries again', async ({ pa
 
 test('nothing moves while the pictures load, or when a video starts', async ({ page }) => {
   await open(page);
-  const tops = () => page.locator('#videos h3, #questions').evaluateAll((all) => all.map((each) => each.getBoundingClientRect().top + scrollY));
+  const tops = () => page.locator('#videos figure, #questions').evaluateAll((all) => all.map((each) => each.getBoundingClientRect().top + scrollY));
   const before = await tops();
   await videos(page).last().scrollIntoViewIfNeeded();
   await watch(page).first().click();

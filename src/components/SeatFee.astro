@@ -1,125 +1,292 @@
 ---
-import { inr, rakeRows, sessionRows } from '../lib/fees.ts';
+import { rakeExample, sessionRows } from '../lib/fees.ts';
 import { html } from '../lib/html.ts';
 import { inline } from '../lib/prepare.ts';
 import type { HomeWords } from '../lib/read-words.ts';
 import { site } from '../lib/site.ts';
-import Dial from './Dial.astro';
+import type { ShownVideo } from '../lib/videos.ts';
+import VideoSlot from './VideoSlot.astro';
 
 interface Props {
   words: HomeWords['seatFee'];
+  video?: ShownVideo;
+  videoWords: HomeWords['videos'];
 }
 
-const { words } = Astro.props;
+const { words, video, videoWords } = Astro.props;
 const { costs, rake } = words;
-const { amount, minutes } = site.seatFee;
+const example = rakeExample(site.rakeComparison);
 ---
 
-<section id="seat-fee" class="band">
-  <div class="intro">
+<section id="seat-fee" class:list={['band', 'green', { filmed: video }]}>
+  <div class="price">
     <h2 set:html={inline(words.heading)} />
-    <div set:html={html(words.text)} />
+    <p>
+      <b class="display" set:html={inline('{seat fee}')} />{' '}<span set:html={inline(words.price)} />
+    </p>
   </div>
-  <div class="dial">
-    <Dial label={`${inr(amount)} for ${minutes} minutes`} large={inr(amount)} small={`for ${minutes} minutes`} />
-  </div>
-  <div class="prices">
-    <h3 id="costs" set:html={inline(costs.heading)} />
+  <div class="costs">
+    <h3 id="costs" class="unseen" set:html={inline(costs.heading)} />
     <table aria-labelledby="costs">
       <thead>
         <tr>
-          <th scope="col" set:html={inline(costs.time)} />
-          <th scope="col" class="money" set:html={inline(costs.fee)} />
+          <th scope="col"><span class="unseen" set:html={inline(costs.time)} /></th>
+          <th scope="col"><span class="unseen" set:html={inline(costs.fee)} /></th>
         </tr>
       </thead>
       <tbody>
-        {sessionRows(site.seatFee).map(({ time, fee }) => (
+        {sessionRows(site.seatFee).map(({ time, blocks, fee }) => (
           <tr>
             <th scope="row">{time}</th>
-            <td class="money">{fee}</td>
+            <td>
+              <div>
+                <span class="blocks" aria-hidden="true">{Array.from({ length: blocks }, () => <i />)}</span>
+                <b>{fee}</b>
+              </div>
+            </td>
           </tr>
         ))}
       </tbody>
     </table>
-    <div class="note small quiet" set:html={html(costs.note)} />
-
-    {site.features.rakeExample && (
-      <>
-        <h3 id="rake" set:html={inline(rake.heading)} />
-        <table aria-labelledby="rake" class="rake">
-          <thead>
-            <tr>
-              <th scope="col" set:html={inline(rake.pot)} />
-              <th scope="col" class="money" set:html={inline(rake.here)} />
-              <th scope="col" class="money" set:html={inline(rake.elsewhere)} />
-            </tr>
-          </thead>
-          <tbody>
-            {rakeRows(site.rakeComparison).map(({ pot, here, elsewhere }) => (
-              <tr>
-                <th scope="row" class="amount">{pot}</th>
-                <td class="money">{here}</td>
-                <td class="money">{elsewhere}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </>
-    )}
+    <div class="note" set:html={html(costs.note)} />
   </div>
+  {video && <div class="film"><VideoSlot {video} words={videoWords} /></div>}
+  {site.features.rakeExample && (
+    <div class="rake">
+      <h3 class="display" set:html={inline(rake.heading)} />
+      <div>
+        <p><b class="display">{example.here}</b>{' '}<span set:html={inline(rake.here)} /></p>
+        <p><b class="display">{example.elsewhere}</b>{' '}<span set:html={inline(rake.elsewhere)} /></p>
+      </div>
+    </div>
+  )}
 </section>
 
 <style>
-  .intro > div {
-    margin-top: 16px;
+  .price p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 14px;
+    max-width: none;
+    margin: 22px 0 20px;
   }
 
-  .dial {
-    max-width: 340px;
-    margin: 36px auto 40px;
+  .price b {
+    color: var(--brass);
+    font-size: min(4.75rem, 26vw);
+    line-height: 1;
+  }
+
+  .price span {
+    max-width: 8.2em; /* on two lines, beside the price */
+    font-size: 1.125rem;
+    line-height: 1.3;
+    text-wrap: balance;
   }
 
   table {
-    margin-top: 6px;
+    border-top: 1px solid var(--line);
+    font-size: min(1em, 7.4vw);
+  }
+
+  /* Only for people who listen to the page. The others see what the two columns are. */
+  thead th {
+    padding: 0;
+    border: 0;
+    line-height: 0;
+  }
+
+  tbody th,
+  tbody td {
+    height: 52px;
+    padding-block: 6px;
+    vertical-align: middle;
+  }
+
+  tbody th {
+    width: 110px;
+    line-height: 1.3;
+  }
+
+  tbody td {
+    padding-left: 10px;
+  }
+
+  td div {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .blocks {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  i {
+    height: 18px;
+    border-radius: 3px;
+    background: var(--brass);
+  }
+
+  /* People who choose their own colours don't see backgrounds. */
+  @media (forced-colors: active) {
+    i {
+      border: 1px solid;
+    }
+  }
+
+  td b {
+    min-width: 3.1em;
+    font-size: 1.12em;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: right;
   }
 
   .note {
-    margin-top: 12px;
+    margin-top: 14px;
+    color: var(--soft);
   }
 
-  #rake {
+  .note :global(p) {
+    max-width: 28em;
+    text-wrap: pretty;
+  }
+
+  .film {
+    margin-top: 36px;
+  }
+
+  .rake {
     margin-top: 40px;
   }
 
-  .amount {
-    font-variant-numeric: tabular-nums;
+  .rake h3 {
+    font-size: min(1.5rem, 9vw);
+    font-weight: 400;
   }
 
-  .rake th:last-child {
-    width: 48%;
+  .rake div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
   }
 
-  @media (min-width: 900px) {
+  .rake p {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: rgb(20 17 14 / 45%);
+  }
+
+  .rake b {
+    display: block;
+    font-size: min(2.375rem, 8.6vw); /* the longer amount stays on one line */
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .rake p:first-child {
+    border-color: var(--brass);
+  }
+
+  .rake p:first-child b {
+    color: var(--brass);
+  }
+
+  .rake span {
+    display: block;
+    color: var(--soft);
+    font-size: 1rem;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 1000px) {
     #seat-fee {
       display: grid;
-      grid-template-columns: 5fr 6fr;
-      column-gap: clamp(48px, 7vw, 96px);
-      align-items: start;
+      grid-template: 'price costs' auto 'rake rake' auto / minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 72px;
     }
 
-    .intro {
-      grid-column: 1 / -1;
-      max-width: 48rem;
+    #seat-fee.filmed {
+      grid-template: 'price film' auto 'costs film' 1fr 'rake rake' auto / minmax(0, 1fr) minmax(0, 400px);
     }
 
-    .dial {
-      width: 100%;
-      max-width: 420px;
-      margin: 56px 0 0;
+    .price {
+      grid-area: price;
     }
 
-    .prices {
+    .price p {
+      margin: 28px 0 24px;
+    }
+
+    .price b {
+      font-size: 7rem;
+    }
+
+    .price span {
+      font-size: 1.375rem;
+    }
+
+    .costs {
+      grid-area: costs;
+    }
+
+    table {
+      font-size: 1.125rem;
+    }
+
+    tbody th,
+    tbody td {
+      height: 58px;
+    }
+
+    tbody th {
+      width: 140px;
+    }
+
+    i {
+      height: 22px;
+    }
+
+    .film {
+      grid-area: film;
+      margin: 0;
+    }
+
+    .rake {
+      grid-area: rake;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+      column-gap: 72px;
+      align-items: center;
       margin-top: 56px;
+      padding-top: 44px;
+      border-top: 1px solid var(--line);
+    }
+
+    .rake h3 {
+      font-size: 2rem;
+    }
+
+    .rake div {
+      margin: 0;
+    }
+
+    .rake p {
+      max-width: none;
+      padding: 22px 24px;
+    }
+
+    .rake b {
+      font-size: 3.125rem;
     }
   }
 </style>

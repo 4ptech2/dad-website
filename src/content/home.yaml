@@ -31,13 +31,44 @@ button: |-
   {before opening} Join the waitlist
   {once open} Apply for membership
 
+menu:                       # at the top of every page. "join" is the short name of the button on a phone
+  seatFee: |-
+    Seat fee
+  room: |-
+    The club
+  join: |-
+    Membership
+  questions: |-
+    Questions
+  contact: |-
+    Contact
+  button: |-
+    {before opening} Join
+    {once open} Apply
+
+numbers:                    # under the first picture
+  - number: |-
+      {table count}
+    text: |-
+      tables
+  - number: |-
+      {seat fee}
+    text: |-
+      for {minutes} minutes
+  - number: |-
+      ₹0
+    text: |-
+      from any pot
+  - number: |-
+      18+
+    text: |-
+      members only
+
 seatFee:
   heading: |-
     You pay for time at the table, never from the pot
-  text: |-
-    One seat for {minutes} minutes costs {seat fee}.
-    The club takes no rake, whatever the size of the pot.
-    (Rake is a share that some rooms take from each pot.)
+  price: |-                 # beside the large {seat fee}
+    for {minutes} minutes in your seat
   costs:
     heading: |-
       What a session costs
@@ -47,13 +78,13 @@ seatFee:
       Seat fee
     note: |-
       The fee is the same whether you win or lose.
+      The club takes no rake, whatever the size of the pot.
+      (Rake is a share that some rooms take from each pot.)
       [[Q4: how a part-used block is charged]]
       {Tax wording}.
   rake:
     heading: |-
-      What comes out of a pot
-    pot: |-
-      Pot
+      What comes out of a {example pot} pot
     here: |-
       Here
     elsewhere: |-
@@ -99,25 +130,49 @@ join:
     How to join
   steps:
     - name: |-
-        {before opening} Join the waitlist.
-        {once open} Apply for membership.
+        {before opening} Join the waitlist
+        {once open} Apply for membership
       text: |-
         Leave your name, number, email and area.
     - name: |-
-        {before opening} We contact you before opening.
-        {once open} We contact you.
+        {before opening} We contact you before opening
+        {once open} We contact you
       text: |-
         {before opening} Joining the list doesn’t guarantee membership.
         {once open} Applying doesn’t guarantee membership.
     - name: |-
-        Bring your ID to the club.
+        Bring your ID to the club
       text: |-
         We verify every member in person with Aadhaar and PAN.
         Never send ID documents to us on WhatsApp, by email or through this site.
     - name: |-
-        Take your seat.
+        Take your seat
 
-videos:                     # shows once a video is switched on in videos.yaml, which has the videos' own names
+visit:
+  heading: |-
+    Your first visit
+  bring:
+    name: |-
+      What to bring
+    text: |-
+      Your Aadhaar and PAN, checked in person at the club.
+      Please don’t send them to us any other way.
+  pay:
+    name: |-
+      What you pay
+    text: |-
+      {seat fee} for each {minutes} minutes at the table.
+      You also need a {buy-in} buy-in, which is the chips you play with.
+  without:
+    name: |-
+      What you won’t find
+    text: |-
+      Alcohol, a rake or online play.
+      We have no online games, app or wallet.
+
+videos:                     # videos.yaml has the videos' own names. "heading" is only for a third video, if there is one
+  soon: |-
+    Video coming soon
   heading: |-
     Watch how it works
   watch: |-
@@ -130,6 +185,14 @@ questions:
     Questions
   more: |-
     All questions
+
+closing:                    # beside the brass sign
+  heading: |-
+    {before opening} Opening {opening}
+    {once open} {area}
+  small: |-
+    {before opening} Joining the list doesn’t guarantee membership.
+    {once open} Applying doesn’t guarantee membership.
 
 footer:
   company: |-

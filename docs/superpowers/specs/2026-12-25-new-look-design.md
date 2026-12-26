@@ -1,16 +1,16 @@
 # The new look: design
 
-25 December 2026. Waiting for the owner's approval. Nothing of it is built yet.
+25 December 2026. The owner approved it on 26 December 2026, and it was built that day. [DECISIONS.md](../../DECISIONS.md#the-new-look-26-december-2026) says what turned out differently.
 
 The owner looked at the finished site and did not approve it, for two reasons: the club has no logo, and the site does not look like the sites he likes. This document says what changes, so that someone can plan and build it without asking him again.
 
-Next to it is a folder with everything drawn so far:
+What was drawn for it:
 
 | | |
 |---|---|
 | [`sketch/index.html`](2026-12-25-new-look/sketch/index.html) | The new home page as the owner sees it. Open it in a browser and select **Open the whole page** |
-| [`logo/`](2026-12-25-new-look/logo) | The logo and the icons |
-| [`drawing/`](2026-12-25-new-look/drawing) | The scripts that draw the pictures, and how to run them |
+| [`docs/logo`](../../logo) | The logo and the icons |
+| [`docs/pictures`](../../pictures/DRAWING.md) | The scripts that draw the pictures, and how to run them |
 
 The sketch shows the layout, the sizes and the words. Where it differs from this document, this document counts.
 

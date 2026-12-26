@@ -13,62 +13,62 @@ const { words } = Astro.props;
 const facts = words.facts.filter(({ text }) => show(text) !== '');
 ---
 
-<section id="room" class="band">
-  <div class="intro">
-    <h2 set:html={inline(words.heading)} />
-    <div set:html={html(words.text)} />
-  </div>
-  <figure>
+<section id="room">
+  <div class="picture">
     <picture>
-      <source media={picture.wide.media} type="image/avif" srcset={picture.wide.avif} sizes="min(100vw, 1280px)" width="1800" height="820" />
-      <source media={picture.wide.media} type="image/webp" srcset={picture.wide.webp} sizes="min(100vw, 1280px)" width="1800" height="820" />
-      <source type="image/avif" srcset={picture.phone.avif} sizes="100vw" />
-      <img src={picture.phone.webp} alt="Six poker tables seen from above, each under its own lamp." width="1170" height="1020" loading="lazy" />
+      <source type="image/avif" srcset={picture.avif} sizes={picture.sizes} />
+      <img src={picture.webp} alt={picture.alt} width="1800" height="1350" loading="lazy" />
     </picture>
-    <figcaption class="small quiet">Concept image</figcaption>
-  </figure>
-  <table>
-    <tbody>
-      {facts.map(({ name, text }) => (
-        <tr>
-          <th scope="row" class="quiet" set:html={inline(name)} />
-          <td set:html={inline(text)} />
-        </tr>
-      ))}
-    </tbody>
-  </table>
+    <p class="concept">Concept image</p>
+  </div>
+  <div class="about">
+    <h2 set:html={inline(words.heading)} />
+    <div class="text" set:html={html(words.text)} />
+    <table>
+      <tbody>
+        {facts.map(({ name, text }) => (
+          <tr>
+            <th scope="row" class="quiet" set:html={inline(name)} />
+            <td set:html={inline(text)} />
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <style>
-  .intro {
+  .picture {
     position: relative;
-    z-index: 1;
-  }
-
-  .intro > div {
-    margin-top: 16px;
-  }
-
-  /* The picture fades into the page on every side, so it can run past the margins. */
-  figure {
-    position: relative;
-    margin: 4px calc(clamp(20px, 5vw, 72px) * -1) 0;
+    aspect-ratio: 4 / 3.1;
+    overflow: hidden;
   }
 
   img {
-    display: block;
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover;
   }
 
-  figcaption {
-    position: absolute;
-    right: clamp(20px, 5vw, 72px);
-    bottom: 0;
+  .concept {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .about {
+    padding: 28px var(--sides) var(--between);
+  }
+
+  .text {
+    margin-top: 12px;
+    font-size: 1.125rem;
   }
 
   table {
-    margin-top: 28px;
+    margin-top: 20px;
+    border-top: 1px solid var(--line);
   }
 
   th {
@@ -84,26 +84,21 @@ const facts = words.facts.filter(({ text }) => show(text) !== '');
     padding-block: 10px;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 1000px) {
     #room {
       display: grid;
-      grid-template-columns: 5fr 6fr;
-      column-gap: clamp(48px, 7vw, 96px);
-      align-items: start;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
     }
 
-    figure {
-      grid-row: 1;
-      grid-column: 1 / -1;
-      margin: 0 0 24px;
+    .picture {
+      align-self: stretch;
+      min-height: 640px;
+      aspect-ratio: auto;
     }
 
-    figcaption {
-      right: 0;
-    }
-
-    table {
-      margin-top: 0;
+    .about {
+      padding: 72px var(--sides) 72px 48px;
     }
   }
 </style>

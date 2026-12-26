@@ -31,8 +31,8 @@ const token = Astro.isPrerendered ? countsToken(site, SITE_BUILD) : null;
     ) : (
       <meta name="robots" content="noindex" />
     )}
-    <meta name="theme-color" content="#21182e" />
-    {/* The ring is part of the dial idea, which is still a proposal, so the holding screens go without. */}
+    <meta name="theme-color" content="#14110e" />
+    {/* The icon is the spade. The holding screens must not hint at cards, so they go without. */}
     {wholeSite ? (
       <>
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -41,7 +41,8 @@ const token = Astro.isPrerendered ? countsToken(site, SITE_BUILD) : null;
     ) : (
       <link rel="icon" href="data:," />
     )}
-    <link rel="preload" href="/fonts/anek-m9.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/m9-display.woff2" as="font" type="font/woff2" crossorigin />
+    {wholeSite && <link rel="preload" href="/fonts/anek-m9-text.woff2" as="font" type="font/woff2" crossorigin />}
     <slot name="head" />
     {token && <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token })} />}
   </head>

@@ -1,0 +1,30 @@
+---
+// The logo as a lit brass sign on a wall.
+import { sign } from '../lib/pictures.ts';
+---
+
+<div class="sign">
+  <picture>
+    <source type="image/avif" srcset={sign.avif} sizes={sign.sizes} />
+    <img src={sign.webp} alt={sign.alt} width="1200" height="1200" loading="lazy" />
+  </picture>
+  <p class="concept">Concept image</p>
+</div>
+
+<style>
+  .sign {
+    position: relative;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 5px;
+  }
+
+  .concept {
+    right: 12px;
+    bottom: 12px;
+  }
+</style>

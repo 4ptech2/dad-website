@@ -34,21 +34,22 @@ The last three lines fetch the shape of a human body. The scripts read its data 
 ## Draw
 
 ```sh
-./draw.sh hero_tall 800 1180 32 ~/pictures
+./draw.sh hero_tall 1170 1726 32 ~/pictures
+node encode.mjs hero-tall ~/pictures/hero_tall.png
 ```
 
-That is the name of the picture, its width, its height, the number of samples (more is cleaner and slower) and the folder for the result. With `LINES_ONLY=1` in front, it redraws only the outlines over a room that is already there.
+The first line needs the name of the picture, its width, its height, the number of samples (more is cleaner and slower) and the folder for the result. With `LINES_ONLY=1` in front, it redraws only the outlines over a room that is already there. The second line writes the sizes that the site uses into `src/assets`.
 
-| Picture in the sketch | Name | Drawn at | Samples |
+| File in `src/assets` | Name | Drawn at | Samples |
 |---|---|---|---|
-| `hero-tall` | `hero_tall` | 800 × 1180 | 32 |
-| `hero-wide` | `hero_wide` | 1600 × 1030 | 30 |
-| `club` | `club` | 1200 × 900 | 30 |
-| `video-fee` | `seat_fee` | 800 × 1000 | 32 |
-| `video-visit` | `visit` | 800 × 1000 | 36 |
-| `sign` | `python sign.py spade sign.png 800 800 34 green` | 800 × 800 | 34 |
+| `hero-tall` | `hero_tall` | 1170 × 1726 | 32 |
+| `hero-wide` | `hero_wide` | 1800 × 1159 | 30 |
+| `club` | `club` | 1800 × 1350 | 30 |
+| `video-fee` | `seat_fee` | 1080 × 1350 | 32 |
+| `video-visit` | `visit` | 1080 × 1350 | 36 |
+| `sign` | `python sign.py spade sign.png 1200 1200 34 green` | 1200 × 1200 | 34 |
 
-On four processors, each takes one to two minutes.
+`python logo.py <folder>` writes the logo and the icons as SVG. `spade.svg` belongs in `src/assets`, the others in `docs/logo`, and `icon-tab.svg` also in `public/icon.svg`. A test compares those two. The PNG files beside them are the same drawings, 3000 px wide.
 
 ## What isn't ours
 

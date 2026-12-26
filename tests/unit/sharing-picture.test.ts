@@ -15,8 +15,9 @@ test('it stops rather than use some other font', async () => {
   await expect(drawSharingPicture(words, 'src/assets/no-such-font.ttf')).rejects.toThrow('The font for the sharing picture could not be used: src/assets/no-such-font.ttf');
 });
 
+// The two lines of brass at the top and bottom run on to the edges.
 test('longer words still fit in the middle', async () => {
   const { picture } = await drawSharingPicture({ ...words, line: 'Opening in the second half of October 2027' });
-  const left = await sharp(await sharp(picture).extract({ left: 0, top: 0, width: 285, height: 630 }).toBuffer()).stats();
+  const left = await sharp(await sharp(picture).extract({ left: 0, top: 26, width: 285, height: 578 }).toBuffer()).stats();
   expect(left.channels.map(({ min, max }) => max - min)).toEqual([0, 0, 0]);
 });

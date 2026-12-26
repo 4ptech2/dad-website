@@ -14,6 +14,7 @@ export function watchVideos() {
       button.hidden = !resting;
       video.controls = !resting;
     };
+    slot?.classList.add('ready');
     rest(true);
 
     // Captions come with the first tap, like the sound. After that they are the visitor's to switch on or off.
@@ -38,12 +39,5 @@ export function watchVideos() {
     video.addEventListener('play', () => {
       for (const other of videos) if (other !== video) other.pause();
     });
-
-    // The bar at the bottom of a phone would cover the controls: see StickyBar.astro.
-    for (const change of ['play', 'pause', 'emptied']) {
-      video.addEventListener(change, () => {
-        document.documentElement.classList.toggle('watching', videos.some(({ paused }) => !paused));
-      });
-    }
   }
 }

@@ -78,6 +78,8 @@ Open the newest preview. Everything in orange is still a question, and the publi
 | The lawyer | In writing: the words on the site, the example with rake, the privacy notice and how long details are kept. [What the data protection rules ask](DATA-RULES.md) is a page for them |
 | The CA | In writing: what the site says about tax |
 | The owner | An email address that someone reads every day, and every other question in orange |
+| The owner | Whether the two empty places for videos may show. They look unfinished to strangers, so I advise to [hide them](RUNBOOK.md#before-a-video-is-ready) until each video is ready |
+| The owner and the lawyer | That nobody has registered a logo like [the spade](RUNBOOK.md#10-use-the-logo) |
 | Anyone | That [the health ministry's page](https://telemanas.mohfw.gov.in/about/tele-manas) still gives 14416 for its helpline, because the responsible-play page names it |
 
 Then fill in the approvals and [change the mode](RUNBOOK.md#change-the-mode).

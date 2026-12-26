@@ -11,6 +11,7 @@ const { words } = Astro.props;
 ---
 
 <section id="join" class="band">
+  <div id="waitlist"><WaitlistForm level="h2" /></div>
   <div class="steps">
     <h2 set:html={inline(words.heading)} />
     <ol>
@@ -22,15 +23,29 @@ const { words } = Astro.props;
       ))}
     </ol>
   </div>
-  <div id="waitlist"><WaitlistForm level="h2" /></div>
 </section>
 
 <style>
-  ol {
+  #join {
     display: grid;
-    gap: 26px;
-    margin-top: 28px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+    padding-top: 0;
+  }
+
+  #waitlist {
+    max-width: 560px;
+    padding: 28px 18px 24px;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--brass);
+    border-radius: 5px;
+    background: var(--panel);
+  }
+
+  ol {
+    margin-top: 20px;
     padding: 0;
+    border-top: 1px solid var(--line);
     list-style: none;
     counter-reset: step;
   }
@@ -38,40 +53,68 @@ const { words } = Astro.props;
   /* Numbers belong here because the order matters: section 7.4 of the brief. */
   li {
     position: relative;
-    padding-left: 52px;
+    display: grid;
+    align-content: center;
+    gap: 4px;
+    min-height: 77px;
+    padding: 18px 0 18px 56px;
+    border-bottom: 1px solid var(--line);
     counter-increment: step;
   }
 
   li::before {
     content: counter(step);
     position: absolute;
-    top: -0.32em;
+    top: 14px;
     left: 0;
-    color: var(--mist);
-    font-size: 2.1rem;
-    font-stretch: 118%;
-    font-weight: 300;
-    line-height: 1.2;
+    color: var(--brass);
+    font: 400 min(2.5rem, 13vw) / 1.1 'M9 Display', serif;
+  }
+
+  h3 {
+    font-size: 1.1875rem;
   }
 
   p {
-    margin-top: 4px;
+    color: var(--soft);
   }
 
-  #waitlist {
-    margin-top: 72px;
-  }
-
-  @media (min-width: 900px) {
-    #waitlist {
-      margin-top: 0;
+  @media (min-width: 1000px) {
+    #join {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
+      gap: 72px;
+      align-items: start;
+      padding-top: var(--between);
     }
 
-    #join {
-      display: grid;
-      grid-template-columns: 5fr 6fr;
-      column-gap: clamp(48px, 7vw, 96px);
-      align-items: start;
+    /* First on a phone and for the keyboard, and on the right of a wide screen. */
+    #waitlist {
+      grid-row: 1;
+      grid-column: 2;
+      padding: 34px 32px 32px;
+    }
+
+    .steps {
+      grid-row: 1;
+      grid-column: 1;
+    }
+
+    ol {
+      margin-top: 28px;
+    }
+
+    li {
+      min-height: 98px;
+      padding: 24px 0 24px 76px;
+    }
+
+    li::before {
+      top: 18px;
+      font-size: 3.25rem;
+    }
+
+    h3 {
+      font-size: 1.3125rem;
     }
   }
 </style>

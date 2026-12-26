@@ -15,12 +15,14 @@ const builds: Record<string, Build> = {};
 beforeAll(async () => {
   const wanted: [string, string, 'public' | 'preview' | 'offline', Changes?][] = [
     // The address is filled in early here, to prove that it stays private.
-    ['waitlist', settings({ ...readyForWaitlist, ...whereItIs, media: mediaAddress }), 'public', await withVideos([{ show: false }])],
+    ['waitlist', settings({ ...readyForWaitlist, ...whereItIs, media: mediaAddress }), 'public', await withVideos([{ show: 'nothing' }])],
     ['other-prices', settings({ ...readyForWaitlist, 'seatFee.amount': 900, 'seatFee.minutes': 60, 'rakeComparison.percent': 4, 'features.rakeExample': true }), 'public'],
-    ['open', settings({ ...readyForOpen, media: mediaAddress }), 'public', await withVideos([{}, { show: false }, {}])],
+    ['open', settings({ ...readyForOpen, media: mediaAddress }), 'public', await withVideos([{ id: 'seat-fee' }, { show: 'nothing' }, {}])],
+    ['places', settings({ ...readyForWaitlist, 'features.rakeExample': false }), 'public'],
+    ['no-videos', settings({ ...readyForWaitlist, 'features.videos': false }), 'public'],
     ['draft', settings({ media: mediaAddress }), 'preview', await withVideos([{}])],
     ['counted', settings(withCounts), 'public'],
-    ['offline', settings({ ...withCounts, ...withPixel, mode: 'locked', media: mediaAddress }), 'offline', await withVideos([{}])],
+    ['offline', settings({ ...withCounts, ...withPixel, mode: 'locked', media: mediaAddress }), 'offline', await withVideos([{}, { id: 'first-visit', show: 'place' }])],
   ];
   await Promise.all(
     wanted.map(async ([name, siteYaml, kind, changes]) => {
@@ -37,11 +39,20 @@ describe('the public site before opening', () => {
 
   test('the first screen says what the club is, where, when, and how to join', () => {
     expect(lines(page(builds.waitlist, 'index.html').querySelector('#hero'))).toEqual([
+      'Concept image',
       'A private club for poker and mind sports',
       'Six tables, no alcohol, on Golf Course Extension Road, Gurugram. Opening April–May 2027.',
       'Join the waitlist',
       'Members only. 18 and over.',
-      'Concept image',
+    ]);
+  });
+
+  test('four numbers follow it', () => {
+    expect(page(builds.waitlist, 'index.html').querySelectorAll('#hero + ul > li').map((each) => lines(each).join(' '))).toEqual([
+      '6 tables',
+      '₹650 for 45 minutes',
+      '₹0 from any pot',
+      '18+ members only',
     ]);
   });
 
@@ -50,28 +61,29 @@ describe('the public site before opening', () => {
     expect(lines(section)).toEqual(
       expect.arrayContaining([
         'You pay for time at the table, never from the pot',
-        'One seat for 45 minutes costs ₹650. The club takes no rake, whatever the size of the pot. (Rake is a share that some rooms take from each pot.)',
-        'The fee is the same whether you win or lose. Made-up tax wording.',
+        'The fee is the same whether you win or lose. The club takes no rake, whatever the size of the pot. (Rake is a share that some rooms take from each pot.) Made-up tax wording.',
       ]),
     );
     expect(cells(section?.querySelector('table'))).toEqual([
       ['Time at the table', 'Seat fee'],
-      ['45 minutes', '₹650'],
-      ['1 hour 30 minutes', '₹1,300'],
+      ['45 min', '₹650'],
+      ['1 hour 30 min', '₹1,300'],
       ['3 hours', '₹2,600'],
-      ['4 hours 30 minutes', '₹3,900'],
+      ['4 hours 30 min', '₹3,900'],
     ]);
-    expect(cells(section?.querySelectorAll('table')[1])).toEqual([
-      ['Pot', 'Here', 'In a room that takes 5%, capped at ₹5,000'],
-      ['₹10,000', '₹0', '₹500'],
-      ['₹50,000', '₹0', '₹2,500'],
-      ['₹1,00,000 or more', '₹0', '₹5,000'],
+    expect(section?.querySelectorAll('tbody tr').map((row) => row.querySelectorAll('[aria-hidden="true"] i').length), 'one block for each 45 minutes').toEqual([1, 2, 4, 6]);
+    expect(section?.querySelectorAll('.rake h3, .rake p').map((each) => lines(each).join(' '))).toEqual([
+      'What comes out of a ₹50,000 pot',
+      '₹0 Here',
+      '₹2,500 In a room that takes 5%, capped at ₹5,000',
     ]);
   });
 
-  test('the dial has words for people who can’t see it', () => {
-    const dial = page(builds.waitlist, 'index.html').querySelector('#seat-fee [role="img"]');
-    expect(dial?.getAttribute('aria-label')).toBe('₹650 for 45 minutes');
+  test('the comparison and the question about it go together', () => {
+    const home = page(builds.places, 'index.html');
+    expect(home.querySelector('.rake')).toBeNull();
+    expect(home.querySelectorAll('#questions h3')).toHaveLength(4);
+    expect(everything(builds.places)).not.toMatch(/₹2,500|cheaper than a rake/);
   });
 
   test('the room, and how to join', () => {
@@ -82,27 +94,73 @@ describe('the public site before opening', () => {
       ['Buy-in', '₹10,000 (the chips you sit down with)'],
     ]);
     expect(home.querySelectorAll('#join ol > li').map((step) => lines(step).join(' '))).toEqual([
-      'Join the waitlist. Leave your name, number, email and area.',
-      'We contact you before opening. Joining the list doesn’t guarantee membership.',
-      'Bring your ID to the club. We verify every member in person with Aadhaar and PAN. Never send ID documents to us on WhatsApp, by email or through this site.',
-      'Take your seat.',
+      'Join the waitlist Leave your name, number, email and area.',
+      'We contact you before opening Joining the list doesn’t guarantee membership.',
+      'Bring your ID to the club We verify every member in person with Aadhaar and PAN. Never send ID documents to us on WhatsApp, by email or through this site.',
+      'Take your seat',
     ]);
   });
 
   test('five questions on the home page, and the rest one tap away', () => {
     const home = page(builds.waitlist, 'index.html');
     expect(home.querySelectorAll('#questions h3').map((question) => question.text)).toEqual([
+      'Where is the club?',
       'Is a seat fee always cheaper than a rake?',
       'Who can join?',
-      'What ID will I need?',
-      'Is this legal?',
       'Can I play online?',
+      'What happens to my details?',
     ]);
+    expect(home.querySelectorAll('#questions details[open]'), 'closed until someone taps them').toEqual([]);
+    expect(page(builds.waitlist, 'faq.html').querySelectorAll('main details'), 'open on their own page').toEqual([]);
     expect(home.querySelector('#questions a[href="/faq"]')?.text).toBe('All questions');
   });
 
+  test('the line about the law has the words of the answer to “Is this legal?”', () => {
+    const law = page(builds.waitlist, 'index.html').querySelector('.law');
+    expect(lines(law).join(' ')).toBe('Haryana notified poker and rummy as games of skill on 10 September 2026, with conditions for clubs. Our legal page explains them.');
+    expect(law?.querySelector('a')?.getAttribute('href')).toBe('/legal');
+    expect(lines(page(builds.waitlist, 'faq.html').querySelector('main'))).toEqual(expect.arrayContaining(lines(law)));
+  });
+
+  test('the page ends with the sign, the date and the button', () => {
+    expect(lines(page(builds.waitlist, 'index.html').querySelector('#closing'))).toEqual(['Concept image', 'Opening April–May 2027', 'Join the waitlist', 'Joining the list doesn’t guarantee membership.']);
+    expect(lines(page(builds.open, 'index.html').querySelector('#closing'))).toEqual(['Concept image', 'Golf Course Extension Road, Gurugram', 'Apply for membership', 'Applying doesn’t guarantee membership.']);
+  });
+
+  test('every page has the logo, the menu and the button at the top', () => {
+    for (const file of everyPage) {
+      const top = page(builds.waitlist, file).querySelector('header');
+      expect(top?.querySelector('a[href="/"] svg.logo'), file).toBeTruthy();
+      for (const menu of top?.querySelectorAll('nav') ?? []) {
+        expect(menu.querySelectorAll('a').map((link) => [link.text, link.getAttribute('href')]), file).toEqual([
+          ['Seat fee', '/#seat-fee'],
+          ['The club', '/#room'],
+          ['Membership', '/#join'],
+          ['Questions', '/#questions'],
+          ['Contact', '#contact'],
+        ]);
+      }
+      expect(lines(top!.querySelector('a.button')).join(' '), file).toBe('Join Join the waitlist');
+      expect(lines(page(builds.open, file).querySelector('header a.button')).join(' '), file).toBe('Apply Apply for membership');
+    }
+  });
+
+  test('every picture is described, and says that it is a concept image', () => {
+    const home = page(builds.places, 'index.html');
+    const pictures = home.querySelectorAll('main img');
+    expect(pictures).toHaveLength(5);
+    for (const picture of pictures) {
+      expect(picture.getAttribute('alt')).toMatch(/.{40,}/);
+      expect(picture.closest('div')?.text).toContain('Concept image');
+    }
+  });
+
+  test('nothing mentions the M9 promotion or founding members', () => {
+    for (const file of everyPage) expect(page(builds.waitlist, file).text, file).not.toMatch(/\bM9\b|founding/i);
+  });
+
   test('questions nobody has answered yet are left out', () => {
-    const asked = page(builds.waitlist, 'faq.html').querySelectorAll('h2').map((question) => question.text);
+    const asked = page(builds.waitlist, 'faq.html').querySelectorAll('main h2').map((question) => question.text);
     expect(asked).toEqual([
       'When do you open?',
       'Where is the club?',
@@ -186,8 +244,8 @@ describe.each(['waitlist', 'open'])('what search engines and shared links get in
     expect(picture.byteLength).toBeLessThan(300_000);
     expect(await sharp(picture).metadata()).toMatchObject({ format: 'png', width: 1200, height: 630 });
     for (const left of [0, 915]) {
-      const { channels } = await sharp(await sharp(picture).extract({ left, top: 0, width: 285, height: 630 }).toBuffer()).stats();
-      expect(channels.map(({ min, max }) => [min, max]), 'only the plum background').toEqual([[33, 33], [24, 24], [46, 46]]);
+      const { channels } = await sharp(await sharp(picture).extract({ left, top: 26, width: 285, height: 578 }).toBuffer()).stats();
+      expect(channels.map(({ min, max }) => [min, max]), 'only the green background').toEqual([[14, 14], [36, 36], [26, 26]]);
     }
   });
 
@@ -232,22 +290,37 @@ describe('the videos on the home page', () => {
     return files.sort();
   };
 
-  test('stand between the form and the questions, in the order of videos.yaml', () => {
+  test('stand in their own parts of the page, and any other before the questions', () => {
     const home = page(builds.open, 'index.html');
-    expect(home.querySelectorAll('main > section').map(({ id }) => id)).toEqual(['hero', 'seat-fee', 'room', 'join', 'videos', 'questions']);
-    const slots = home.querySelectorAll('#videos figure').map((slot) => [slot.querySelector('button')?.text.trim(), ...lines(slot.querySelector('figcaption'))]);
-    expect(slots).toEqual([
-      ['Watch: Made-up video 1', 'Made-up video 1', '2 seconds'],
-      ['Watch: Made-up video 3', 'Made-up video 3', '2 seconds'],
+    expect(home.querySelectorAll('main > section').map(({ id }) => id)).toEqual(['hero', 'seat-fee', 'room', 'join', 'first-visit', 'videos', 'questions', 'closing']);
+    const slots = (part: string) => home.querySelectorAll(`${part} figure`).map((slot) => [slot.querySelector('button')?.text.trim(), ...lines(slot.querySelector('figcaption'))]);
+    expect(slots('#seat-fee')).toEqual([['Watch: Made-up video 1', 'Made-up video 1', '2 seconds']]);
+    expect(slots('#first-visit')).toEqual([]);
+    expect(slots('#videos')).toEqual([['Watch: Made-up video 3', 'Made-up video 3', '2 seconds']]);
+  });
+
+  test('that aren’t ready have a place with a drawn picture, which can’t be pressed', () => {
+    const home = page(builds.places, 'index.html');
+    expect(home.querySelectorAll('figure').map((slot) => lines(slot))).toEqual([
+      ['Concept image', 'How the seat fee works', 'Video coming soon'],
+      ['Concept image', 'Your first visit', 'Video coming soon'],
     ]);
+    expect(home.querySelectorAll('video, figure button, figure a, figure [tabindex], #videos')).toEqual([]);
+  });
+
+  test('all go with one line in site.yaml', () => {
+    const home = page(builds['no-videos'], 'index.html');
+    expect(home.querySelectorAll('figure')).toEqual([]);
+    expect(home.text).not.toMatch(/coming soon/i);
+    expect(home.querySelectorAll('#seat-fee, #first-visit')).toHaveLength(2);
   });
 
   test('have a name, normal controls and captions, and wait for a tap', () => {
-    const [video, other] = page(builds.open, 'index.html').querySelectorAll('#videos video');
+    const [video, other] = page(builds.open, 'index.html').querySelectorAll('video');
     expect(other?.getAttribute('src')).toBe(`${mediaAddress}/made-up-3-v1.mp4`);
     expect(video?.attributes).toMatchObject({
       'aria-label': 'Made-up video 1',
-      src: `${mediaAddress}/made-up-1-v1.mp4`,
+      src: `${mediaAddress}/seat-fee-v1.mp4`,
       controls: '',
       playsinline: '',
       preload: 'none',
@@ -261,20 +334,20 @@ describe('the videos on the home page', () => {
   });
 
   test('show a picture made for phones, whatever was put in the folder', async () => {
-    const poster = page(builds.open, 'index.html').querySelector('#videos video')?.getAttribute('poster') ?? '';
-    expect(poster).toMatch(/^\/_astro\/made-up-1-v1\.[0-9a-f]{8}\.avif$/);
+    const poster = page(builds.open, 'index.html').querySelector('#seat-fee video')?.getAttribute('poster') ?? '';
+    expect(poster).toMatch(/^\/_astro\/seat-fee-v1\.[0-9a-f]{8}\.avif$/);
     const picture = await readFile(publishedFile('full-open', poster));
     expect(picture.byteLength).toBeLessThan(60_000);
     expect(await sharp(picture).metadata()).toMatchObject({ mediaType: 'image/avif', width: 720, height: 900 });
   });
 
   test('leave no trace while they are switched off', async () => {
-    expect(await published('open', 'made-up-1')).toHaveLength(2);
+    expect(await published('open', 'seat-fee-v1')).toHaveLength(2);
     expect(await published('open', 'made-up-2')).toEqual([]);
     expect(everything(builds.open)).not.toContain('Made-up video 2');
 
     const home = page(builds.waitlist, 'index.html');
-    expect(home.querySelector('#videos, video')).toBeNull();
+    expect(home.querySelector('figure, video')).toBeNull();
     expect(home.text).not.toMatch(/coming soon|video/i);
     expect(await published('waitlist', 'made-up')).toEqual([]);
   });
@@ -298,7 +371,7 @@ describe('Cloudflare’s visitor counts', () => {
 });
 
 describe('the prices follow site.yaml (T15)', () => {
-  test('in the tables, the sentences and the dial', () => {
+  test('in the numbers, the table, the comparison and the sentences', () => {
     const section = page(builds['other-prices'], 'index.html').querySelector('#seat-fee');
     expect(cells(section?.querySelector('table')).slice(1)).toEqual([
       ['1 hour', '₹900'],
@@ -306,14 +379,8 @@ describe('the prices follow site.yaml (T15)', () => {
       ['4 hours', '₹3,600'],
       ['6 hours', '₹5,400'],
     ]);
-    expect(cells(section?.querySelectorAll('table')[1])).toEqual([
-      ['Pot', 'Here', 'In a room that takes 4%, capped at ₹5,000'],
-      ['₹10,000', '₹0', '₹400'],
-      ['₹50,000', '₹0', '₹2,000'],
-      ['₹1,00,000', '₹0', '₹4,000'],
-    ]);
-    expect(section?.text).toContain('One seat for 60 minutes costs ₹900.');
-    expect(section?.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('₹900 for 60 minutes');
+    expect(lines(section!.querySelector('.rake')).join(' ')).toBe('What comes out of a ₹50,000 pot ₹0 Here ₹2,000 In a room that takes 4%, capped at ₹5,000');
+    expect(lines(section!.querySelector('.price p')).join(' ')).toBe('₹900 for 60 minutes in your seat');
     expect(page(builds['other-prices'], 'faq.html').text).toContain('₹900 for each 60 minutes at the table.');
     expect(everything(builds['other-prices'])).not.toContain('₹650');
   });
@@ -373,7 +440,7 @@ describe('the draft the club looks at', () => {
   test('says on every page that it is a draft, and keeps search engines away', () => {
     for (const file of everyPage) {
       const draft = page(builds.draft, file);
-      expect(draft.querySelector('header')?.text, file).toContain('Draft for review');
+      expect(draft.querySelector('.draft')?.text, file).toContain('Draft for review');
       expect(draft.querySelector('meta[name="robots"]')?.getAttribute('content'), file).toBe('noindex');
     }
   });
@@ -392,7 +459,7 @@ describe('the draft the club looks at', () => {
 describe('the copy that opens without the internet', () => {
   test('has every page, and says on each that it is a draft', () => {
     expect(pagesIn(builds.offline)).toEqual(everyPage);
-    for (const file of everyPage) expect(page(builds.offline, file).querySelector('header')?.text, file).toContain('Draft for review');
+    for (const file of everyPage) expect(page(builds.offline, file).querySelector('.draft')?.text, file).toContain('Draft for review');
   });
 
   test('has a form that sends nothing, even without its script', () => {
@@ -409,6 +476,10 @@ describe('the copy that opens without the internet', () => {
     // An SVG picture names its own format like an address. Nothing loads it.
     for (const [file, text] of used) expect(text.replaceAll('xmlns="http://www.w3.org/2000/svg"', ''), file).not.toMatch(/https?:\/\//);
     expect(html).not.toMatch(/<video|data-pixel|beacon/);
+  });
+
+  test('has the place of a video that isn’t ready, because it needs no internet', () => {
+    expect(page(builds.offline, 'index.html').querySelectorAll('figure').map((slot) => lines(slot).at(-1))).toEqual(['Video coming soon']);
   });
 
   test('leads to the two pages that nobody reaches by a link on the real site', () => {

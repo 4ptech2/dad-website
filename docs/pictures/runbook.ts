@@ -97,7 +97,7 @@ const style = `
 
 const content = (name: string) => readFile(new URL(`../../src/content/${name}`, import.meta.url), 'utf8');
 const siteYaml = await content('site.yaml');
-const videosYaml = (await content('videos.yaml')).replace('seconds: null', 'seconds: 52').replace('show: false', 'show: true');
+const videosYaml = (await content('videos.yaml')).replace('seconds: null', 'seconds: 52').replace('show: place', 'show: video');
 
 // A club that is open, with made-up details.
 const [address, hours] = ['1 Made-up Street', 'Every day, 9 am to 5 pm'];
@@ -220,8 +220,8 @@ async function draw(page: Page, name: string, body: string, note = 'A sketch. Th
   await save(name, await page.locator('body').screenshot());
 }
 
-// Our own drawing of a table stands in for the video's still picture.
-const table = await sharp(fileURLToPath(new URL('../../src/assets/hero-phone-1170.avif', import.meta.url))).resize(1080, 1350, { position: 'right' }).jpeg().toBuffer();
+// The picture of the video's empty place stands in for its still picture.
+const table = await sharp(fileURLToPath(new URL('../../src/assets/video-fee-1080.avif', import.meta.url))).jpeg().toBuffer();
 const video = await withVideos([{ id: 'seat-fee', title: 'How the seat fee works', seconds: 52 }]);
 const versions = {
   'pictures-waitlist': { yaml: settings({ ...readyForWaitlist, media: mediaAddress }), changes: { ...video, 'src/content/videos/seat-fee-v1.jpg': table } },
@@ -284,7 +284,7 @@ await draw(
   'The first box is a sketch. The table is from the site.',
 );
 
-const slot = visitor.locator('#videos figure');
+const slot = visitor.locator('#seat-fee figure');
 await slot.scrollIntoViewIfNeeded();
 await visitor.waitForLoadState('networkidle');
 const onTheSite = await photograph(visitor, slot, slot, 14);

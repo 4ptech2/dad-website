@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { securityHeaders } from './headers.ts';
@@ -20,6 +20,8 @@ const testKey = '1x00000000000000000000AA';
 export function sitePages(): AstroIntegration {
   /** Written beside the finished pages, by name. */
   const files: Record<string, string | Buffer> = {};
+  /** Everything in public/ that a holding screen must not give away. */
+  const secret: string[] = [];
   return {
     name: 'site-pages',
     hooks: {
@@ -36,6 +38,8 @@ export function sitePages(): AstroIntegration {
         for (const { path, file } of routesFor(site.mode, build)) {
           injectRoute({ pattern: path, entrypoint: new URL(`src/routes/${file}`, config.root), prerender: false });
         }
+        // Phones ask for these by themselves, even when no page mentions them. The spade hints at cards.
+        if (!hasWholeSite(site.mode, build)) secret.push('icon.svg', 'apple-touch-icon.png');
         const siteKey = build === 'offline' ? '' : process.env.TURNSTILE_SITE_KEY || (build === 'preview' ? testKey : '');
         const sharing = await forSearchAndSharing(site, build, config.root);
         const { videos, files: videoFiles } = await forVideos(site, build, config.root);
@@ -55,6 +59,7 @@ export function sitePages(): AstroIntegration {
       // Next, the adapter adds a rule of its own to _headers, which lets browsers keep styles, scripts and
       // pictures. Written any later, this would replace that rule.
       'astro:build:generated': async ({ dir }) => {
+        for (const name of secret) await rm(new URL(name, dir), { force: true });
         for (const [name, content] of Object.entries(files)) await writeFile(new URL(name, dir), content);
       },
     },
@@ -78,10 +83,10 @@ async function forSearchAndSharing(site: Site, build: Build, root: URL) {
 
 /** Not for a locked or paused site, which must give nothing away and can't wait for anyone to fix a video. */
 async function forVideos(site: Site, build: Build, root: URL) {
-  // The offline copy has to work without the internet, where the videos are.
-  if (!hasWholeSite(site.mode, build) || build === 'offline') return { videos: [], files: {} };
+  if (!hasWholeSite(site.mode, build)) return { videos: [], files: {} };
   const { publishVideos } = await import('./videos.ts');
-  return publishVideos(site, fileURLToPath(root));
+  // The offline copy has to work without the internet, where the videos are. Their places need no internet.
+  return publishVideos(build === 'offline' ? { ...site, media: null } : site, fileURLToPath(root));
 }
 
 /** A slip here stops the build. Guessing could put drafts on the public site. */

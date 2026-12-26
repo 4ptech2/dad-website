@@ -1,10 +1,13 @@
 ---
+import Closing from '../components/Closing.astro';
+import FirstVisit from '../components/FirstVisit.astro';
 import Hero from '../components/Hero.astro';
 import Join from '../components/Join.astro';
+import Law from '../components/Law.astro';
+import Numbers from '../components/Numbers.astro';
 import Questions from '../components/Questions.astro';
 import Room from '../components/Room.astro';
 import SeatFee from '../components/SeatFee.astro';
-import StickyBar from '../components/StickyBar.astro';
 import VideoSlot from '../components/VideoSlot.astro';
 import faqFile from '../content/faq.yaml?raw';
 import homeFile from '../content/home.yaml?raw';
@@ -14,71 +17,87 @@ import { inline, valueOf, words } from '../lib/prepare.ts';
 import { readFaq, readHome } from '../lib/read-words.ts';
 
 const home = valueOf(readHome(homeFile), 'src/content/home.yaml');
-const questions = valueOf(readFaq(faqFile), 'src/content/faq.yaml').filter((each) => each.home && words(each.answer) !== '');
+const faq = valueOf(readFaq(faqFile), 'src/content/faq.yaml').filter(({ answer }) => words(answer) !== '');
+const law = faq.find((each) => each.law);
+// Two videos have a part of the page to stand in. Any other comes before the questions.
+const own = ['seat-fee', 'first-visit'];
+const video = (name: string) => VIDEOS.find(({ id }) => id === name);
+const others = VIDEOS.filter(({ id }) => !own.includes(id));
 ---
 
 <Page title={words(home.search.title)} description={words(home.search.description)} overlay>
   <Fragment slot="head">
-    <link rel="preload" as="image" type="image/avif" media="(max-width: 899.98px)" imagesrcset={hero.phone.avif} imagesizes="100vw" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/avif" media={hero.wide.media} imagesrcset={hero.wide.avif} imagesizes="60vw" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" media={hero.tall.media} imagesrcset={hero.tall.avif} imagesizes={hero.tall.sizes} fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" media={hero.wide.media} imagesrcset={hero.wide.avif} imagesizes={hero.wide.sizes} fetchpriority="high" />
   </Fragment>
   <Hero words={home.hero} button={home.button} />
-  <SeatFee words={home.seatFee} />
+  <Numbers words={home.numbers} />
+  <div class="gap"></div>
+  <SeatFee words={home.seatFee} video={video('seat-fee')} videoWords={home.videos} />
   <Room words={home.room} />
   <Join words={home.join} />
-  {VIDEOS.length > 0 && (
+  <FirstVisit words={home.visit} video={video('first-visit')} videoWords={home.videos} />
+  {others.length > 0 && (
     <section id="videos" class="band">
       <h2 set:html={inline(home.videos.heading)} />
       <div class="slots">
-        {VIDEOS.map((video) => <VideoSlot {video} words={home.videos} />)}
+        {others.map((each) => <VideoSlot video={each} words={home.videos} />)}
       </div>
     </section>
   )}
   <section id="questions" class="band">
     <h2 set:html={inline(home.questions.heading)} />
     <div class="list">
-      <Questions questions={questions} level="h3" />
+      <Questions questions={faq.filter((each) => each.home)} closed />
       <a href="/faq" set:html={inline(home.questions.more)} />
     </div>
   </section>
-  <StickyBar button={home.button} />
+  {law && <Law answer={law.answer} />}
+  <Closing words={home.closing} button={home.button} />
 </Page>
 
 <style>
+  .gap {
+    height: var(--between);
+  }
+
   .slots {
     display: grid;
     gap: 40px 24px;
     margin-top: 28px;
   }
 
-  @media (min-width: 600px) {
-    .slots {
-      grid-template-columns: repeat(2, minmax(0, 340px));
-    }
-  }
-
   .list {
-    margin-top: 28px;
+    margin-top: 16px;
   }
 
   .list > a {
     display: inline-block;
     margin-top: 18px;
     padding-block: 10px;
+    text-decoration-color: var(--brass);
   }
 
-  @media (min-width: 900px) {
-    #videos,
+  @media (min-width: 700px) {
+    .slots {
+      grid-template-columns: repeat(2, minmax(0, 400px));
+    }
+  }
+
+  /* The next part draws a line of its own at the top, so this one needs less room below. */
+  #videos {
+    padding-bottom: 0;
+  }
+
+  @media (min-width: 1000px) {
     #questions {
       display: grid;
-      grid-template-columns: 5fr 6fr;
-      column-gap: clamp(48px, 7vw, 96px);
-      align-items: start;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: 48px;
     }
 
-    .slots,
     .list {
-      margin-top: 6px;
+      margin-top: 0;
     }
   }
 </style>

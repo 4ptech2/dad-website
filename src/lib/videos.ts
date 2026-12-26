@@ -15,20 +15,30 @@ const folder = 'src/content/videos';
 
 export type Slip = { file: string; line?: number; setting?: string; message: string };
 
-/** The videos that should be on the page. One line in site.yaml takes all of them off at once. */
-export const switchedOn = (site: Site, videos: VideoWords) => (site.features.videos ? videos.filter(({ show }) => show) : []);
+/** The videos that have a drawn picture to stand in for them: see "places" in pictures.ts. */
+export const drawn = ['seat-fee', 'first-visit'] as const;
+const isDrawn = (id: string): id is (typeof drawn)[number] => drawn.some((each) => each === id);
 
-/** What the home page needs to know about a video. "file", "poster" and "captions" are addresses. */
-export type ShownVideo = { title: string; seconds: number; file: string; poster: string; captions: string };
+/** The videos that should play on the page. One line in site.yaml takes all of them off at once. */
+export const switchedOn = (site: Site, videos: VideoWords) => (site.features.videos ? videos.filter(({ show }) => show === 'video') : []);
+
+/** The places that wait for a video. */
+export const emptyPlaces = (site: Site, videos: VideoWords) => (site.features.videos ? videos.filter(({ show }) => show === 'place') : []);
+
+/** What the home page needs to know about a video, or about its place. "file", "poster" and "captions" are addresses. */
+export type ShownVideo = { title: string } & (
+  | { show: 'place'; id: (typeof drawn)[number] }
+  | { show: 'video'; id: string; seconds: number; file: string; poster: string; captions: string }
+);
 
 /** The videos for the home page, and the pictures and captions to publish with them. */
 export async function publishVideos(site: Site, root: string): Promise<{ videos: ShownVideo[]; files: Record<string, string | Buffer> }> {
   const { value, problems } = readVideos(readFileSync(join(root, videosFile), 'utf8'));
   if (!value) throw new Error(describeProblems(problems, videosFile));
   // Without the address where they are stored, no video could play, so none shows. "npm run check" says so.
-  const wanted = site.media ? switchedOn(site, value) : [];
-  if (wanted.length === 0) return { videos: [], files: {} };
-  const slips = await videoSlips(site, value, root);
+  const playing = site.media ? switchedOn(site, value) : [];
+  const wanted = value.filter((video) => playing.includes(video) || emptyPlaces(site, value).includes(video));
+  const slips = playing.length > 0 ? await videoSlips(site, value, root) : placeSlips(site, value, root);
   if (slips.length > 0) throw new Error(describeSlips(slips));
 
   const files: Record<string, string | Buffer> = {};
@@ -39,9 +49,15 @@ export async function publishVideos(site: Site, root: string): Promise<{ videos:
     return `/${file}`;
   };
   const videos: ShownVideo[] = [];
-  for (const { title, seconds, file, poster, captions } of wanted) {
+  for (const { id, title, seconds, file, poster, captions } of wanted) {
+    if (!playing.some((video) => video.id === id)) {
+      if (isDrawn(id)) videos.push({ show: 'place', id, title });
+      continue;
+    }
     const read = (name: string) => readFileSync(join(root, folder, name));
     videos.push({
+      show: 'video',
+      id,
       title,
       seconds: seconds ?? 0, // videoSlips makes sure that it is filled in
       file: `${site.media}/${file}`,
@@ -61,14 +77,26 @@ async function forPhones(picture: Buffer): Promise<Buffer> {
   }
 }
 
+/** A line of a file, for a message about it. */
+const lineIn = (root: string, file: string, ...path: (string | number)[]) => ({ file, ...whereIs(readFileSync(join(root, file)).toString(), path) });
+
+/** A place needs a drawn picture, and nothing else. */
+const placeSlips = (site: Site, videos: VideoWords, root: string): Slip[] =>
+  emptyPlaces(site, videos)
+    .filter(({ id }) => !isDrawn(id))
+    .map((video) => ({
+      ...lineIn(root, videosFile, videos.indexOf(video), 'show'),
+      message: 'No picture is drawn for the place of this video, so “show” can only be nothing or video.',
+    }));
+
 /** What is wrong with the files in src/content/videos, and what a video that is switched on still needs. */
 export async function videoSlips(site: Site, videos: VideoWords, root = '.'): Promise<Slip[]> {
   const read = (file: string) => readFileSync(join(root, file));
-  const at = (file: string, ...path: (string | number)[]) => ({ file, ...whereIs(read(file).toString(), path) });
+  const at = (file: string, ...path: (string | number)[]) => lineIn(root, file, ...path);
   // Git doesn't keep an empty folder, so it may not be there.
   const names = existsSync(join(root, folder)) ? readdirSync(join(root, folder)).filter((name) => name !== 'README.md').sort() : [];
 
-  const slips: Slip[] = [];
+  const slips = placeSlips(site, videos, root);
   for (const name of names) {
     const file = `${folder}/${name}`;
     const slip = await fileSlip(name, read(file));

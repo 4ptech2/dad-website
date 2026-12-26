@@ -34,7 +34,8 @@ Please don't pass the link or the zip on: the lawyer hasn't approved the words y
 | Form | It checks what people type, then says "This offline copy can’t save entries." It sends nothing and keeps nothing, even with JavaScript switched off. |
 | Under the form | Two links that the website doesn't have, to the page after joining and to the page for a wrong address. Nothing else leads to them. |
 | Links | `/faq` becomes `/faq.html`, because the small servers only answer to the exact names of files. |
-| Left out | The admin, the bot check, visitor counts, the pixel, the videos, and the files for search engines and Cloudflare. |
+| Left out | The admin, the bot check, visitor counts, the pixel, finished videos, and the files for search engines and Cloudflare. |
+| Videos | A place that says "Video coming soon" shows as on the website. |
 | Password | None. The owner chose that, so anyone who has the zip can read it. |
 
 ## The PC it has to run on

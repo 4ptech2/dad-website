@@ -1,7 +1,7 @@
 ---
 // Where people land once their entry is saved. It says the same to everyone, so nobody can use the form
 // to find out whether a number is already on the list.
-import Dial from '../components/Dial.astro';
+import Sign from '../components/Sign.astro';
 import file from '../content/form.yaml?raw';
 import Page from '../layouts/Page.astro';
 import { inline, valueOf, words } from '../lib/prepare.ts';
@@ -9,7 +9,6 @@ import { readForm } from '../lib/read-words.ts';
 import { site } from '../lib/site.ts';
 
 const { welcome } = valueOf(readForm(file), 'src/content/form.yaml');
-const [first = '', second = ''] = site.name.split(' ');
 ---
 
 <Page title={`${words(welcome.heading)}: ${site.name}`}>
@@ -19,7 +18,7 @@ const [first = '', second = ''] = site.name.split(' ');
       <p set:html={inline(welcome.text)} />
       <p set:html={inline(welcome.delete)} />
     </div>
-    <div><Dial name={[first, second]} atOnce /></div>
+    <Sign />
   </article>
 </Page>
 
@@ -30,28 +29,23 @@ const [first = '', second = ''] = site.name.split(' ');
     gap: 36px;
   }
 
-  div + div {
-    width: min(100%, 17rem);
-  }
-
   p {
     margin-top: 16px;
   }
 
-  @media (min-width: 900px) {
+  article > :global(.sign) {
+    max-width: 24rem;
+  }
+
+  @media (min-width: 1000px) {
     article {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      gap: clamp(48px, 7vw, 96px);
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: 72px;
       align-items: center;
     }
 
-    /* Beside each other, the dial leads. On a phone the news comes first. */
-    .words {
-      order: 1;
-    }
-
-    div + div {
-      width: min(100%, 24rem);
+    article > :global(.sign) {
+      max-width: none;
     }
   }
 </style>

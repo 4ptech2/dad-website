@@ -137,7 +137,7 @@ const corrections = [
 
 <style>
   li[data-person] {
-    border-bottom: 1px solid var(--seam);
+    border-bottom: 1px solid var(--line);
   }
 
   li > details > summary {
@@ -172,7 +172,7 @@ const corrections = [
     display: flex;
     flex-wrap: wrap;
     gap: 0 18px;
-    color: var(--mist);
+    color: var(--soft);
   }
 
   .again {
@@ -205,7 +205,7 @@ const corrections = [
     justify-items: start;
     padding: 16px;
     border-radius: 4px;
-    background: var(--velvet);
+    background: var(--panel);
   }
 
   textarea {
@@ -213,7 +213,7 @@ const corrections = [
   }
 
   .saved[data-problem] {
-    color: var(--ember);
+    color: var(--wrong);
   }
 
   dl {
@@ -222,7 +222,7 @@ const corrections = [
   }
 
   dt {
-    color: var(--mist);
+    color: var(--soft);
     font-size: 0.9375rem;
   }
 
@@ -240,13 +240,13 @@ const corrections = [
     display: grid;
     gap: 14px;
     padding: 0;
-    color: var(--mist);
+    color: var(--soft);
     list-style: none;
     overflow-wrap: anywhere;
   }
 
   .more {
-    border-top: 1px solid var(--seam);
+    border-top: 1px solid var(--line);
   }
 
   .more + .more {
@@ -272,8 +272,8 @@ const corrections = [
   }
 
   .delete button {
-    border-color: var(--ember);
-    color: var(--ember);
+    border-color: var(--wrong);
+    color: var(--wrong);
   }
 
   /* On a wide screen the rows line up like a table. */
@@ -288,7 +288,7 @@ const corrections = [
     }
 
     .rest > * {
-      color: var(--mist);
+      color: var(--soft);
     }
 
     .time {

@@ -38,7 +38,7 @@ function appFrom(changes: Record<string, string | null> = {}) {
     '_astro/room.webp': 'three',
     '_astro/dots.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
     'fonts/anek.woff2': 'font',
-    'fonts/OFL.txt': 'The licence of the font',
+    'fonts/anek-OFL.txt': 'The licence of the font',
     'icon.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
     'robots.txt': 'made up',
     _headers: '/*\n  made-up: yes\n',
@@ -68,11 +68,15 @@ describe('the folder that the offline copy serves', () => {
       '_astro/room.webp',
       '_astro/shared.js',
       'faq.html',
-      'fonts/OFL.txt', // a font has to travel with its licence
+      'fonts/anek-OFL.txt', // a font has to travel with its licence
       'fonts/anek.woff2',
       'icon.svg',
       'index.html',
     ]);
+  });
+
+  test('has no font without its licence', () => {
+    expect(appFrom({ 'fonts/anek-OFL.txt': null }).problems).toEqual(['fonts/anek.woff2 has no licence beside it. It should be called fonts/anek-OFL.txt.']);
   });
 
   test('has links that end in .html, because its small servers answer only the names of files', () => {

@@ -104,6 +104,8 @@ describe.each([
     for await (const file of glob('**/*.*', { cwd: publishedFile(`unit-${name}`) })) files.push(file);
     expect(files).toContain('index.html');
     expect(files.filter((file) => /made-up|\.vtt$|\.avif$|\.mp4$/.test(file))).toEqual([]);
+    // Phones ask for the icon by themselves, and it is a spade.
+    expect(files.filter((file) => /icon/.test(file))).toEqual([]);
   });
 
   test('gives search engines and shared links nothing', () => {
@@ -115,7 +117,7 @@ describe.each([
   test('mentions no poker, fees or form, even in the page source (T17)', () => {
     const everything = Object.values(builds[name]?.files ?? {}).join('\n');
     expect(everything).not.toBe('');
-    expect(everything).not.toMatch(/poker|rummy|hold.em|blinds|buy-?in|\brake\b|\bfees?\b|₹|<form|<input/i);
+    expect(everything).not.toMatch(/poker|rummy|hold.em|blinds|buy-?in|\brake\b|\bfees?\b|₹|<form|<input|spade|\bcards?\b|<nav/i);
   });
 
   test('tells Cloudflare to leave email addresses as they are', () => {

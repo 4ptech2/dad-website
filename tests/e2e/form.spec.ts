@@ -319,7 +319,7 @@ test('it is comfortable on a phone: big boxes, readable text, the right keyboard
   for (const name of Object.keys(answers)) {
     const { height, width } = (await box(page, name).boundingBox())!;
     expect(height, name).toBeGreaterThanOrEqual(48);
-    expect(width, name).toBe(320);
+    expect(width, 'the whole width of the form’s panel').toBe(282);
     expect(await box(page, name).evaluate((input) => parseFloat(getComputedStyle(input).fontSize)), name).toBeGreaterThanOrEqual(16);
   }
   await expect(box(page, 'full_name')).toHaveAttribute('autocomplete', 'name');

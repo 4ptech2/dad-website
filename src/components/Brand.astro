@@ -1,0 +1,42 @@
+---
+import { site } from '../lib/site.ts';
+import Spade from './Spade.astro';
+
+const [first, second, ...rest] = site.name.split(' ');
+---
+
+<a class="brand display" href="/">
+  <Spade />
+  <span>{first} {second}<span class="unseen">{` ${rest.join(' ')}`}</span></span>
+</a>
+
+<style>
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--text);
+    /* Like the picture beside it, this is a logo: it grows with the screen, and hardly with the size of the text. */
+    font-size: clamp(12.5px, 3.9vw, 17px);
+    letter-spacing: 0.14em;
+    line-height: 1.1;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .brand :global(.logo) {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    color: var(--brass);
+  }
+
+  @media (min-width: 1000px) {
+    .brand :global(.logo) {
+      width: 44px;
+      height: 44px;
+    }
+  }
+</style>

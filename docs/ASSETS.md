@@ -2,25 +2,35 @@
 
 ## Pictures
 
-All of them were made for the club on 24 December 2026. Nothing was taken from a photograph, a picture library or another club.
+All of them were made for the club on 25 and 26 December 2026. Nothing was taken from a photograph, a picture library or another club.
 
-| Files in `src/assets` | Shows | Made with |
-|---|---|---|
-| `hero-phone-*`, `hero-wide-*` | The edge of one poker table under a lamp | `docs/pictures/table.py` |
-| `room-phone-*`, `room-wide-*` | Six of the same table from above, each under its own lamp | `docs/pictures/room.py` |
+| Files in `src/assets` | Shows |
+|---|---|
+| `hero-tall-*`, `hero-wide-*` | A dealer and two players at a green table, under a lamp of nine tubes |
+| `club-*` | A dealer and six players around the table |
+| `video-fee-*` | The dealer, and a clock that marks 45 minutes. It has to be drawn again if a block of time is ever not 45 minutes |
+| `video-visit-*` | A host who greets a guest with folded hands. The spade is on the wall |
+| `sign-*` | The logo as a lit brass sign |
 
-Both are three-dimensional models drawn by those two scripts in [Blender](https://www.blender.org), version 4.5.18. `develop.py` sets the brightness and the page colour, and `fade.py` lets the edges melt into the page. The table is invented: no maker's design, marks, cards or chips.
+They are three-dimensional models drawn in [Blender](https://www.blender.org), version 4.5.18. [DRAWING.md](pictures/DRAWING.md) has the scripts, the sizes and the samples, and says how to draw them again. The room is invented: no maker's design and no brand.
 
-| Picture | Drawn at | Samples | Brightness | Fade: sides, top, bottom |
-|---|---|---|---|---|
-| `hero-phone` | 1170 × 1290 | 110 | 1.12 | none |
-| `hero-wide` | 1800 × 1560 | 110 | 1.12 | none |
-| `room-phone` | 1170 × 1020 | 90 | 1.35 | 0.07, 0.12, 0.09 |
-| `room-wide` | 1800 × 820 | 70 | 1.35 | 0.10, 0.12, 0.11 |
+**The people are nobody.** They are outlines without faces. Their bodies start from [MakeHuman](https://static.makehumancommunity.org)'s data, which is in the public domain ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)). It comes from the package [`anny` 0.6.2](https://pypi.org/project/anny/0.6.2/), and is not part of this project.
 
-They stand in for the real room, so the site marks both "Concept image" until the club has its own photographs.
+The pictures stand in for the real room, so the site marks each of them "Concept image" until the club has its own photographs.
 
-The icon (`public/icon.svg`, `public/apple-touch-icon.png`) is three quarters of a ring, drawn by hand.
+## Logo
+
+The spade was drawn for the club on 25 December 2026, by a script: `docs/pictures/logo.py`. Nine lines run from its tip to its stem. The name beside it is in M9 Display, turned into shapes, so no font is needed to open the files.
+
+| Files | For |
+|---|---|
+| `src/assets/spade.svg` | The header, the footer and the picture beside shared links |
+| `docs/logo` | Print, signs and social media: [which file to use where](RUNBOOK.md#10-use-the-logo) |
+| `public/icon.svg`, `public/apple-touch-icon.png` | The browser tab, and the home screen of a phone |
+
+Nobody has checked yet whether someone else has registered a similar logo.
+
+## Other pictures
 
 The picture beside shared links is not a file here. `src/lib/sharing-picture.ts` draws it each time the site is built.
 
@@ -32,26 +42,26 @@ None yet. When the first one comes, write down who made it and when, where its m
 
 The tests use two seconds of a plain square and a hum. ffmpeg made it, and `tests/support/videos.ts` holds it as text.
 
-## Font
+## Fonts
 
-| | |
-|---|---|
-| File | `public/fonts/anek-m9.woff2`, 65,144 bytes |
-| Typeface | Anek Latin 1.003, by Ek Type |
-| Licence | SIL Open Font License 1.1, kept beside the font in `public/fonts/OFL.txt` |
-| Copyright | Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek) |
-| Source | `ofl/aneklatin/AnekLatin[wdth,wght].ttf` in [google/fonts](https://github.com/google/fonts), commit `ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9` |
-| Contains | 109 characters, including ₹. Weights 100 to 800, widths 75% to 125% |
-
-It was made with the `pyftsubset` command in [section 7.3 of the brief](BRIEF.md#73-type), using fonttools 4.69.1 and brotli 1.2.1.
+| | Headings and large numbers | Everything else |
+|---|---|---|
+| File | `public/fonts/m9-display.woff2`, 9,380 bytes | `public/fonts/anek-m9-text.woff2`, 24,620 bytes |
+| Typeface | M9 Display: Marcellus by Astigmatic, with a ₹ sign drawn to match | Anek Latin 1.003, by Ek Type |
+| Licence | SIL Open Font License 1.1, in `m9-display-OFL.txt` beside it. It keeps the name Marcellus for the original | SIL Open Font License 1.1, in `anek-m9-text-OFL.txt` beside it |
+| Source | [Marcellus](https://fonts.google.com/specimen/Marcellus), kept in `docs/pictures/fonts` | `ofl/aneklatin/AnekLatin[wdth,wght].ttf` in [google/fonts](https://github.com/google/fonts), commit `ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9` |
+| Contains | Weight 400 | 109 characters, including ₹. Weights 400 to 700, width 100% |
+| Made with | `docs/pictures/heading_font.py` | The `pyftsubset` command in [section 7.3 of the brief](BRIEF.md#73-type), then fonttools' `varLib.instancer` with `wdth=100 wght=400:700` |
 
 SHA-256 checksums:
 
 ```
+1cf0cd10b17d35e852729962cc1ffaffed94514895972458345e2df34abb2f81  docs/pictures/fonts/Marcellus.ttf
+ffeca802424243c35673078d40e6dd9336af6818a58c2e77f6e8c5b7223f7965  public/fonts/m9-display.woff2
 ef7077abf2166add6ab6a64b4a4a4407859bf4f9e5b9058b51ac01ada136b295  AnekLatin[wdth,wght].ttf
-9ec2eacbf0016f74b594918b2987b0b582f53c64011eca2b4880240adaac30a2  public/fonts/anek-m9.woff2
+9f4c2d71bf09000d22caeb631d8eebff9d59c6158a47e4a8092320554c310e00  public/fonts/anek-m9-text.woff2
 ```
 
-A character outside those 109 shows in a stand-in font. If the copy ever needs one, add it to the command and make the file again.
+A character that a font doesn't have shows in a stand-in font.
 
-`src/assets/anek-m9-wide.ttf` (23,520 bytes) is the same font, fixed at weight 400 and width 118%, for drawing the sharing picture. Visitors never download it. It was made from `anek-m9.woff2` with fonttools' `varLib.instancer`, and named "Anek M9 Wide". Make it again whenever the main file changes.
+`src/assets/m9-display.ttf` (19,208 bytes) is the heading font again, for drawing the picture beside shared links. Visitors never download it.

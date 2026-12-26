@@ -8,16 +8,20 @@ const homeSchema = z.strictObject({
   search: z.strictObject({ title: words, description: words, picture: words }),
   hero: z.strictObject({ heading: words, text: words, small: words }),
   button: words,
+  menu: z.strictObject({ seatFee: words, room: words, join: words, questions: words, contact: words, button: words }),
+  numbers: z.array(z.strictObject({ number: words, text: words })),
   seatFee: z.strictObject({
     heading: words,
-    text: words,
+    price: words,
     costs: z.strictObject({ heading: words, time: words, fee: words, note: words }),
-    rake: z.strictObject({ heading: words, pot: words, here: words, elsewhere: words }),
+    rake: z.strictObject({ heading: words, here: words, elsewhere: words }),
   }),
   room: z.strictObject({ heading: words, text: words, facts: z.array(named) }),
   join: z.strictObject({ heading: words, steps: z.array(z.strictObject({ name: words, text: words.optional() })) }),
-  videos: z.strictObject({ heading: words, watch: words, failed: words }),
+  visit: z.strictObject({ heading: words, bring: named, pay: named, without: named }),
+  videos: z.strictObject({ soon: words, heading: words, watch: words, failed: words }),
   questions: z.strictObject({ heading: words, more: words }),
+  closing: z.strictObject({ heading: words, small: words }),
   footer: z.strictObject({ company: words, rules: words }),
   cookies: z.strictObject({ question: words, allow: words, refuse: words, answer: words }),
 });
@@ -36,7 +40,7 @@ const formSchema = z.strictObject({
   areas: z.array(words),
 });
 
-const faqSchema = z.array(z.strictObject({ question: words, home: z.boolean().default(false), answer: words }));
+const faqSchema = z.array(z.strictObject({ question: words, home: z.boolean().default(false), law: z.boolean().default(false), answer: words }));
 
 const fileName = (types: string, endings: string) =>
   z.string().regex(new RegExp(`^[a-z0-9-]+\\.(${types})$`), `Use small letters, digits and dashes, and end the name with ${endings}.`);
@@ -48,7 +52,7 @@ const videosSchema = z.array(
     poster: fileName('jpe?g|png|avif', '.jpg, .png or .avif'),
     captions: fileName('vtt', '.vtt'),
     seconds: z.number().int().positive().nullable(),
-    show: z.boolean(),
+    show: z.enum(['nothing', 'place', 'video'], 'This should be nothing, place or video.'),
   }),
 );
 

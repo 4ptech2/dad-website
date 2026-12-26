@@ -33,7 +33,6 @@ function ask(question: HTMLElement) {
     // While it only waits to be asked it keeps its size, so the page keeps room for it at the end.
     question.hidden = Boolean(answer()) && !reopened;
     question.classList.toggle('waiting', !show);
-    root.classList.toggle('asking', show);
     measure();
   }
 

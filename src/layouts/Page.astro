@@ -1,5 +1,5 @@
 ---
-// Every page except the holding screen: the name at the top, the page, and the footer.
+// Every page except the holding screen: the header, the page, and the footer.
 import CookieChoice from '../components/CookieChoice.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -20,24 +20,10 @@ const { overlay = false, ...head } = Astro.props;
   <slot name="head" slot="head" />
   {/* Not on a page made for one person, which can hold what they typed. */}
   {asksAboutCookies && Astro.isPrerendered && <CookieChoice />}
-  <div class:list={{ overlay }}>
-    <Header />
-    <main>
-      <slot />
-    </main>
-  </div>
+  <Header {overlay} />
+  <main>
+    <slot />
+  </main>
   {/* Its links lead to pages that don't exist while the site is locked or paused. */}
   {wholeSite && <Footer />}
 </Base>
-
-<style>
-  .overlay {
-    position: relative;
-  }
-
-  .overlay > :global(header) {
-    position: absolute;
-    z-index: 1;
-    inset: 0 0 auto;
-  }
-</style>

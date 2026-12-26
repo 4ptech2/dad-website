@@ -1,0 +1,6 @@
+---
+// The club's logo without its name. Never on the locked or paused screens: they must not hint at cards.
+import spade from '../assets/spade.svg?raw';
+---
+
+<Fragment set:html={spade.replace('<svg ', '<svg class="logo" aria-hidden="true" ')} />

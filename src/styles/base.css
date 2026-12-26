@@ -1,9 +1,15 @@
-/* One file holds every weight and width. docs/ASSETS.md says how it was made. */
+/* docs/ASSETS.md says how both files were made. */
 @font-face {
-  font-family: 'Anek M9';
-  src: url('/fonts/anek-m9.woff2') format('woff2');
-  font-weight: 100 800;
-  font-stretch: 75% 125%;
+  font-family: 'M9 Display';
+  src: url('/fonts/m9-display.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Anek M9 Text';
+  src: url('/fonts/anek-m9-text.woff2') format('woff2');
+  font-weight: 400 700;
   font-display: swap;
 }
 
@@ -14,26 +20,25 @@
 }
 
 html {
-  background: var(--plum);
-  color: var(--bone);
+  background: var(--page);
+  color: var(--text);
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* Something can be fixed to the bottom of the screen, as tall as --covered. The page keeps that much
-     room below its last line, and below anything the keyboard moves to. */
-  scroll-padding-bottom: calc(var(--covered, 0px) + 0.5rem);
+  /* The header covers the top of the screen, and a question about cookies can cover the bottom, as tall as
+     --covered. Nothing that a link or the keyboard leads to may end up underneath. */
+  scroll-padding-block: calc(var(--bar) + 0.75rem) calc(var(--covered, 0px) + 0.5rem);
 }
 
 body {
   margin: 0;
   padding-bottom: var(--covered, 0);
-  font: 400 1.0625rem / 1.5 'Anek M9', system-ui, sans-serif;
+  font: 400 1.0625rem / 1.5 'Anek M9 Text', system-ui, sans-serif;
   overflow-wrap: break-word;
   /* The form keeps itself still when a message appears. Browsers would move the page a second time. */
   overflow-anchor: none;
 }
 
-/* Type, from section 7.3 of the brief. Wide and light for headings, normal width for reading. */
 h1,
 h2,
 h3,
@@ -52,29 +57,46 @@ h3 {
 }
 
 h1,
-h2 {
+h2,
+.display {
+  font-family: 'M9 Display', 'Anek M9 Text', serif;
   font-weight: 400;
+  line-height: 1.12;
 }
 
+/* The limits only matter on a small phone with very large text, where a long word would not fit. */
 h1 {
-  /* The limit only matters on a small phone with very large text, where a long word would not fit. */
-  font-size: min(clamp(2.5rem, 1.9rem + 2.8vw, 4.75rem), 23vw);
-  font-stretch: 118%;
-  line-height: 1.08;
-  letter-spacing: -0.022em;
+  font-size: min(2.4375rem, 14vw);
 }
 
 h2 {
-  font-size: clamp(1.9rem, 1.6rem + 1.4vw, 3rem);
-  font-stretch: 116%;
-  line-height: 1.12;
-  letter-spacing: -0.018em;
+  font-size: min(2rem, 13vw);
 }
 
 h3 {
   font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.3;
+}
+
+@media (min-width: 700px) {
+  h1 {
+    font-size: 3.375rem;
+  }
+
+  h2 {
+    font-size: 2.625rem;
+  }
+}
+
+@media (min-width: 1000px) {
+  h1 {
+    font-size: clamp(3.125rem, 5vw, 4.125rem);
+  }
+
+  h2 {
+    font-size: 2.875rem;
+  }
 }
 
 /* This keeps every line under 65 characters: section 7.3 of the brief. */
@@ -89,7 +111,7 @@ p,
 }
 
 .quiet {
-  color: var(--mist);
+  color: var(--soft);
 }
 
 /* Only for people who listen to the page. */
@@ -104,7 +126,7 @@ p,
 
 a {
   color: inherit;
-  text-decoration-color: var(--mist);
+  text-decoration-color: var(--soft);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
 }
@@ -124,9 +146,9 @@ li a {
   min-height: 52px;
   padding: 10px 28px;
   border: 0;
-  border-radius: 4px;
-  background: var(--lamp);
-  color: var(--plum);
+  border-radius: 3px;
+  background: var(--brass);
+  color: var(--on-brass);
   font: inherit;
   font-weight: 600;
   line-height: 1.3;
@@ -136,21 +158,52 @@ li a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--lamp);
+  outline: 3px solid var(--brass);
   outline-offset: 2px;
 }
 
 /* A question nobody has answered yet. Only drafts show these. */
 mark {
   background: none;
-  color: var(--ember);
+  color: var(--wrong);
 }
 
 .keep {
   white-space: nowrap;
 }
 
-/* Rows of facts and prices. The only place the site draws lines. */
+/* A line that opens. Its arrow points down, and up once it is open. */
+.opens {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding-right: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.opens::-webkit-details-marker {
+  display: none;
+}
+
+.opens::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: -5px;
+  border: solid var(--soft);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+[open] > .opens::after {
+  margin-top: 5px;
+  transform: rotate(-135deg);
+}
+
+/* Rows of facts and prices. */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -161,7 +214,7 @@ table {
 th,
 td {
   padding: 0.7rem 0;
-  border-bottom: 1px solid var(--seam);
+  border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: baseline;
 }
@@ -177,7 +230,7 @@ td + td {
 }
 
 thead th {
-  color: var(--mist);
+  color: var(--soft);
   font-size: 0.882em; /* the small size, in proportion to the rows */
   line-height: 1.35;
   text-wrap: balance;
@@ -189,12 +242,33 @@ thead th {
   text-align: right;
 }
 
+/* What every picture of the club says until there are photographs. */
+.concept {
+  position: absolute;
+  z-index: 1;
+  padding: 6px 9px;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 60%);
+  color: #fff;
+  font-size: 0.8125rem;
+  line-height: 1;
+}
+
 /* Every part of a page keeps the same side margins, and stops growing on a very wide screen. */
 .band,
 .sides {
-  padding-inline: max(clamp(20px, 5vw, 72px), (100% - 1136px) / 2);
+  padding-inline: var(--sides);
 }
 
 .band {
-  padding-block: clamp(32px, 4.4vw, 56px);
+  padding-block: var(--between);
+}
+
+/* The two green parts, with a double line of brass on top. */
+.green {
+  background: var(--green);
+  box-shadow:
+    inset 0 1px var(--brass),
+    inset 0 5px var(--green),
+    inset 0 6px rgb(214 175 114 / 45%);
 }

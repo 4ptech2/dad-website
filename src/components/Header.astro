@@ -1,62 +1,114 @@
 ---
-// The name and the direct contact link. Drafts say so here, above everything else.
-import { askLink } from '../lib/contact.ts';
-import { draft, wholeSite } from '../lib/prepare.ts';
+// At the top of every page, and it stays there. A locked or paused site has only the club's name in it: a menu
+// would lead to pages that don't exist, and the spade would hint at cards.
+import file from '../content/home.yaml?raw';
+import { draft, inline, valueOf, wholeSite } from '../lib/prepare.ts';
+import { readHome } from '../lib/read-words.ts';
 import { site } from '../lib/site.ts';
+import Brand from './Brand.astro';
+import Menu from './Menu.astro';
 
-const [first, second, ...rest] = site.name.split(' ');
-// Only a draft can be without an address. The foot of its pages shows that one is still missing.
-const ask = wholeSite ? (askLink(site) ?? '#contact') : null;
+interface Props {
+  /** Lies over the top of the page, for the home page and its picture. */
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
+const home = wholeSite ? valueOf(readHome(file), 'src/content/home.yaml') : null;
 ---
 
-<header>
-  {draft && <div class="draft sides">Draft for review</div>}
-  <div class="bar sides">
-    <a class="name" href="/">
-      <span>{first} {second}</span>{' '}<span class="rest">{rest.join(' ')}</span>
-    </a>
-    {ask && <a class="ask" href={ask}>Ask a question</a>}
-  </div>
-</header>
+{draft && <aside class="draft sides" aria-label="Draft">Draft for review</aside>}
+{home ? (
+  <header class:list={['whole', { overlay }]}>
+    <Brand />
+    <Menu words={home.menu}>
+      <a class="button" href="/#waitlist">
+        <span class="short" set:html={inline(home.menu.button)} />{' '}
+        <span class="long" set:html={inline(home.button)} />
+      </a>
+    </Menu>
+  </header>
+) : (
+  <header class="sides">
+    <a class="name display" href="/">{site.name}</a>
+  </header>
+)}
 
 <style>
   .draft {
     padding-block: 5px;
-    background: var(--velvet);
-    color: var(--mist);
+    background: var(--panel);
+    color: var(--soft);
     font-size: 0.9375rem;
     line-height: 1.3;
   }
 
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0 24px;
-    padding-block: 14px;
-  }
-
   .name {
-    display: grid;
-    padding-block: 4px;
-    line-height: 1.2;
+    display: inline-block;
+    padding-block: 18px;
+    font-size: 1.25rem;
     text-decoration: none;
   }
 
-  .name > :first-child {
-    font-size: 1.25rem;
-    font-stretch: 118%;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+  .whole {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    height: var(--bar);
+    padding: 0 8px 0 14px;
+    background: rgb(20 17 14 / 94%);
   }
 
-  .rest {
-    color: var(--mist);
-    font-size: 0.9375rem;
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .whole {
+      background: rgb(20 17 14 / 76%);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
   }
 
-  .ask {
-    padding-block: 10px;
+  .overlay {
+    margin-bottom: calc(-1 * var(--bar));
+  }
+
+  .button {
+    min-height: 44px;
+    padding: 4px 14px;
+    font-size: min(1rem, 5.6vw);
+    white-space: nowrap;
+  }
+
+  .long {
+    display: none;
+  }
+
+  @media (min-width: 700px) {
+    .whole {
+      padding-inline: var(--sides) calc(var(--sides) - 9px);
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .whole {
+      gap: 28px;
+      padding-inline: var(--sides);
+    }
+
+    .button {
+      padding-inline: 20px;
+      font-size: min(1rem, 1.6vw);
+    }
+
+    .short {
+      display: none;
+    }
+
+    .long {
+      display: inline;
+    }
   }
 </style>

@@ -29,8 +29,12 @@ export function makeAppFolder(site: string, app: string): { files: string[]; pro
       else files.add(target);
     }
   }
-  // The font's licence asks to travel with it.
-  if ([...files].some((file) => file.startsWith('fonts/')) && has('fonts/OFL.txt')) files.add('fonts/OFL.txt');
+  // Each font's licence asks to travel with it.
+  for (const file of [...files].filter((each) => /^fonts\/.+\.woff2$/.test(each))) {
+    const licence = file.replace('.woff2', '-OFL.txt');
+    if (has(licence)) files.add(licence);
+    else problems.push(`${file} has no licence beside it. It should be called ${licence}.`);
+  }
 
   for (const [file, page] of pages) {
     for (const form of page.querySelectorAll('form')) {

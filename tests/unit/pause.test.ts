@@ -78,7 +78,10 @@ describe.concurrent('a site whose newest version is broken', () => {
     expect(keep!.result, keep!.log).toBe('success');
     expect(show!.result, show!.log).toBe('success');
     expect(site.front()).toContain(notice);
-    expect(Object.values(site.cloudflare.online()!.pages).join('\n')).not.toMatch(/poker|₹|seat fee/i);
+    // Not the fonts: they hold any letters by chance.
+    const pages = Object.entries(site.cloudflare.online()!.pages).filter(([path]) => /\.(html|css|js)$/.test(path));
+    expect(pages.length).toBeGreaterThan(3);
+    expect(pages.map(([, text]) => text).join('\n')).not.toMatch(/poker|₹|seat fee/i);
     expect(site.cloudflare.online()!.note, 'Cloudflare’s own list of versions shows this').toBe('mode: paused');
   });
 

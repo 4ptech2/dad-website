@@ -139,11 +139,12 @@ const label = (name: Field) =>
   }
 
   .lead {
-    margin-top: 10px;
+    margin-top: 8px;
+    color: var(--soft);
   }
 
   .message {
-    color: var(--ember);
+    color: var(--wrong);
     font-weight: 500;
   }
 
@@ -174,9 +175,9 @@ const label = (name: Field) =>
     width: 26px;
     height: 26px;
     margin: 0;
-    border: 1px solid var(--mist);
+    border: 1px solid var(--soft);
     border-radius: 4px;
-    background: var(--velvet);
+    background: var(--page);
     appearance: none;
   }
 
@@ -185,15 +186,15 @@ const label = (name: Field) =>
     width: 8px;
     height: 14px;
     margin-top: -3px;
-    border: solid var(--plum);
+    border: solid var(--on-brass);
     border-width: 0 2.5px 2.5px 0;
     transform: rotate(45deg);
     opacity: 0;
   }
 
   .tick input:checked {
-    border-color: var(--bone);
-    background: var(--bone);
+    border-color: var(--brass);
+    background: var(--brass);
   }
 
   .tick input:checked::before {
@@ -201,8 +202,8 @@ const label = (name: Field) =>
   }
 
   .tick input[aria-invalid] {
-    border-color: var(--ember);
-    box-shadow: 0 0 0 1px var(--ember);
+    border-color: var(--wrong);
+    box-shadow: 0 0 0 1px var(--wrong);
   }
 
   /* The whole row can be tapped, not only the box and the words. */

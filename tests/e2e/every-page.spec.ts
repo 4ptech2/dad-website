@@ -88,7 +88,7 @@ for (const { version, path } of pages) {
     test('everything to tap is big enough, and shows a clear ring when reached by keyboard', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 640 });
       await page.goto(address(version, path));
-      // Numbered now, because the bottom bar and the cookie question come and go as the page moves.
+      // Numbered now, because the cookie question comes and goes as the page moves.
       const count = await page.locator(stops).filter({ visible: true }).evaluateAll((all) => {
         all.forEach((stop, i) => stop.setAttribute('data-stop', String(i)));
         return all.length;
@@ -106,7 +106,7 @@ for (const { version, path } of pages) {
         expect(height).toBeGreaterThanOrEqual(44);
         await expect(stop).toHaveCSS('outline-width', '3px');
         await expect(stop).toHaveCSS('outline-style', 'solid');
-        await expect(stop).toHaveCSS('outline-color', 'rgb(243, 190, 133)');
+        await expect(stop).toHaveCSS('outline-color', 'rgb(214, 175, 114)');
         await expect(stop).toHaveCSS('outline-offset', '2px');
       }
     });

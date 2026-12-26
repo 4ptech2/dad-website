@@ -1,5 +1,8 @@
 # The videos on the home page, in this order. docs/RUNBOOK.md says how to add one, in chapter 2.
-# Nothing shows until "show" is true. "seconds" is the length of the finished video.
+# "show" is one of these:
+#   nothing   no trace of it
+#   place     a drawn picture that says "Video coming soon"
+#   video     the video itself. It needs its files, and "seconds", the length of the finished video
 
 - id: seat-fee
   title: How the seat fee works
@@ -7,7 +10,7 @@
   poster: seat-fee-v1.jpg
   captions: seat-fee-v1.vtt
   seconds: null
-  show: false
+  show: place
 
 - id: first-visit
   title: Your first visit
@@ -15,4 +18,4 @@
   poster: first-visit-v1.jpg
   captions: first-visit-v1.vtt
   seconds: null
-  show: false
+  show: place

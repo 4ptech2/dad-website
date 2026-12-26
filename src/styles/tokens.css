@@ -1,11 +1,31 @@
-/* Section 7.2 of the brief. Lamp is the only bright colour: main button, dial and focus ring. */
+/* docs/DECISIONS.md, "The new look". Brass is the only bright colour: buttons, logo, large numbers and focus ring. */
 :root {
-  --plum: #21182e; /* page */
-  --velvet: #2e2340; /* raised areas, inputs */
-  --seam: #54456b; /* dividers only, too faint for borders that matter */
-  --bone: #f2ebe1; /* main text */
-  --mist: #b9aec6; /* secondary text, input borders */
-  --lamp: #f3be85; /* buttons, dial, focus ring */
-  --baize: #7fb59b; /* success */
-  --ember: #ff9c86; /* errors */
+  --page: #14110e;
+  --green: #0e241a; /* behind the seat fee and the first visit */
+  --panel: #1f1a15; /* the form */
+  --text: #f4ecdd; /* main text */
+  --soft: #c0b49f; /* second text, borders of boxes */
+  --brass: #d6af72; /* buttons, logo, large numbers, focus ring */
+  --line: #4a3e2e; /* dividers only, too faint for borders that matter */
+  --on-brass: #17110a; /* words on a button */
+  --good: #7fb59b; /* success */
+  --wrong: #ff9c86; /* errors */
+
+  --bar: 64px; /* the header, which stays at the top of the screen */
+  --sides: 20px;
+  --between: 52px; /* above and below each part of a page */
+}
+
+@media (min-width: 700px) {
+  :root {
+    --sides: 7vw;
+  }
+}
+
+@media (min-width: 1000px) {
+  :root {
+    --bar: 76px;
+    --sides: max(48px, 50vw - 620px);
+    --between: 88px;
+  }
 }

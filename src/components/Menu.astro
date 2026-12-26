@@ -1,0 +1,128 @@
+---
+// The menu, in a row on a computer and behind a button on a phone, where it opens without JavaScript too.
+// The main button stands between them.
+import { whatsappLink } from '../lib/contact.ts';
+import { inline } from '../lib/prepare.ts';
+import type { HomeWords } from '../lib/read-words.ts';
+import { site } from '../lib/site.ts';
+
+interface Props {
+  words: HomeWords['menu'];
+}
+
+const { words } = Astro.props;
+const whatsapp = whatsappLink(site);
+const links = [
+  ['/#seat-fee', words.seatFee],
+  ['/#room', words.room],
+  ['/#join', words.join],
+  ['/#questions', words.questions],
+  ['#contact', words.contact],
+] as const;
+---
+
+<nav class="row" aria-label="Main">
+  {links.map(([href, name]) => <a href={href} set:html={inline(name)} />)}
+  {whatsapp && <a class="roomy" href={whatsapp}>WhatsApp</a>}
+</nav>
+<div class="end">
+  <slot />
+  <details>
+    <summary aria-label="Menu">
+      <svg viewBox="0 0 26 26" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 7h20M3 13h20M3 19h20" />
+      </svg>
+    </summary>
+    <nav class="display" aria-label="Main">
+      {links.map(([href, name]) => <a href={href} set:html={inline(name)} />)}
+      {whatsapp && <a href={whatsapp}>WhatsApp</a>}
+    </nav>
+  </details>
+</div>
+
+<style>
+  .row {
+    display: none;
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  summary {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details nav {
+    position: absolute;
+    inset: var(--bar) 0 auto;
+    /* However large the text, the last line can be reached. */
+    max-height: calc(100vh - var(--bar) - var(--covered, 0px));
+    padding: 8px var(--sides) 20px;
+    overflow-y: auto;
+    border-block: 1px solid var(--line);
+    background: var(--page);
+  }
+
+  details a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.375rem;
+    text-decoration: none;
+  }
+
+  /* The panel cuts off a ring that is drawn around the whole row. */
+  details a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  @media (min-width: 1000px) {
+    .row {
+      display: flex;
+      gap: clamp(14px, 2vw, 26px);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .row a {
+      padding-block: 10px;
+      font-size: min(1.03rem, 1.65vw);
+      text-decoration: none;
+    }
+
+    .row a:hover {
+      text-decoration: underline 1px var(--brass);
+    }
+
+    .roomy {
+      display: none;
+    }
+
+    details {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .roomy {
+      display: inline;
+    }
+  }
+</style>
+
+<script>
+  import '../browser/menu.ts';
+</script>

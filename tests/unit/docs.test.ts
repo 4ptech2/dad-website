@@ -79,7 +79,7 @@ test('the first page people see on GitHub leads to every guide', () => {
 
 test('the runbook has a chapter for everything the brief asks for', () => {
   const chapters = [...prose('RUNBOOK.md').matchAll(/^## (\d+)\. /gm)].map(([, number]) => Number(number));
-  expect(chapters).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  expect(chapters).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); // the last one is the logo
 });
 
 test('the setup guide has the hearing to wait for, and the note for ad review word for word', () => {

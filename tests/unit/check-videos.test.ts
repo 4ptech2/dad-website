@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { runScript } from '../support/run-script.ts';
-import { settings } from '../support/settings.ts';
+import { readyForWaitlist, settings } from '../support/settings.ts';
 import { captions, clip, type MadeUpVideo, mediaAddress, still, videosYaml } from '../support/videos.ts';
 
 const folder = 'src/content/videos';
@@ -50,10 +50,36 @@ test('a video with everything it needs passes', () => {
 });
 
 test('a video that is switched off needs nothing', () => {
-  const { status, stdout } = check({ show: false, seconds: null }, { 'made-up-1-v1.jpg': null, 'made-up-1-v1.vtt': null });
+  const { status, stdout } = check({ show: 'nothing', seconds: null }, { 'made-up-1-v1.jpg': null, 'made-up-1-v1.vtt': null });
   expect(stdout).toBe('No video is switched on.\n');
   expect(status).toBe(0);
   expect(check({ seconds: null }, { 'made-up-1-v1.jpg': null }, { 'features.videos': false }).status).toBe(0);
+});
+
+describe('the place of a video that isn’t ready', () => {
+  const place = { id: 'seat-fee', title: 'How the seat fee works', show: 'place', seconds: null } as const;
+  const noFiles = { 'made-up-1-v1.jpg': null, 'made-up-1-v1.vtt': null };
+
+  test('needs no files, no length and no address for videos', () => {
+    const { status, stdout, stderr } = check(place, noFiles, { media: null });
+    expect([status, stdout, stderr]).toEqual([0, 'No video is switched on.\n', '']);
+  });
+
+  test('is named when the public would see it, but holds nothing up', () => {
+    const said = 'The public will see an empty place for “How the seat fee works”. To hide it until the video is ready, set its “show” to nothing.';
+    const { status, stdout } = check(place, noFiles, readyForWaitlist, { GITHUB_ACTIONS: 'true' });
+    expect(status).toBe(0);
+    expect(stdout).toContain(`\n${said}\n`);
+    expect(stdout).toContain('::warning file=src/content/videos.yaml,title=Videos::The public will see');
+    expect(check({ ...place, show: 'nothing' }, noFiles, readyForWaitlist).stdout).not.toContain('empty place');
+    expect(check(place, noFiles, { ...readyForWaitlist, 'features.videos': false }).stdout).not.toContain('empty place');
+  });
+
+  test('needs a drawn picture', () => {
+    const { status, stderr } = check({ show: 'place' });
+    expect(status).toBe(1);
+    expect(stderr).toMatch(/videos\.yaml, line \d+, 1\.show: No picture is drawn for the place of this video, so “show” can only be nothing or video\./);
+  });
 });
 
 describe('a video that is switched on can’t go online', () => {
@@ -101,7 +127,7 @@ describe('a video that is switched on can’t go online', () => {
 
 describe('a file in the folder is looked at as soon as it is there, before its video is switched on', () => {
   const said = (files: Files) => {
-    const { status, stderr } = check({ show: false }, files);
+    const { status, stderr } = check({ show: 'nothing' }, files);
     expect(status).toBe(1);
     return stderr.trimEnd().split('\n').slice(1).map((line) => line.trim());
   };
@@ -114,7 +140,7 @@ describe('a file in the folder is looked at as soon as it is there, before its v
   });
 
   test('a rounded size is fine', async () => {
-    expect(check({ show: false }, { 'a.avif': await still(720, 901, 'avif') }).status).toBe(0);
+    expect(check({ show: 'nothing' }, { 'a.avif': await still(720, 901, 'avif') }).status).toBe(0);
   });
 
   test('captions with a slip name the line', () => {

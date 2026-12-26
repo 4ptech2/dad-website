@@ -26,7 +26,7 @@ test('the club’s own font is used, not a stand-in', async ({ page }) => {
     await document.fonts.ready;
     return [...document.fonts].map(({ family, status }) => `${family.replaceAll('"', '')}: ${status}`);
   });
-  expect(loaded).toEqual(['Anek M9: loaded']);
+  expect(loaded).toEqual(['M9 Display: loaded', 'Anek M9 Text: loaded']);
 });
 
 test('a wrong address says so, and leads home', async ({ page }) => {

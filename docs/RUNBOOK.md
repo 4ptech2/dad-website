@@ -13,6 +13,7 @@ How to change the website, and what to do when something goes wrong.
 7. [Give someone access to the admin, or take it away](#7-give-someone-access-to-the-admin-or-take-it-away)
 8. [Undo the last change](#8-undo-the-last-change)
 9. [When something breaks](#9-when-something-breaks)
+10. [Use the logo](#10-use-the-logo)
 
 The numbers in the pictures are the steps next to them. Pictures of GitHub and Cloudflare are sketches, so your screen may look a little different. Pictures of our own pages show made-up people. Names of buttons were checked on 25 December 2026.
 
@@ -120,6 +121,18 @@ A video needs three files, and they go to two places:
 | `seat-fee-v1.jpg` | The still picture people see before they tap | GitHub |
 | `seat-fee-v1.vtt` | The captions | GitHub |
 
+### Before a video is ready
+
+Each video has its own place on the home page, even before it exists. Its `show:` line in `videos.yaml` says what people see there:
+
+| `show:` | What people see |
+|---|---|
+| `nothing` | No trace of it |
+| `place` | A drawn picture with the video's name and "Video coming soon" |
+| `video` | The video itself. Follow the steps below |
+
+Both videos start as `place`. An empty place looks unfinished to strangers, so think of `nothing` before the site opens to the public.
+
 ### What to ask for
 
 Give this list to whoever makes the video. The checks look at most of it, and say what to change.
@@ -144,9 +157,9 @@ Show the finished video to the lawyer first. From step 1 on, anyone who has its 
 
    <img src="pictures/video-upload.png" width="360" alt="The storage called meridian-nine-media in Cloudflare, with a ring around the Upload button (step 1). The list below it holds seat-fee-v1.mp4.">
 
-2. [Change the file](#how-to-change-a-file) `videos.yaml`, as far as **Create pull request**. Fill in how many `seconds:` the video lasts, and change `show:` to `true`. The names have to be exactly those of your files. The checks fail for now, because the other two files are still missing.
+2. [Change the file](#how-to-change-a-file) `videos.yaml`, as far as **Create pull request**. Fill in how many `seconds:` the video lasts, and change `show:` to `video`. The names have to be exactly those of your files. The checks fail for now, because the other two files are still missing.
 
-   <img src="pictures/video-show.png" width="360" alt="The lines seconds: 52 and show: true in videos.yaml have a ring around them (step 2). Below is the video on the site: a still picture with a large play button, its name and its length.">
+   <img src="pictures/video-show.png" width="360" alt="The lines seconds: 52 and show: video in videos.yaml have a ring around them (step 2). Below is the video on the site: a still picture with a large play button, its name and its length.">
 
 3. Under the title of the pull request, select the name of your branch, such as `4ptech2-patch-1`. Then open the folders `src`, `content` and `videos`.
 4. Select **Add file**, then **Upload files**. Drop in the still picture and the captions, and select **Commit changes**.
@@ -160,9 +173,9 @@ Show the finished video to the lawyer first. From step 1 on, anyone who has its 
 
 **To replace one**, give the new files the next number, such as `seat-fee-v2`. Follow the steps above, and change all three names in step 2. Never use an old name again: phones go on showing the old file.
 
-**To take one off**, [change the file](#how-to-change-a-file) `videos.yaml` and set `show:` to `false`. Anyone who kept its address can still watch it. To stop that too, open `meridian-nine-media` in Cloudflare, tick the file and select **Delete**. Copies can live on for a few hours. If the site can't wait ten minutes, [pause it](#pause-the-site-from-your-phone).
+**To take one off**, [change the file](#how-to-change-a-file) `videos.yaml` and set `show:` to `nothing`. Anyone who kept its address can still watch it. To stop that too, open `meridian-nine-media` in Cloudflare, tick the file and select **Delete**. Copies can live on for a few hours. If the site can't wait ten minutes, [pause it](#pause-the-site-from-your-phone).
 
-**To add another one**, copy the lines of the last video in `videos.yaml` to the end of the file. Give the copy its own `id:`, `title:` and file names.
+**To add a third one**, copy the lines of the last video in `videos.yaml` to the end of the file. Give the copy its own `id:`, `title:` and file names. No picture is drawn for its place, so its `show:` can only be `nothing` or `video`. It stands before the questions.
 
 ## 3. Add the address, map link and hours
 
@@ -216,6 +229,8 @@ Show the finished video to the lawyer first. From step 1 on, anyone who has its 
    <img src="pictures/price.png" width="360" alt="The line amount: 650 in site.yaml has a ring around it (step 1). Below is the table of seat fees from the site, where every price follows from that number.">
 
 2. In the preview, check the price on the home page and in the FAQ.
+
+The picture "How the seat fee works" has a clock that marks 45 minutes. If you change `minutes:`, ask the builder to draw it again.
 
 **Answers** are in `faq.yaml`. Find the question, and change the lines under `answer:`. Each of those lines starts with four spaces. Leave anything in {curly brackets} as it is: the site puts a price or a date from `site.yaml` there.
 
@@ -300,6 +315,26 @@ Send the builder:
    <img src="pictures/failed.png" width="360" alt="A failed change in GitHub. The address at the top of the browser (step 1) and the message in red (step 2) are what the builder needs.">
 
 Never send anyone the list, a picture of the admin with people in it, or a token or key. No honest builder needs those.
+
+## 10. Use the logo
+
+All files are in the folder [docs/logo](logo).
+
+**Before anything is printed or put on a wall**, ask the lawyer to check that nobody has registered a similar logo.
+
+| Where | File |
+|---|---|
+| On white or light paper | `logo-tall-dark-green.png` or `logo-wide-dark-green.png`. Brass is too pale for white paper |
+| On black, dark brown or dark green | `logo-tall-brass.png` or `logo-wide-brass.png` |
+| In one colour, such as a stamp or a bill | The ones that end in `black` |
+| On a photo or a strong colour | The ones that end in `white` |
+| A profile picture on WhatsApp or Instagram | `icon-phone.svg` |
+| Smaller than 8 mm, or 32 px | `icon-tab.svg`. The nine lines are too fine at that size |
+| For a printer or a sign maker | `logo-tall.svg` or `logo-wide.svg`. They stay sharp at any size |
+
+"Tall" has the name under the spade, and "wide" has it on the right. The backgrounds are see-through.
+
+The spade stays off the locked and paused site, because it hints at cards.
 
 ## For the builder: bring back someone who was deleted by accident
 

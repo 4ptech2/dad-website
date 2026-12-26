@@ -33,7 +33,7 @@ seatFee:
 rakeComparison:             # the traditional room in "What comes out of a pot"
   percent: 5
   cap: 5000
-  pots: [10000, 50000, 100000]
+  pot: 50000
 
 keep:                       # how long the waitlist is kept. The privacy notice says the same. Q19: the lawyer confirms these
   uncheckedDays: 30         # entries that still need review

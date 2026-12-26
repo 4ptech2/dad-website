@@ -15,18 +15,14 @@ export const rakeOn = (pot: number, { percent, cap }: Pick<OtherRoom, 'percent' 
 export const sessionRows = (seat: Seat) =>
   [1, 2, 4, 6].map((blocks) => {
     const minutes = blocks * seat.minutes;
-    return { time: duration(minutes), fee: inr(seatFee(minutes, seat)) };
+    return { time: duration(minutes), blocks, fee: inr(seatFee(minutes, seat)) };
   });
 
 /** "What comes out of a pot": nothing here, and a capped share elsewhere. */
-export const rakeRows = (room: OtherRoom) =>
-  room.pots.map((pot, i) => {
-    const taken = rakeOn(pot, room);
-    const andAbove = i === room.pots.length - 1 && taken === room.cap;
-    return { pot: inr(pot) + (andAbove ? ' or more' : ''), here: inr(0), elsewhere: inr(taken) };
-  });
+export const rakeExample = (room: OtherRoom) => ({ here: inr(0), elsewhere: inr(rakeOn(room.pot, room)) });
 
+/** The minutes are short, so that a row of prices fits beside its time on a phone. */
 export function duration(minutes: number): string {
-  const count = (n: number, unit: string) => (n === 0 ? '' : `${n} ${unit}${n === 1 ? '' : 's'}`);
-  return [count(Math.floor(minutes / 60), 'hour'), count(minutes % 60, 'minute')].filter(Boolean).join(' ');
+  const hours = Math.floor(minutes / 60);
+  return [hours && `${hours} ${hours === 1 ? 'hour' : 'hours'}`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
 }

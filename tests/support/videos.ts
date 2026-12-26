@@ -78,7 +78,7 @@ export const videosYaml = (videos: MadeUpVideo[]) =>
   JSON.stringify(
     videos.map((video, i) => {
       const id = video.id ?? `made-up-${i + 1}`;
-      return { id, title: `Made-up video ${i + 1}`, file: `${id}-v1.mp4`, poster: `${id}-v1.jpg`, captions: `${id}-v1.vtt`, seconds: 2, show: true, ...video };
+      return { id, title: `Made-up video ${i + 1}`, file: `${id}-v1.mp4`, poster: `${id}-v1.jpg`, captions: `${id}-v1.vtt`, seconds: 2, show: 'video', ...video };
     }),
     null,
     2,

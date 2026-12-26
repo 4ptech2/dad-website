@@ -1,0 +1,75 @@
+---
+import { inline } from '../lib/prepare.ts';
+import type { HomeWords } from '../lib/read-words.ts';
+
+interface Props {
+  words: HomeWords['numbers'];
+}
+
+const { words } = Astro.props;
+---
+
+<ul>
+  {words.map(({ number, text }) => (
+    <li><b class="display" set:html={inline(number)} />{' '}<span set:html={inline(text)} /></li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-inline: var(--sides);
+    padding: 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+
+  li {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  li:nth-child(even) {
+    padding-left: 18px;
+    border-left: 1px solid var(--line);
+  }
+
+  b {
+    display: block;
+    color: var(--brass);
+    font-size: min(2.5rem, 13vw);
+    line-height: 1.1;
+  }
+
+  span {
+    color: var(--soft);
+  }
+
+  @media (min-width: 1000px) {
+    ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+    }
+
+    li,
+    li:nth-child(even) {
+      padding: 26px 0 26px 26px;
+      border-bottom: 0;
+      border-left: 1px solid var(--line);
+    }
+
+    li:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    b {
+      font-size: 3.25rem;
+    }
+
+    span {
+      font-size: 1.125rem;
+    }
+  }
+</style>

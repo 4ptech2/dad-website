@@ -17,7 +17,7 @@ test('the real files can be read', () => {
 
 test('an answer keeps its lines, so that one of them can be left out', () => {
   const text = '- question: Do you serve alcohol?\n  answer: |-\n    No.\n    [[Q12: what is served?]]\n';
-  expect(readFaq(text).value).toEqual([{ question: 'Do you serve alcohol?', home: false, answer: 'No.\n[[Q12: what is served?]]' }]);
+  expect(readFaq(text).value).toEqual([{ question: 'Do you serve alcohol?', home: false, law: false, answer: 'No.\n[[Q12: what is served?]]' }]);
 });
 
 describe('a slip is reported on its own line, in plain words', () => {
@@ -98,4 +98,10 @@ describe('a Markdown page', () => {
       { line: 3, setting: 'description', message: 'This can’t be left empty.' },
     ]);
   });
+});
+
+test('a video from before the places, with “show: true”, gets a message that names the three choices', () => {
+  const { value, problems } = readVideos(content('videos.yaml').replace('show: place', 'show: true'));
+  expect(value).toBeNull();
+  expect(problems).toEqual([expect.objectContaining({ setting: '1.show', message: 'This should be nothing, place or video.' })]);
 });

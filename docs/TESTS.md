@@ -1,6 +1,6 @@
 # Acceptance tests
 
-The 26 tests in [section 17 of the brief](BRIEF.md#17-acceptance-tests), last run on 25 December 2026.
+The 26 tests in [section 17 of the brief](BRIEF.md#17-acceptance-tests), last run on 26 December 2026, after [the new look](DECISIONS.md#the-new-look-26-december-2026).
 
 - **Passed** means that a computer ran the whole test, and everything in it was right.
 - **Waiting** means that it needs a real phone, a real account or a person. The last column says what has been tried so far.
@@ -36,16 +36,16 @@ The 26 tests in [section 17 of the brief](BRIEF.md#17-acceptance-tests), last ru
 
 ## Speed
 
-The home page as a waitlist site, on a simulated mid-range phone. The middle of three runs, on 25 December 2026.
+The home page as a waitlist site, on a simulated mid-range phone. The middle of three runs, on 26 December 2026.
 
 | Measure | Limit | As it is | With the cookie question | With two made-up videos |
 |---|---:|---:|---:|---:|
-| Largest Contentful Paint | 2.0 s | 1.31 s | 1.31 s | 1.39 s |
+| Largest Contentful Paint | 2.0 s | 1.68 s | 1.75 s | 1.68 s |
 | Cumulative Layout Shift | 0.05 | 0 | 0 | 0 |
 | Total Blocking Time | 150 ms | 0 ms | 0 ms | 0 ms |
-| Our own JavaScript | 30 KB | 8.7 KB | 12.1 KB | 10.5 KB |
-| Everything on first load | 400 KB | 131.1 KB | 136.4 KB | 136.3 KB |
-| The first picture | 90 KB | 11.3 KB | 11.4 KB | 11.4 KB |
+| Our own JavaScript | 30 KB | 8.1 KB | 11.6 KB | 8.2 KB |
+| Everything on first load | 400 KB | 187.8 KB | 193.5 KB | 227.8 KB |
+| The first picture | 90 KB | 23.4 KB | 23.5 KB | 23.5 KB |
 | Lighthouse: performance / accessibility / best practices / SEO | 95 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 
 ## What only the real accounts can show
